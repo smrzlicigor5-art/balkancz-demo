@@ -128,7 +128,7 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify(record)
     });
     if (insert.status === 409) {
-      return sendJson(res, 200, { ok: true, duplicate: true, reference: reference(caseId) });
+      return sendJson(res, 200, { ok: true, duplicate: true, reference: reference(caseId), emailSent: false });
     }
     if (!insert.ok) {
       console.error('submit: insert failed', insert.status, (await insert.text().catch(() => '')).slice(0, 300));
@@ -143,5 +143,6 @@ module.exports = async function handler(req, res) {
     `Novi BalkanCZ upit ${reference(caseId)}\n\nIme: ${record.name || '-'}\nE-mail: ${record.email}\nTelefon: ${record.phone || '-'}\nProblem: ${record.problem || '-'}\nDokument: ${record.document_name || 'nema'}\n\n${record.description || ''}`.slice(0, 3900)
   );
 
-  return sendJson(res, 200, { ok: true, reference: reference(caseId) });
+  // emailSent stays false until a confirmation e-mail is really sent (no mail provider configured yet).
+  return sendJson(res, 200, { ok: true, reference: reference(caseId), emailSent: false });
 };
