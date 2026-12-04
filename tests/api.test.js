@@ -3,91 +3,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const USERS = { tokA: { id: 'aaaaaaaa-0000-4000-8000-000000000001', email: 'ana@example.test' }, tokB: { id: 'bbbbbbbb-0000-4000-8000-000000000002', email: 'bob@example.test' } };
-const SERVICE = 'service-key';
-
-function freshState(migrated) {
-  return { migrated, cases: [], orders: [], files: new Set(), mails: [], telegram: [], failTelegram: false, failMail: false };
-}
-let state = freshState(false);
-
-function respond(status, body) {
-  return new Response(body === undefined ? '' : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
-}
-function who(headers) {
-  const token = (headers.Authorization || '').replace('Bearer ', '');
-  if (token === SERVICE) return { role: 'service' };
-  if (token === 'anon-key') return { role: 'anon' };
-  const user = USERS[token];
-  return user ? { role: 'user', user } : { role: 'none' };
-}
-function params(url) {
-  const out = {};
-  for (const [key, value] of url.searchParams) out[key] = value;
-  return out;
-}
-function eq(value) { return value?.startsWith('eq.') ? value.slice(3) : undefined; }
-
-global.fetch = async (input, init = {}) => {
-  const url = new URL(input);
-  const headers = init.headers || {};
-  const method = init.method || 'GET';
-  const actor = who(headers);
-
-  if (url.hostname === 'api.telegram.org') { if (state.failTelegram) throw new Error('down'); state.telegram.push(JSON.parse(init.body).text); return respond(200, { ok: true }); }
-  if (url.hostname === 'api.resend.com') { if (state.failMail) return respond(500, {}); state.mails.push(JSON.parse(init.body)); return respond(200, { id: 'm1' }); }
-
-  if (url.pathname === '/auth/v1/user') return actor.role === 'user' ? respond(200, actor.user) : respond(401, {});
-
-  if (url.pathname.startsWith('/storage/v1/object/documents/')) {
-    const path = decodeURIComponent(url.pathname.replace('/storage/v1/object/documents/', ''));
-    const allowed = state.migrated
-      ? actor.role === 'service' || (actor.role === 'user' && path.startsWith(`users/${actor.user.id}/`))
-      : actor.role === 'anon' && path.startsWith('cases/');
-    if (!allowed) return respond(403, { message: 'new row violates row-level security policy' });
-    if (state.files.has(path)) return respond(409, { message: 'The resource already exists' });
-    state.files.add(path);
-    return respond(200, { Key: path });
-  }
-
-  const table = url.pathname.replace('/rest/v1/', '');
-  const q = params(url);
-  if (table === 'cases') {
-    if (method === 'GET') {
-      if (!state.migrated && (q.select || '').includes('user_id')) return respond(400, { code: '42703', message: 'column cases.user_id does not exist' });
-      if (actor.role !== 'user') return respond(200, []);
-      return respond(200, state.cases.filter(row => row.user_id === actor.user.id && (!eq(q.id) || row.id === eq(q.id))).map(row => ({ id: row.id })));
-    }
-    if (method === 'POST') {
-      const row = JSON.parse(init.body);
-      const ok = state.migrated ? actor.role === 'user' && row.user_id === actor.user.id : actor.role === 'anon' && !('user_id' in row);
-      if (!ok) return respond(401, { code: '42501', message: 'new row violates row-level security policy' });
-      if (state.cases.some(existing => existing.id === row.id)) return respond(409, { code: '23505' });
-      state.cases.push(row);
-      return respond(201);
-    }
-  }
-  if (table === 'orders') {
-    if (!state.migrated) return respond(404, { code: 'PGRST205', message: "Could not find the table 'public.orders'" });
-    const visible = actor.role === 'service' ? state.orders : actor.role === 'user' ? state.orders.filter(row => row.user_id === actor.user.id) : [];
-    const match = row => (!eq(q.id) || row.id === eq(q.id)) && (!eq(q.user_id) || row.user_id === eq(q.user_id)) && (!eq(q.status) || row.status === eq(q.status));
-    if (method === 'GET') return respond(200, visible.filter(match));
-    if (actor.role !== 'service') return respond(401, { code: '42501' });
-    if (method === 'POST') {
-      const row = { created_at: new Date().toISOString(), status: 'ceka_placanje', paid_at: null, explanation: null, delivered_at: null, ...JSON.parse(init.body) };
-      if (state.orders.some(existing => existing.id === row.id)) return respond(409, { code: '23505' });
-      state.orders.push(row);
-      return respond(201, [row]);
-    }
-    if (method === 'PATCH') {
-      const rows = state.orders.filter(match);
-      rows.forEach(row => Object.assign(row, JSON.parse(init.body)));
-      return respond(200, rows);
-    }
-  }
-  return respond(500, { message: `unexpected ${method} ${url}` });
-};
-
+const { USERS, SERVICE, freshState, holder, install } = require('./fake-supabase');
+install();
+let state;
+const reset = migrated => { state = holder.state = freshState(migrated); return state; };
 function call(handler, { method = 'POST', token, body } = {}) {
   return new Promise(resolve => {
     const res = {
@@ -110,7 +29,7 @@ const PDF = `data:application/pdf;base64,${Buffer.from('%PDF-1.4 synthetic test 
 const caseBody = (id, extra = {}) => ({ submission_id: id, language: 'exyu', client: { name: 'Test Testić', email: 'ana@example.test', phone: '+420 700 000 000' }, problem: 'Stigao mi je dopis', problem_id: 'office', description: 'Izmišljeni opis.', consent: true, ...extra });
 
 test('before the migration: case saved the old way (anon, no owner)', async () => {
-  state = freshState(false);
+  reset(false);
   const { submit } = loadApi();
   const result = await call(submit, { token: 'tokA', body: caseBody('11111111-1111-4111-8111-111111111111', { document: { filename: 'dopis.pdf', data_url: PDF } }) });
   assert.equal(result.status, 200);
@@ -120,7 +39,7 @@ test('before the migration: case saved the old way (anon, no owner)', async () =
 });
 
 test('after the migration: owner set, per-user document path, idempotent per user', async () => {
-  state = freshState(true);
+  reset(true);
   const { submit } = loadApi();
   const id = '22222222-2222-4222-8222-222222222222';
   const first = await call(submit, { token: 'tokA', body: caseBody(id, { document: { filename: 'dopis.pdf', data_url: PDF } }) });
@@ -138,7 +57,7 @@ test('after the migration: owner set, per-user document path, idempotent per use
 });
 
 test('submit: auth, validation and error codes', async () => {
-  state = freshState(true);
+  reset(true);
   const { submit } = loadApi();
   assert.equal((await call(submit, { body: caseBody('33333333-3333-4333-8333-333333333333') })).body.code, 'auth_required');
   assert.equal((await call(submit, { token: 'tokA', body: caseBody('33333333-3333-4333-8333-333333333333', { consent: false }) })).body.code, 'consent');
@@ -150,7 +69,7 @@ test('submit: auth, validation and error codes', async () => {
 });
 
 test('notification failures do not undo a saved case', async () => {
-  state = freshState(true);
+  reset(true);
   state.failTelegram = true; state.failMail = true;
   const { submit } = loadApi();
   const result = await call(submit, { token: 'tokA', body: caseBody('44444444-4444-4444-8444-444444444444') });
@@ -161,7 +80,7 @@ test('notification failures do not undo a saved case', async () => {
 });
 
 test('telegram gets only the minimum: no name, e-mail, phone or description', async () => {
-  state = freshState(true);
+  reset(true);
   const { submit } = loadApi();
   await call(submit, { token: 'tokA', body: caseBody('55555555-5555-4555-8555-555555555555') });
   const text = state.telegram[0];
@@ -170,7 +89,7 @@ test('telegram gets only the minimum: no name, e-mail, phone or description', as
 });
 
 test('demo order: server price, payment only in preview demo mode, owner isolation', async () => {
-  state = freshState(true);
+  reset(true);
   let api = loadApi();
   const orderId = '66666666-6666-4666-8666-666666666666';
   const created = await call(api.orders, { token: 'tokA', body: { order_id: orderId, service: 'payslip', consent: true, price_czk: 1, language: 'ro', document: { filename: 'vyplatni-paska.pdf', data_url: PDF } } });
@@ -209,7 +128,7 @@ test('demo order: server price, payment only in preview demo mode, owner isolati
 });
 
 test('orders before the migration report unavailable', async () => {
-  state = freshState(false);
+  reset(false);
   const api = loadApi();
   assert.equal((await call(api.orders, { token: 'tokA', body: { order_id: '99999999-9999-4999-8999-999999999999', service: 'contract', consent: true, document: { filename: 'x.pdf', data_url: PDF } } })).body.code, 'orders_unavailable');
   assert.equal((await call(api.orders, { method: 'GET', token: 'tokA' })).body.available, false);

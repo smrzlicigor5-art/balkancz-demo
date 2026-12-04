@@ -1,0 +1,168 @@
+// Browser check of the page against tests/dev-server.js (fake Supabase, demo payments on).
+// Run: node tests/ui-check.js [outDir]   (needs Playwright + Chromium)
+const { spawn } = require('child_process');
+const path = require('path');
+const fs = require('fs');
+const { chromium } = require('playwright');
+
+const PORT = 4173;
+const BASE = `http://localhost:${PORT}`;
+const out = process.argv[2] || path.join(__dirname, '..', 'test-output');
+fs.mkdirSync(out, { recursive: true });
+const results = [];
+const check = (name, ok, detail = '') => { results.push({ name, ok: Boolean(ok), detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` – ${detail}` : ''}`); };
+
+const session = (token, user) => JSON.stringify({ access_token: token, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: `r-${token}`, user: { id: user.id, email: user.email, aud: 'authenticated', role: 'authenticated' } });
+const USERS = require('./fake-supabase').USERS;
+
+async function newPage(browser, { width = 375, height = 812, token } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+  await context.route('https://fake.supabase.co/**', route => route.fulfill({ status: 401, body: '{}' }));
+  if (token) await context.addInitScript(([key, value]) => localStorage.setItem(key, value), ['sb-fake-auth-token', session(token, USERS[token])]);
+  const page = await context.newPage();
+  page.errors = [];
+  page.on('pageerror', error => page.errors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') page.errors.push(message.text()); });
+  return page;
+}
+
+(async () => {
+  const server = spawn(process.execPath, [path.join(__dirname, 'dev-server.js'), String(PORT)], { stdio: 'ignore' });
+  await new Promise(resolve => setTimeout(resolve, 800));
+  const browser = await chromium.launch();
+  const pdf = path.join(out, 'sinteticki-dokument.pdf');
+  fs.writeFileSync(pdf, '%PDF-1.4\n% Synthetic test document, fictional data only\n');
+  try {
+    // 1. Logged out, mobile 375 px
+    let page = await newPage(browser);
+    await page.goto(BASE, { waitUntil: 'networkidle' });
+    await page.waitForSelector('h1');
+    check('home h1 (HR)', (await page.textContent('h1')).includes('Dobio si dopis od češkog ureda?'));
+    for (const key of ['payslip', 'contract', 'forms', 'translation', 'osvc', 'tax']) check(`option ${key} visible`, await page.isVisible(`[data-option="${key}"]`));
+    check('payslip price + demo label', (await page.textContent('[data-service="payslip"]')).includes('299 Kč') && (await page.textContent('[data-service="payslip"]')).includes('Fiktivna cijena za prikaz'));
+    check('contract price', (await page.textContent('[data-service="contract"]')).includes('499 Kč'));
+    check('other demo prices', (await page.textContent('#usluge')).includes('800–1.500 Kč'));
+    check('no horizontal scroll at 375', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    await page.screenshot({ path: path.join(out, 'home-375-hr.png'), fullPage: true });
+    await page.click('text=Pošalji dopis na procjenu');
+    check('logged-out service opens registration', await page.isVisible('#auth-title') && (await page.textContent('#auth-title')).includes('registracija'));
+    await page.click('text=Već imaš račun? Prijavi se');
+    check('forgot password link', await page.isVisible('text=Zaboravljena lozinka?'));
+    await page.click('text=Zaboravljena lozinka?');
+    check('reset mode', (await page.textContent('#auth-title')).includes('Obnova lozinke'));
+    await page.keyboard.press('Escape');
+    await page.click('[data-option="payslip"]');
+    check('logged-out order opens auth', await page.isVisible('#auth-title'));
+    await page.keyboard.press('Escape');
+    await page.click('[data-option="forms"]');
+    await page.waitForSelector('text=Obrasci za preuzimanje');
+    check('forms page lists 15 forms', (await page.$$('article[id^="form-"]')).length === 15);
+    check('forms locked when logged out', (await page.$$('a[href*="ipc.gov.cz/wp-content"]')).length === 0);
+    await page.goto(`${BASE}/?view=privacy`, { waitUntil: 'networkidle' });
+    check('privacy draft banner HR+RO', (await page.textContent('[data-testid="draft-banner"]')).includes('Nacrt – prije javnog lansiranja treba pregled pravnika') && (await page.textContent('[data-testid="draft-banner"]')).includes('Proiect – înainte'));
+    check('privacy region', (await page.textContent('main')).includes('eu-central-1'));
+    await page.goto(`${BASE}/?view=terms`, { waitUntil: 'networkidle' });
+    check('terms draft banner', (await page.textContent('[data-testid="draft-banner"]')).includes('Nacrt'));
+    check('terms mention demo billing', (await page.textContent('main')).includes('naplata nije uključena'));
+    check('no page errors (logged out)', page.errors.filter(e => !/favicon|401/.test(e)).length === 0, page.errors.join(' | ').slice(0, 300));
+    await page.context().close();
+
+    // 2. Signed in as user A: pending action resumes, forms links, order flow, inquiry
+    page = await newPage(browser, { token: 'tokA' });
+    await page.goto(BASE, { waitUntil: 'networkidle' });
+    await page.waitForSelector('text=Moj račun', { state: 'attached' });
+    await page.click('[data-option="forms"]');
+    await page.waitForSelector('a[href*="ipc.gov.cz/wp-content"]');
+    check('forms links delivered after login', (await page.$$('a[href*="ipc.gov.cz"], a[href*="vzp.cz/formulare"], a[href*="cssz.gov.cz/documents"], a[href*="financnisprava.gov.cz/assets"], a[href*="adisspr"], a[href*="rzp.gov.cz"]')).length >= 15);
+    await page.click('#form-vzp-prihlaska >> text=Trebam pomoć s popunjavanjem');
+    await page.waitForSelector('#intake-title');
+    check('help opens inquiry with form chip', (await page.textContent('[role="dialog"]')).includes('Přihláška pojištěnce'));
+    check('help preselects category', await page.$eval('[role="dialog"] select', el => el.value) === 'health');
+    await page.keyboard.press('Escape');
+    await page.click('header button[aria-label="BalkanCZ"]');
+    await page.click('[data-option="payslip"]');
+    await page.waitForSelector('[data-testid="order-modal"]');
+    check('order review shows 299 Kč demo', (await page.textContent('[data-testid="order-price"]')).includes('299'));
+    await page.click('[data-testid="order-modal"] >> text=Nastavi');
+    await page.click('text=Nastavi na plaćanje');
+    check('order without file blocked', await page.isVisible('[data-testid="order-modal"] [role="alert"]'));
+    await page.setInputFiles('[data-testid="order-file"]', pdf);
+    await page.check('input[name="order-consent"]');
+    await page.screenshot({ path: path.join(out, 'order-document-375.png') });
+    await page.click('text=Nastavi na plaćanje');
+    await page.waitForSelector('[data-testid="demo-banner"]');
+    check('demo payment banner', (await page.textContent('[data-testid="demo-banner"]')).includes('DEMO NAČIN RADA'));
+    await page.screenshot({ path: path.join(out, 'order-pay-375.png') });
+    await page.dblclick('text=Potvrdi testnu uplatu');
+    await page.waitForSelector('[data-testid="order-reference"]');
+    check('order confirmed', (await page.textContent('[data-testid="order-modal"]')).includes('Plaćeno – čeka obradu'));
+    await page.click('text=Moje narudžbe');
+    await page.waitForSelector('[data-testid="my-orders"]');
+    check('account lists order status', (await page.textContent('[data-testid="my-orders"]')).includes('Plaćeno – čeka obradu'));
+    let state = await (await fetch(`${BASE}/__state`)).json();
+    check('one order, paid, server price', state.orders.length === 1 && state.orders[0].status === 'placeno' && state.orders[0].price_czk === 299);
+    check('order doc stored per user', state.files.some(f => f.startsWith(`users/${USERS.tokA.id}/orders/`)));
+
+    // contract order in Romanian
+    await page.click('button:has-text("RO")');
+    await page.click('header button[aria-label="BalkanCZ"]');
+    await page.click('[data-option="contract"]');
+    await page.waitForSelector('[data-testid="order-modal"]');
+    check('RO order price + label', (await page.textContent('[data-testid="order-modal"]')).includes('499 Kč') && (await page.textContent('[data-testid="order-modal"]')).includes('Preț fictiv, doar pentru afișare'));
+    await page.click('[data-testid="order-modal"] >> text=Continuă');
+    await page.setInputFiles('[data-testid="order-file"]', pdf);
+    await page.check('input[name="order-consent"]');
+    await page.click('text=Continuă la plată');
+    await page.waitForSelector('[data-testid="demo-banner"]');
+    await page.click('text=Confirmă plata de test');
+    await page.waitForSelector('[data-testid="order-reference"]');
+    check('RO contract order confirmed', (await page.textContent('[data-testid="order-modal"]')).includes('Comanda este confirmată'));
+    await page.keyboard.press('Escape');
+
+    // inquiry with document, double submit
+    await page.click('button:has-text("HR/BS/SR")');
+    await page.click('text=Pošalji dopis na procjenu');
+    await page.waitForSelector('#intake-title');
+    const dialog = page.locator('[role="dialog"]');
+    await dialog.locator('input[type="email"]').fill('ana@example.test');
+    await dialog.locator('input[type="text"]').first().fill('Test Testić');
+    await dialog.locator('input[type="tel"]').fill('+420 700 000 000');
+    await dialog.locator('textarea').fill('Izmišljeni testni opis dopisa.');
+    await dialog.locator('input[type="file"]').setInputFiles(pdf);
+    await dialog.locator('input[type="checkbox"]').check();
+    await dialog.locator('button[type="submit"]').dblclick();
+    await page.waitForSelector('text=Upit je zaprimljen', { timeout: 10000 });
+    state = await (await fetch(`${BASE}/__state`)).json();
+    check('inquiry saved once with owner', state.cases.length === 1 && state.cases[0].user_id === USERS.tokA.id && state.cases[0].problem_id === 'office');
+    check('inquiry document under user folder', state.files.some(f => f.startsWith(`users/${USERS.tokA.id}/cases/`)));
+    check('email mentioned only when sent', !(await page.textContent('[role="dialog"]')).includes('Potvrdu smo poslali'));
+    check('no page errors (signed in)', page.errors.filter(e => !/favicon|401/.test(e)).length === 0, page.errors.join(' | ').slice(0, 300));
+    await page.context().close();
+
+    // 3. User B sees nothing of A
+    page = await newPage(browser, { token: 'tokB' });
+    await page.goto(BASE, { waitUntil: 'networkidle' });
+    await page.click('button[aria-label="Menu"]');
+    await page.click('nav[aria-label="Mobile navigation"] >> text=Moj račun');
+    await page.waitForSelector('text=Još nemaš narudžbi.');
+    check('user B sees no orders of A', true);
+    await page.context().close();
+
+    // 4. Desktop screenshots
+    page = await newPage(browser, { width: 1280, height: 900 });
+    await page.goto(BASE, { waitUntil: 'networkidle' });
+    await page.screenshot({ path: path.join(out, 'home-1280-hr.png'), fullPage: true });
+    await page.click('button:has-text("RO")');
+    check('home h1 (RO)', (await page.textContent('h1')).includes('Ai primit o scrisoare'));
+    await page.screenshot({ path: path.join(out, 'home-1280-ro.png'), fullPage: true });
+    await page.context().close();
+  } catch (error) {
+    check('script error', false, error.message.split('\n')[0]);
+  } finally {
+    await browser.close();
+    server.kill();
+    const failed = results.filter(r => !r.ok).length;
+    console.log(`\n${results.length - failed}/${results.length} passed`);
+    process.exit(failed ? 1 : 0);
+  }
+})();
