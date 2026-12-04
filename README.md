@@ -9,7 +9,7 @@ Mobile-first React + Tailwind demo for Ex-Yu and Romanian communities living in 
 - free-first-step flow with no fixed price tags
 - contact form with e-mail, phone/WhatsApp, selected expert, description and consent
 - PDF/JPG/PNG upload validation (3 MB client limit)
-- Vercel `/api/submit` proxy that keeps the Make webhook URL out of the browser
+- Vercel `/api/submit` stores each case in Supabase (table `cases`) and the document in the private `documents` bucket (EU, Frankfurt); optional Telegram notification
 - six expandable life-event problem cards with basic rules and relevant experts
 - verified expert directory with compact profile cards
 - floating AI chat widget with a demo fallback and optional OpenAI connection
@@ -19,13 +19,14 @@ Mobile-first React + Tailwind demo for Ex-Yu and Romanian communities living in 
 
 React, Babel, Tailwind and Lucide are loaded via CDN. Vercel automatically detects the `api/submit.js` serverless function.
 
-## Required Vercel environment variables
+## Vercel environment variables
 
 ```text
-MAKE_WEBHOOK_URL=https://hook.eu1.make.com/...
-MAKE_WEBHOOK_API_KEY=<optional>
-OPENAI_API_KEY=<optional; enables live OpenAI answers>
-OPENAI_CHAT_MODEL=gpt-4o-mini
+SUPABASE_URL=https://<project>.supabase.co
+SUPABASE_PUBLISHABLE_KEY=<anon key; RLS allows insert only, no reads>
+TELEGRAM_BOT_TOKEN=<optional; free notification for each new case>
+TELEGRAM_CHAT_ID=<optional>
+OPENAI_API_KEY=<optional; enables live chat answers>
 ```
 
-Without `MAKE_WEBHOOK_URL`, the form intentionally returns a clear “Make webhook još nije konfiguriran” message. Without `OPENAI_API_KEY`, the chat still works using a small deterministic demo response; adding the key enables the live OpenAI path. No OpenAI, Telegram, Gmail or Make secret is committed to the repository.
+Cases and documents can only be written from the website, never read with the public key. Read them in the Supabase dashboard (Table editor → `cases`, Storage → `documents`). `MAKE_SETUP.md` describes the older Make.com flow and is no longer used.
