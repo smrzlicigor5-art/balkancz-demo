@@ -128,4 +128,10 @@ node tests/ui-check.js
 
 `api.test.js` provjerava API s lažnim Supabaseom (vlasništvo, dvostruko slanje, greške, obavijesti, demo narudžba, izolacija korisnika).
 `ui-check.js` pokreće stranicu lokalno (`tests/dev-server.js`) i u Chromiumu prolazi tijek na 375 px i 1280 px, na HR i RO.
-Mape `tests/` i `supabase/` se ne objavljuju na Vercelu (`.vercelignore`).
+`preview-orders.js` prolazi stvarnu narudžbu i testnu uplatu na previewu (stvara testne narudžbe):
+
+```bash
+PREVIEW_URL='https://...vercel.app/?_vercel_share=...' TEST_A_PASSWORD='...' TEST_B_PASSWORD='...' node tests/preview-orders.js
+```
+
+Mape `tests/` i `supabase/` te `NASTAVAK.md` (stanje rada i sljedeći koraci) se ne objavljuju na Vercelu (`.vercelignore`).

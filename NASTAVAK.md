@@ -1,0 +1,57 @@
+# BalkanCZ – stanje rada i kako nastaviti
+
+Zadnje ažuriranje: 4. 12. 2026.
+
+## Gdje je što
+- Kod: GitHub `smrzlicigor5-art/balkancz-demo`, grana `redizajn`. Grana `main` (produkcija) nije dirana.
+- Preview: https://balkancz-demo-git-redizajn-smrzla-art.vercel.app (zaštićen Vercel prijavom;
+  za dijeljenje napravi novu share poveznicu u Vercelu).
+- Baza i prijava: Supabase projekt `lfaittpjeirenirjeuph` (EU Frankfurt).
+- Migracija `owners_and_orders` je primijenjena (`supabase/migrations/20261205090000_owners_and_orders.sql`).
+
+## Vercel varijable (Preview, grana `redizajn`)
+| Varijabla | Stanje |
+|---|---|
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | postavljene (sva okruženja) |
+| `SUPABASE_SERVICE_ROLE_KEY` | postavljena (Sensitive, samo Preview) |
+| `DEMO_PAYMENTS=1` | postavljena (samo Preview); testna uplata radi samo uz `VERCEL_ENV=preview` |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | nisu postavljene, obavijesti se preskaču |
+| `RESEND_API_KEY`, `MAIL_FROM` | nisu postavljene, e-mail se ne šalje i korisniku se ne spominje |
+
+## Što radi i provjereno je
+- Početna stranica s 9 opcija, obrasci (15 provjerenih poveznica), privatnost i uvjeti (nacrti), HR/BS/SR i RO.
+- Registracija, prijava, odjava, reset lozinke; usluge traže prijavu i vraćaju na odabranu uslugu.
+- Upiti (`/api/submit`) s vlasnikom; svaki korisnik vidi samo svoje upite, narudžbe i dokumente.
+- Narudžbe (`/api/orders`, `/api/order-pay`): objašnjenje platne liste 299 Kč i ugovora 499 Kč
+  (fiktivne cijene iz `site.config.js`), dokument, testna uplata na previewu, prikaz u „Moj račun".
+  Provjereno uživo 4. 12. 2026. preko API-ja i preglednika (HR 375 px, RO 1280 px).
+
+## Otvoreno (čeka odluku ili postavke)
+1. Supabase → Authentication → URL Configuration: Site URL je `http://localhost:3000`;
+   postaviti adresu previewa / domene i dodati je u Redirect URLs.
+2. SMTP za e-mailove prijave (ugrađeni Supabase šalje najviše 2 na sat).
+3. Uključiti zaštitu od procurjelih lozinki (Supabase Auth).
+4. Odluka o starim upitima bez vlasnika (7 upita, vidljivi samo u dashboardu).
+5. Admin panel za isporuku objašnjenja (prijedlog u README-u); dotad isporuka ide ručno kroz dashboard.
+6. Stvarna naplata: čeka potvrdu cijena, poslovnih podataka, opsega usluge i pružatelja plaćanja.
+7. Podaci o pružatelju usluge i partnerima u `site.config.js` (prazna polja se ne prikazuju).
+8. Prijelaz na Vite: zasebna faza, tek na uputu.
+
+## Testni podaci (obrisati prije lansiranja)
+- Korisnici `balkancz-test-a@example.com` i `balkancz-test-b@example.com` (lozinke nisu u repozitoriju).
+- Upiti `94b82228`, `c9dbe4d0`, `551dc85c`.
+- Narudžbe `0d0d0d0d…`, `cc5555fd…`, `ecc51d21…`, `A5B04066`, `CBB9C2F7` i svaka koju stvori `tests/preview-orders.js`
+  (upit u bazi: `select id, status from orders order by created_at`).
+- Datoteke u spremniku `documents` pod `users/<id testnog korisnika>/`.
+
+## Provjera nakon nastavka
+```bash
+node --test tests/api.test.js
+```
+```bash
+node tests/ui-check.js
+```
+Narudžbe na previewu (treba share poveznica i lozinke testnih korisnika):
+```bash
+PREVIEW_URL='https://...?_vercel_share=...' TEST_A_PASSWORD='...' TEST_B_PASSWORD='...' node tests/preview-orders.js
+```
