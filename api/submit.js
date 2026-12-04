@@ -2,12 +2,18 @@ const crypto = require('crypto');
 
 const MAX_DOCUMENT_BYTES = 3 * 1024 * 1024;
 const ALLOWED_MIME = ['application/pdf', 'image/jpeg', 'image/png'];
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function sendJson(res, status, payload) {
   res.status(status);
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
   return res.end(JSON.stringify(payload));
+}
+
+// Each error carries a code the page translates into the visitor's language.
+function fail(res, status, code, error) {
+  return sendJson(res, status, { ok: false, code, error });
 }
 
 function clip(value, max) {
@@ -27,6 +33,10 @@ function supabaseHeaders(key, extra = {}) {
   return { apikey: key, Authorization: `Bearer ${key}`, ...extra };
 }
 
+function reference(caseId) {
+  return caseId.slice(0, 8).toUpperCase();
+}
+
 async function notifyTelegram(text) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
@@ -43,25 +53,29 @@ async function notifyTelegram(text) {
 }
 
 module.exports = async function handler(req, res) {
-  if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method Not Allowed' });
+  if (req.method !== 'POST') return fail(res, 405, 'method', 'Method Not Allowed');
 
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (!supabaseUrl || !supabaseKey) {
-    return sendJson(res, 503, { error: 'Slanje trenutno nije dostupno. Pokušaj ponovo kasnije.' });
+    console.error('submit: SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY is missing');
+    return fail(res, 503, 'not_configured', 'Slanje trenutno nije dostupno.');
   }
 
   let payload = req.body;
   if (typeof payload === 'string') {
-    try { payload = JSON.parse(payload); } catch { return sendJson(res, 400, { error: 'Neispravan zahtjev.' }); }
+    try { payload = JSON.parse(payload); } catch { return fail(res, 400, 'bad_request', 'Neispravan zahtjev.'); }
   }
 
   const client = payload?.client || {};
   const email = clip(client.email, 320);
-  if (!email || !email.includes('@')) return sendJson(res, 400, { error: 'Upiši ispravan e-mail.' });
-  if (payload?.consent !== true) return sendJson(res, 400, { error: 'Potrebna je saglasnost za obradu podataka.' });
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(res, 400, 'invalid_email', 'Neispravan e-mail.');
+  if (payload?.consent !== true) return fail(res, 400, 'consent', 'Nedostaje privola.');
 
-  const caseId = crypto.randomUUID();
+  // The page sends one id per submission, so a repeated request (double click,
+  // retry after a lost response) lands on the same case instead of a duplicate.
+  const caseId = UUID_RE.test(payload?.submission_id || '') ? payload.submission_id.toLowerCase() : crypto.randomUUID();
+
   const record = {
     id: caseId,
     language: payload?.language === 'ro' ? 'ro' : 'exyu',
@@ -78,13 +92,10 @@ module.exports = async function handler(req, res) {
   const document = payload?.document;
   if (document?.data_url) {
     const match = /^data:([^;]+);base64,(.+)$/.exec(document.data_url);
-    if (!match || !ALLOWED_MIME.includes(match[1])) {
-      return sendJson(res, 400, { error: 'Dozvoljeni su samo PDF, JPG i PNG dokumenti.' });
-    }
+    if (!match || !ALLOWED_MIME.includes(match[1])) return fail(res, 400, 'file_type', 'Nedozvoljena vrsta datoteke.');
     const bytes = Buffer.from(match[2], 'base64');
-    if (bytes.length > MAX_DOCUMENT_BYTES) {
-      return sendJson(res, 413, { error: 'Dokument je prevelik. Odaberi datoteku do 3 MB.' });
-    }
+    if (bytes.length > MAX_DOCUMENT_BYTES) return fail(res, 413, 'file_size', 'Datoteka je prevelika.');
+
     const path = `cases/${caseId}/${safeFileName(document.filename)}`;
     try {
       const upload = await fetch(`${supabaseUrl}/storage/v1/object/documents/${path}`, {
@@ -92,9 +103,17 @@ module.exports = async function handler(req, res) {
         headers: supabaseHeaders(supabaseKey, { 'Content-Type': match[1], 'x-upsert': 'false' }),
         body: bytes
       });
-      if (!upload.ok) return sendJson(res, 502, { error: 'Dokument nije spremljen. Pokušaj ponovo.' });
-    } catch {
-      return sendJson(res, 502, { error: 'Dokument nije spremljen. Pokušaj ponovo.' });
+      if (!upload.ok) {
+        const detail = await upload.text().catch(() => '');
+        const alreadyThere = upload.status === 409 || /duplicate|already exists/i.test(detail);
+        if (!alreadyThere) {
+          console.error('submit: storage upload failed', upload.status, detail.slice(0, 300));
+          return fail(res, 502, 'storage', 'Dokument nije spremljen.');
+        }
+      }
+    } catch (error) {
+      console.error('submit: storage request error', error?.message);
+      return fail(res, 502, 'storage', 'Dokument nije spremljen.');
     }
     record.document_path = path;
     record.document_name = clip(document.filename, 300) || null;
@@ -108,14 +127,21 @@ module.exports = async function handler(req, res) {
       headers: supabaseHeaders(supabaseKey, { 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
       body: JSON.stringify(record)
     });
-    if (!insert.ok) return sendJson(res, 502, { error: 'Upit nije spremljen. Pokušaj ponovo.' });
-  } catch {
-    return sendJson(res, 502, { error: 'Upit nije spremljen. Pokušaj ponovo.' });
+    if (insert.status === 409) {
+      return sendJson(res, 200, { ok: true, duplicate: true, reference: reference(caseId) });
+    }
+    if (!insert.ok) {
+      console.error('submit: insert failed', insert.status, (await insert.text().catch(() => '')).slice(0, 300));
+      return fail(res, 502, 'database', 'Upit nije spremljen.');
+    }
+  } catch (error) {
+    console.error('submit: insert request error', error?.message);
+    return fail(res, 502, 'database', 'Upit nije spremljen.');
   }
 
   await notifyTelegram(
-    `Novi BalkanCZ upit\n\nIme: ${record.name || '-'}\nE-mail: ${record.email}\nTelefon: ${record.phone || '-'}\nProblem: ${record.problem || '-'}\nDokument: ${record.document_name || 'nema'}\n\n${record.description || ''}`.slice(0, 3900)
+    `Novi BalkanCZ upit ${reference(caseId)}\n\nIme: ${record.name || '-'}\nE-mail: ${record.email}\nTelefon: ${record.phone || '-'}\nProblem: ${record.problem || '-'}\nDokument: ${record.document_name || 'nema'}\n\n${record.description || ''}`.slice(0, 3900)
   );
 
-  return sendJson(res, 200, { ok: true, message: 'Primili smo tvoj upit. Javićemo ti se na e-mail.' });
+  return sendJson(res, 200, { ok: true, reference: reference(caseId) });
 };
