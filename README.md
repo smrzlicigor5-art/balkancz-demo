@@ -1,6 +1,6 @@
 # BalkanCZ Asistent / Asistenta.ro — Problem-First Demo
 
-Mobile-first React + Tailwind demo for Ex-Yu and Romanian communities living in Czechia. It combines problem-first triage, a verified expert directory and a working AI assistant demo. The first step is education and a free document assessment; the demo does not display fixed prices or shopping carts.
+Mobile-first React + Tailwind demo for Ex-Yu and Romanian communities living in Czechia. It combines problem-first triage, a verified expert directory and a working AI assistant demo. The first assessment of a letter from an office is free; payslip and employment-contract explanations are separate paid orders (demo billing only for now).
 
 ## Included
 
@@ -21,16 +21,19 @@ React, Babel, Tailwind and Lucide are loaded via CDN. Vercel automatically detec
 
 ## Vercel environment variables
 
-```text
-SUPABASE_URL=https://<project>.supabase.co
-SUPABASE_PUBLISHABLE_KEY=<anon key; RLS allows insert only, no reads>
-TELEGRAM_BOT_TOKEN=<optional; free notification for each new case>
-TELEGRAM_CHAT_ID=<optional>
-OPENAI_API_KEY=<optional; enables live chat answers>
-```
+| Varijabla | Gdje | Obavezno | Namjena |
+|---|---|---|---|
+| `SUPABASE_URL` | Production, Preview | da | Supabase projekt (EU Frankfurt) |
+| `SUPABASE_PUBLISHABLE_KEY` | Production, Preview | da | javni (anon) ključ; RLS određuje što smije |
+| `SUPABASE_SERVICE_ROLE_KEY` | Preview (kasnije i Production), tip *Sensitive* | za narudžbe | samo poslužitelj: stvaranje narudžbe, potvrda plaćanja, isporuka. Nikad u pregledniku. |
+| `DEMO_PAYMENTS` | samo Preview, vrijednost `1` | za demo | uključuje testnu potvrdu plaćanja; radi samo kad je i `VERCEL_ENV=preview` |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | po želji | ne | obavijest timu o novom upitu / plaćenoj narudžbi |
+| `RESEND_API_KEY`, `MAIL_FROM` | po želji | ne | e-mail potvrda korisniku s brojem upita ili narudžbe |
+| `OPENAI_API_KEY` (+ `OPENAI_CHAT_MODEL`) | po želji | ne | stvarni odgovori u AI chatu; bez ključa chat daje demo odgovore |
 
-Cases and documents can only be written from the website, never read with the public key. Read them in the Supabase dashboard (Table editor → `cases`, Storage → `documents`). `MAKE_SETUP.md` describes the older Make.com flow and is no longer used.
-
+Tajne se drže samo u Vercel env varijablama, nikad u repozitoriju. Javni podaci o pružatelju, partnerima i
+cijenama su u [`site.config.js`](./site.config.js) (SITE); istu datoteku čita i poslužitelj, pa je cijena
+narudžbe uvijek ona iz SITE, a ne ona koju pošalje preglednik.
 
 ## Prijava (Supabase Auth)
 
@@ -55,7 +58,7 @@ postavi vlastiti SMTP (Authentication → Emails → SMTP Settings), npr. Resend
 5. U Vercelu: **Project → Settings → Environment Variables** dodaj `TELEGRAM_BOT_TOKEN` i `TELEGRAM_CHAT_ID`
    za Production i Preview, pa napravi novi deploy.
 
-Obavijest sadrži broj upita, ime, e-mail, telefon, vrstu problema i opis. Dokument se ne šalje u Telegram.
+Obavijest sadrži samo broj upita ili narudžbe, vrstu usluge, jezik i ima li dokumenta. Ime, kontakti, opis i dokument ne šalju se u Telegram; detalje čitaš u Supabase dashboardu.
 
 ## E-mail potvrda klijentu (opcionalno, Resend)
 
@@ -63,3 +66,65 @@ Ako postoje `RESEND_API_KEY` i `MAIL_FROM` (npr. `BalkanCZ <upiti@tvoja-domena.c
 klijent dobiva kratku potvrdu s brojem upita na svom jeziku. Resend traži potvrđenu domenu pošiljatelja.
 Ako slanje ne uspije, upit ostaje spremljen; u log se zapisuje samo tehnički status, bez sadržaja.
 API tada vraća `emailSent: true/false`, a obrazac spominje e-mail samo kad je `emailSent` potvrđen.
+
+
+## Ugovor API-ja (s prijavom)
+
+Svi zaštićeni pozivi šalju `Authorization: Bearer <Supabase access token>`. Bez valjane sesije odgovor je
+`401 { ok: false, code: "auth_required" }`.
+
+### `POST /api/submit` (nepromijenjena polja)
+
+Tijelo: `submission_id` (UUID, isti pri svakom ponovnom pokušaju), `language` (`exyu`/`ro`), `client { name, email, phone }`,
+`problem`, `problem_id`, `expert`, `description`, `consent: true`, `document { filename, mime_type, size_bytes, data_url }` (po želji).
+
+Odgovor: `{ ok: true, reference, emailSent }`; ponovljeno slanje istog `submission_id` vraća `{ ok: true, duplicate: true, reference, emailSent: false }`.
+Kodovi grešaka: `auth_required`, `bad_request`, `invalid_email`, `consent`, `file_type`, `file_size`, `storage`, `database`, `not_configured`,
+i novi `conflict` (409: `submission_id` već pripada drugom korisniku).
+
+Dodaci zbog prijave: upit se nakon migracije sprema s `user_id` prijavljenog korisnika, i to njegovim tokenom (RLS),
+a dokument u `documents/users/<user_id>/cases/<id>/`. Ponovljena predaja ostaje vezana uz istog korisnika.
+Do primjene migracije API automatski koristi stari način (anon, bez vlasnika).
+
+### `GET /api/orders`, `POST /api/orders`, `POST /api/order-pay`
+
+- `GET /api/orders` → `{ ok, available, orders: [{ id, reference, service, status, price_czk, price_is_demo, payment_mode, explanation, ... }] }` (samo vlastite).
+- `POST /api/orders` `{ order_id (UUID), service: "payslip"|"contract", language, note, consent: true, document }` → `{ ok, order }`.
+  Cijenu određuje poslužitelj iz SITE. Kodovi: `payments_unavailable`, `orders_unavailable`, `missing_file`, `bad_service`, `conflict`, `file_type`, `file_size`, `storage`, `database`.
+- `POST /api/order-pay` `{ order_id }` → testna potvrda plaćanja, **samo** uz `DEMO_PAYMENTS=1` na Vercel Previewu; u produkciji uvijek `403 payments_unavailable`.
+  Stvarni status „plaćeno” kasnije smije postaviti samo poslužitelj nakon potvrde pružatelja plaćanja (webhook).
+
+Statusi narudžbe: `ceka_placanje` → `placeno` → `u_obradi` → `isporuceno` (ili `otkazano`). Baza ne dopušta status „plaćeno”
+bez zabilježene uplate ni isporuku objašnjenja prije uplate.
+
+## Migracija baze (čeka odobrenje)
+
+[`supabase/migrations/20261205090000_owners_and_orders.sql`](./supabase/migrations/20261205090000_owners_and_orders.sql):
+`cases.user_id`, RLS „svatko vidi samo svoje”, privatni dokumenti po korisniku, tablica `orders`. Postojeći upiti bez vlasnika
+ostaju nevidljivi svim korisnicima i dostupni samo u Supabase dashboardu. Datoteka na dnu sadrži i SQL za povratak.
+
+## Isporuka objašnjenja (privremeno bez administracije)
+
+Na stranici nema administracije. Dok se ne napravi, vlasnik radi u Supabase dashboardu (Table editor → `orders`):
+1. dokument preuzme iz Storage → `documents/users/<user_id>/orders/<order_id>/`,
+2. postavi `status = u_obradi`,
+3. upiše tekst u `explanation`, postavi `delivered_at = now()` i `status = isporuceno`.
+Korisnik objašnjenje vidi u „Moj račun → Moje narudžbe”.
+
+Najmanji prijedlog administracije (nije napravljena): stranica `?view=admin` dostupna samo e-mailovima iz env `ADMIN_EMAILS`,
+s API-jem koji provjerava admina na poslužitelju i koristi service role za: popis plaćenih narudžbi, privremenu poveznicu na dokument
+(signed URL, 10 min), promjenu statusa i upis objašnjenja, te slanje e-mail obavijesti o isporuci.
+
+## Testovi
+
+```bash
+node --test tests/api.test.js
+```
+
+```bash
+node tests/ui-check.js
+```
+
+`api.test.js` provjerava API s lažnim Supabaseom (vlasništvo, dvostruko slanje, greške, obavijesti, demo narudžba, izolacija korisnika).
+`ui-check.js` pokreće stranicu lokalno (`tests/dev-server.js`) i u Chromiumu prolazi tijek na 375 px i 1280 px, na HR i RO.
+Mape `tests/` i `supabase/` se ne objavljuju na Vercelu (`.vercelignore`).
