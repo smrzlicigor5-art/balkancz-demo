@@ -84,7 +84,7 @@ i novi `conflict` (409: `submission_id` već pripada drugom korisniku).
 
 Dodaci zbog prijave: upit se nakon migracije sprema s `user_id` prijavljenog korisnika, i to njegovim tokenom (RLS),
 a dokument u `documents/users/<user_id>/cases/<id>/`. Ponovljena predaja ostaje vezana uz istog korisnika.
-Do primjene migracije API automatski koristi stari način (anon, bez vlasnika).
+(Prije migracije API je koristio stari način, anon bez vlasnika; ta grana koda ostaje samo kao zaštita.)
 
 ### `GET /api/orders`, `POST /api/orders`, `POST /api/order-pay`
 
@@ -97,11 +97,12 @@ Do primjene migracije API automatski koristi stari način (anon, bez vlasnika).
 Statusi narudžbe: `ceka_placanje` → `placeno` → `u_obradi` → `isporuceno` (ili `otkazano`). Baza ne dopušta status „plaćeno”
 bez zabilježene uplate ni isporuku objašnjenja prije uplate.
 
-## Migracija baze (čeka odobrenje)
+## Migracija baze (primijenjena 4. 12. 2026.)
 
 [`supabase/migrations/20261205090000_owners_and_orders.sql`](./supabase/migrations/20261205090000_owners_and_orders.sql):
 `cases.user_id`, RLS „svatko vidi samo svoje”, privatni dokumenti po korisniku, tablica `orders`. Postojeći upiti bez vlasnika
 ostaju nevidljivi svim korisnicima i dostupni samo u Supabase dashboardu. Datoteka na dnu sadrži i SQL za povratak.
+Primijenjena je uz odobrenje vlasnika; svi postojeći upiti, dokumenti i računi su očuvani.
 
 ## Isporuka objašnjenja (privremeno bez administracije)
 

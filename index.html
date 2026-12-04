@@ -482,6 +482,7 @@
       const orderBusy = useRef(false);
       const orderInput = useRef(null);
       const recovery = useRef(false);
+      const sbReady = useRef(null);
       const [chatOpen, setChatOpen] = useState(false);
       const [expanded, setExpanded] = useState(null);
       const [file, setFile] = useState(null);
@@ -508,7 +509,7 @@
 
       useEffect(() => {
         let subscription;
-        (async () => {
+        sbReady.current = (async () => {
           try {
             try { if (new URLSearchParams(window.location.search).get('reset') === '1') recovery.current = true; } catch {}
             const response = await fetch('/api/config');
@@ -618,6 +619,7 @@
       const submitAuth = async event => {
         event.preventDefault();
         if (authState.state === 'loading') return;
+        if (!sb.current && sbReady.current) { setAuthState({ state: 'loading', message: '' }); await Promise.race([sbReady.current, new Promise(resolve => setTimeout(resolve, 8000))]); }
         if (!sb.current) { setAuthState({ state: 'error', message: c.auth.errors.unavailable }); return; }
         const email = authForm.email.trim();
         if (authMode === 'reset') {

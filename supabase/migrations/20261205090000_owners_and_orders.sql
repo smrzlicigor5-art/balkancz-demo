@@ -1,5 +1,5 @@
 -- BalkanCZ: vlasnik upita, privatni dokumenti po korisniku i narudžbe plaćenih objašnjenja.
--- STATUS: PRIJEDLOG. Ne primjenjivati bez odobrenja vlasnika projekta.
+-- STATUS: odobreno i primijenjeno 4. 12. 2026. (Supabase migracija owners_and_orders).
 --
 -- Što radi:
 -- 1. cases.user_id: svaki novi upit pripada prijavljenom korisniku.
@@ -105,7 +105,7 @@ create policy "users read own orders" on public.orders
   using (user_id = (select auth.uid()));
 
 revoke all on public.orders from anon, authenticated;
-grant select (id, created_at, updated_at, service, language, price_czk, price_is_demo, payment_mode,
+grant select (id, user_id, created_at, updated_at, service, language, price_czk, price_is_demo, payment_mode,
   status, paid_at, note, document_name, explanation, delivered_at, followup_used)
   on public.orders to authenticated;
 
