@@ -1,0 +1,51 @@
+// BalkanCZ – javni podaci o pružatelju usluge, partnerima i cijenama (SITE).
+// Ovu datoteku učitavaju i stranica (window.SITE) i poslužitelj (require), pa se cijena
+// narudžbe uvijek računa na poslužitelju iz istih podataka koje korisnik vidi.
+// Prazna polja se na stranici ne prikazuju. Upisuj samo potvrđene podatke.
+(function (root) {
+  const SITE = {
+    brand: 'BalkanCZ',
+
+    // Pružatelj usluge
+    name: '',            // ime i prezime ili naziv obrta/tvrtke
+    photo: '',           // npr. '/img/vlasnik.jpg'
+    about: { exyu: '', ro: '' }, // kratki opis u prvom licu
+    ico: '',             // IČO
+    city: '',
+    address: '',         // poslovna adresa
+    email: '',
+    phone: '',           // telefon
+    whatsapp: '',        // broj za WhatsApp, npr. '+420 777 000 000'
+    domain: '',          // npr. 'balkancz.cz'
+
+    // Rok čuvanja dokumenata, npr. { exyu: 'Dokumente brišemo 90 dana nakon zatvaranja upita ili narudžbe.', ro: '...' }
+    retention: { exyu: '', ro: '' },
+
+    // Potvrđeni partneri. Usluga partnera prikazuje se tek kada je ovdje upisan partner s tom uslugom.
+    // Primjer: { id: 'p1', name: 'Ime partnera', services: ['payroll_check'], exyu: { desc: '...' }, ro: { desc: '...' }, price: 'od 900 Kč' }
+    // Usluge partnera: 'payroll_check' (stručna provjera obračuna plaće), 'contract_legal' (pravna procjena ugovora).
+    partners: [],
+
+    // Plaćena objašnjenja dokumenata. `price` = stvarna cijena u Kč (upisuje se nakon potvrde).
+    // Dok je `price` null, koristi se `demoPrice` i stranica ga označava kao fiktivnu cijenu.
+    services: {
+      payslip: { demoPrice: 299, price: null },
+      contract: { demoPrice: 499, price: null }
+    },
+
+    // Fiktivni iznosi ostalih usluga, samo za test prikaza. Nisu cjenik ni ponuda.
+    demoPrices: [
+      { id: 'reply', exyu: 'Priprema odgovora na češkom', ro: 'Pregătirea unui răspuns în cehă', price: '250–400 Kč' },
+      { id: 'translation', exyu: 'Neovjereni prijevod', ro: 'Traducere neautorizată', price: '250–600 Kč' },
+      { id: 'admin', exyu: 'Administrativna pomoć', ro: 'Ajutor administrativ', price: '400–800 Kč' },
+      { id: 'osvc', exyu: 'Pomoć pri pokretanju OSVČ', ro: 'Ajutor la începerea activității OSVČ', price: '800–1.500 Kč' }
+    ],
+
+    // Stvarne cijene ostalih usluga (nakon potvrde). Kad ih ima, zamjenjuju demoPrices.
+    // Primjer: { id: 'reply', exyu: 'Priprema odgovora na češkom', ro: '...', price: 'od 300 Kč' }
+    prices: []
+  };
+
+  if (typeof module === 'object' && module.exports) module.exports = SITE;
+  else root.SITE = SITE;
+})(typeof window !== 'undefined' ? window : globalThis);
