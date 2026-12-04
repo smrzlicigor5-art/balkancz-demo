@@ -2,7 +2,8 @@ const { getUser, sendJson } = require('./_auth');
 
 // Download links for the official forms. They are handed out only to signed-in users.
 // Every link points to the institution's own server; BalkanCZ does not host copies.
-// Last checked against the official source: 2026-12-04.
+// Last checked against the official source: 2026-12-04 (each URL downloaded; title verified).
+// VZP links redirect to media.vzpstatic.cz (VZP's own file server).
 const FORM_LINKS = {
   'ipc-oznameni-zmen': { kind: 'pdf', url: 'https://ipc.gov.cz/wp-content/uploads/2024/11/Oznameni-zmen.pdf' },
   'ipc-dlouhodoby-pobyt': { kind: 'pdf', url: 'https://ipc.gov.cz/wp-content/uploads/2024/05/Tiskopis_zadosti_o_vydani_a_prodlouzeni_doby_platnosti_povoleni_k_dlouhodobemu_pobytu.pdf' },
@@ -16,7 +17,7 @@ const FORM_LINKS = {
   'vzp-prihlaska': { kind: 'pdf', url: 'https://www.vzp.cz/formulare/prihlaska-pojistence.pdf' },
   'vzp-dite': { kind: 'pdf', url: 'https://www.vzp.cz/formulare/prihlaska-ditete-s-pobytem-v-cr.pdf' },
   'cssz-prehled-osvc': { kind: 'pdf', url: 'https://www.cssz.gov.cz/documents/20143/3201321/OSVC25+formul%C3%A1%C5%99.pdf/7c207fcb-496a-9794-d6fd-5b8b0f70c2ba' },
-  'fs-prohlaseni': { kind: 'pdf', url: 'https://financnisprava.gov.cz/assets/cs/prilohy/dt-databaze-aktualnich-danovych-tiskopis/5457_28.pdf' },
+  'fs-prohlaseni': { kind: 'pdf', url: 'https://financnisprava.gov.cz/assets/tiskopisy/5457_27.pdf' },
   'fs-dap-online': { kind: 'online', url: 'https://adisspr.mfcr.cz/pmd/epo/formulare' },
   'rzp-jrf-online': { kind: 'online', url: 'https://rzp.gov.cz/jrf/cs/' }
 };
