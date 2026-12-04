@@ -1,3 +1,5 @@
+const { getUser } = require('./_auth');
+
 const MAX_QUESTION_LENGTH = 1200;
 
 function sendJson(res, status, payload) {
@@ -51,6 +53,10 @@ module.exports = async function handler(req, res) {
   }
 
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method Not Allowed' });
+
+  // The AI chat is available to signed-in users only.
+  const user = await getUser(req);
+  if (!user) return sendJson(res, 401, { ok: false, code: 'auth_required', error: 'Potrebna je prijava.' });
 
   let payload = req.body;
   if (typeof payload === 'string') {

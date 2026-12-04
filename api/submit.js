@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { getUser } = require('./_auth');
 
 const MAX_DOCUMENT_BYTES = 3 * 1024 * 1024;
 const ALLOWED_MIME = ['application/pdf', 'image/jpeg', 'image/png'];
@@ -37,6 +38,34 @@ function reference(caseId) {
   return caseId.slice(0, 8).toUpperCase();
 }
 
+// Optional confirmation e-mail via Resend (free plan). Sent only when RESEND_API_KEY and
+// MAIL_FROM are set. Never includes the document or the description.
+async function sendConfirmation(to, ref, language) {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.MAIL_FROM;
+  if (!apiKey || !from || !to) return false;
+  const ro = language === 'ro';
+  const subject = ro ? `BalkanCZ – am primit cererea ${ref}` : `BalkanCZ – zaprimili smo upit ${ref}`;
+  const text = ro
+    ? `Bună ziua,\n\nam primit cererea ta cu numărul ${ref}. O vom verifica și te vom contacta pe e-mail sau WhatsApp.\n\nPrima evaluare a scrisorii este gratuită. Pentru ajutor suplimentar primești mai întâi o ofertă cu preț.\n\nBalkanCZ`
+    : `Pozdrav,\n\nzaprimili smo tvoj upit s brojem ${ref}. Pregledat ćemo ga i javiti ti se na e-mail ili WhatsApp.\n\nPrva procjena dopisa je besplatna. Za dodatnu pomoć prvo dobiješ ponudu s cijenom.\n\nBalkanCZ`;
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from, to: [to], subject, text })
+    });
+    if (!response.ok) {
+      console.error('submit: confirmation e-mail failed', response.status);
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error('submit: confirmation e-mail error', error?.name || 'unknown');
+    return false;
+  }
+}
+
 async function notifyTelegram(text) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
@@ -61,6 +90,10 @@ module.exports = async function handler(req, res) {
     console.error('submit: SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY is missing');
     return fail(res, 503, 'not_configured', 'Slanje trenutno nije dostupno.');
   }
+
+  // Sending a case requires a signed-in BalkanCZ account (checked here on the server).
+  const user = await getUser(req);
+  if (!user) return fail(res, 401, 'auth_required', 'Potrebna je prijava.');
 
   let payload = req.body;
   if (typeof payload === 'string') {
@@ -143,6 +176,6 @@ module.exports = async function handler(req, res) {
     `Novi BalkanCZ upit ${reference(caseId)}\n\nIme: ${record.name || '-'}\nE-mail: ${record.email}\nTelefon: ${record.phone || '-'}\nProblem: ${record.problem || '-'}\nDokument: ${record.document_name || 'nema'}\n\n${record.description || ''}`.slice(0, 3900)
   );
 
-  // emailSent stays false until a confirmation e-mail is really sent (no mail provider configured yet).
-  return sendJson(res, 200, { ok: true, reference: reference(caseId), emailSent: false });
+  const emailSent = await sendConfirmation(record.email, reference(caseId), record.language);
+  return sendJson(res, 200, { ok: true, reference: reference(caseId), emailSent });
 };
