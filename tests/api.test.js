@@ -404,3 +404,45 @@ test('P3.1: data requests migration uses RLS and service-only writes', async()=>
   assert.equal((await read('tokA')).length,1);assert.equal((await read('tokB')).length,0);
   reset(false);assert.equal((await post(SERVICE)).status,404);
 });
+
+test('P3.2: export authenticates, scopes rows and signed links, and records only counters', async () => {
+  reset(true);
+  loadApi();
+  const account = require('../api/account');
+  const a = USERS.tokA.id;
+  const b = USERS.tokB.id;
+  const own = `users/${a}/cases/owned.pdf`;
+  const foreign = `users/${b}/orders/foreign.pdf`;
+  state.files = new Set([own, foreign]);
+  state.cases.push(
+    { id: 'a1', user_id: a, document_path: own, notes: 'internal' },
+    { id: 'a2', user_id: a, document_path: foreign },
+    { id: 'a3', user_id: a, document_path: `users/${a}/../../${foreign}` },
+    { id: 'b1', user_id: b, document_path: foreign }
+  );
+  state.orders.push({ id: 'a4', user_id: a }, { id: 'b2', user_id: b });
+  state.dataRequests.push({ id: 'b3', user_id: b, kind: 'delete' });
+  const request = token => call(account, { token, body: { action: 'export', user_id: b, document_path: foreign } });
+  assert.equal((await request()).status, 401);
+  assert.equal((await request('tokUnconfirmed')).status, 403);
+  const exported = await request('tokA');
+  assert.equal(exported.status, 200);
+  assert.equal(exported.headers['Cache-Control'], 'no-store');
+  assert.deepEqual(exported.body.account, { id: a, email: USERS.tokA.email });
+  assert.deepEqual(exported.body.cases.map(row => row.id), ['a1', 'a2', 'a3']);
+  assert.deepEqual(exported.body.orders.map(row => row.id), ['a4']);
+  assert.deepEqual(exported.body.requests, []);
+  assert.doesNotMatch(JSON.stringify(exported.body), /foreign|internal|document_path/);
+  assert.deepEqual(state.signatures, [{ path: own, expiresIn: 900 }]);
+  assert.match(exported.body.documents[0].url, /owned\.pdf\?token=/);
+  assert.deepEqual(state.dataRequests[1].summary, { cases: 3, orders: 1, documents: 1, requests: 0 });
+  assert.equal(state.dataRequests[1].user_id, a);
+  assert.equal(state.dataRequests[1].status, 'completed');
+  assert.equal((await request('tokA')).status, 200);
+  assert.equal((await request('tokA')).status, 200);
+  assert.equal((await request('tokA')).status, 429);
+  const other = await request('tokB');
+  assert.equal(other.status, 200);
+  assert.deepEqual(other.body.cases.map(row => row.id), ['b1']);
+  assert.deepEqual(other.body.requests.map(row => row.id), ['b3']);
+});

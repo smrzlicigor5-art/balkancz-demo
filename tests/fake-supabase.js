@@ -23,6 +23,10 @@ function params(url) {
   for (const [key, value] of url.searchParams) out[key] = value;
   return out;
 }
+function page(rows, query) {
+  const offset = Number(query.offset || 0);
+  return rows.slice(offset, offset + Number(query.limit || rows.length));
+}
 function eq(value) { return value?.startsWith('eq.') ? value.slice(3) : undefined; }
 
 const fakeFetch = async (input, init = {}) => {
@@ -62,6 +66,8 @@ const fakeFetch = async (input, init = {}) => {
   if (url.pathname.startsWith('/storage/v1/object/sign/documents/')) {
     if (actor.role !== 'service') return respond(400, { message: 'not allowed' });
     const path = decodeURIComponent(url.pathname.replace('/storage/v1/object/sign/documents/', ''));
+    holder.state.signatures ??= [];
+    holder.state.signatures.push({ path, ...JSON.parse(init.body) });
     if (!holder.state.files.has(path)) return respond(400, { message: 'Object not found' });
     return respond(200, { signedURL: `/object/sign/documents/${path}?token=signed` });
   }
@@ -90,7 +96,7 @@ const fakeFetch = async (input, init = {}) => {
     const rows=holder.state.dataRequests;
     const match=row=>(!eq(q.id)||row.id===eq(q.id))&&(!eq(q.user_id)||row.user_id===eq(q.user_id))&&(!eq(q.kind)||row.kind===eq(q.kind))&&(!eq(q.status)||row.status===eq(q.status))&&(!q.status?.startsWith('in.')||q.status.slice(4,-1).split(',').includes(row.status));
     if(method==='GET'){
-      if(actor.role==='service')return respond(200,rows.filter(match));
+      if(actor.role==='service')return respond(200,page(rows.filter(match), q));
       if(actor.role!=='user')return respond(401,{});
       const allowed=['id','kind','status','created_at','due_at','completed_at'];
       const cols=(q.select||'*').split(',');
@@ -108,7 +114,7 @@ const fakeFetch = async (input, init = {}) => {
   if (table === 'cases') {
     if (method === 'GET') {
       if (!holder.state.migrated && (q.select || '').includes('user_id')) return respond(400, { code: '42703', message: 'column cases.user_id does not exist' });
-      if (actor.role === 'service') return respond(200, holder.state.cases.filter(row => (!eq(q.id) || row.id === eq(q.id)) && (!eq(q.user_id) || row.user_id===eq(q.user_id))));
+      if (actor.role === 'service') return respond(200, page(holder.state.cases.filter(row => (!eq(q.id) || row.id === eq(q.id)) && (!eq(q.user_id) || row.user_id===eq(q.user_id))), q));
       if (actor.role !== 'user') return respond(200, []);
       return respond(200, holder.state.cases.filter(row => row.user_id === actor.user.id && (!eq(q.id) || row.id === eq(q.id))).map(row => Object.fromEntries((q.select || 'id').split(',').filter(key => key !== 'notes').map(key => [key, row[key]]))));
     }
@@ -131,7 +137,7 @@ const fakeFetch = async (input, init = {}) => {
     if (!holder.state.migrated) return respond(404, { code: 'PGRST205', message: "Could not find the table 'public.orders'" });
     const visible = actor.role === 'service' ? holder.state.orders : actor.role === 'user' ? holder.state.orders.filter(row => row.user_id === actor.user.id) : [];
     const match = row => (!eq(q.id) || row.id === eq(q.id)) && (!eq(q.user_id) || row.user_id === eq(q.user_id)) && (!eq(q.status) || row.status === eq(q.status));
-    if (method === 'GET') return respond(200, visible.filter(match));
+    if (method === 'GET') return respond(200, page(visible.filter(match), q));
     if (actor.role !== 'service') return respond(401, { code: '42501' });
     if (method === 'POST') {
       const row = { created_at: new Date().toISOString(), status: 'ceka_placanje', paid_at: null, explanation: null, delivered_at: null, ...JSON.parse(init.body) };
