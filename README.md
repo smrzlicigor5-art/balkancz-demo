@@ -104,22 +104,19 @@ bez zabilježene uplate ni isporuku objašnjenja prije uplate.
 ostaju nevidljivi svim korisnicima i dostupni samo u Supabase dashboardu. Datoteka na dnu sadrži i SQL za povratak.
 Primijenjena je uz odobrenje vlasnika; svi postojeći upiti, dokumenti i računi su očuvani.
 
-## Administracija (`?view=admin`)
+## Administracija (`/admin`)
 
-Stranica `/?view=admin` (i gumb „Administracija" u „Moj račun") služi vlasniku usluge. Pristup ima samo prijavljeni
-korisnik s **potvrđenim** e-mailom koji je naveden u env varijabli `ADMIN_EMAILS` (više adresa odvoji zarezom).
-Provjera je na poslužitelju (`/api/admin`); bez `SUPABASE_SERVICE_ROLE_KEY` panel javlja da nije podešen.
+Zasebna stranica `/admin` (`admin.html` + `admin.js`, izvor `src/admin.jsx`), samo na hrvatskom. Pristup provjerava poslužitelj
+(`api/admin.js`): potvrđen e-mail, adresa u `ADMIN_EMAILS` ili `profiles.role = 'admin'`, i dvofaktorska prijava (TOTP).
+Upute za korištenje: [ADMIN_GUIDE.md](./ADMIN_GUIDE.md). Postavljanje: [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md).
+Sigurnost: [SECURITY.md](./SECURITY.md). Testovi: [TEST_REPORT.md](./TEST_REPORT.md). Prije produkcije:
+[PRODUCTION_CHECKLIST.md](./PRODUCTION_CHECKLIST.md). Stanje: [PROJECT_STATUS.md](./PROJECT_STATUS.md).
 
-Što panel radi:
-- **Upiti:** popis (otvoreni ili svi), kontakt, opis, dokument (poveznica vrijedi 10 minuta), status
-  `novo / u_obradi / zatvoreno` i interne bilješke (korisnik ih ne vidi).
-- **Narudžbe:** usluga, cijena (oznaka za fiktivnu cijenu i DEMO), e-mail kupca, napomena, dokument, interne bilješke,
-  „U obradi", „Otkaži" i **isporuka objašnjenja**. Isporuka je moguća tek nakon potvrđene uplate i traži potvrdu drugim klikom.
-  Nakon isporuke korisnik objašnjenje vidi u „Moj račun → Moje narudžbe" i, ako je Resend podešen, dobiva e-mail
-  (samo broj narudžbe, bez sadržaja).
-- Status „plaćeno" se nikad ne postavlja ručno; dolazi samo iz potvrde plaćanja.
+## Izgradnja
 
-Panel je samo na hrvatskom jer je namijenjen vlasniku.
+Izvor je u `src/` (`app.jsx`, `admin.jsx`). Nakon promjene: `npm install` (jednom), `npm run build:assets`, `npm test`,
+i spremi izgrađene `app.js`, `admin.js` i `styles.css`. Sadržaj iz administracije (CMS, prijevodi, postavke) dolazi iz baze
+preko `/api/content` i ne traži novu izgradnju.
 
 ## Testovi
 

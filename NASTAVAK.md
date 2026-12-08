@@ -33,7 +33,7 @@ Zadnje ažuriranje: 8. 12. 2026.
 2. SMTP za e-mailove prijave (ugrađeni Supabase šalje najviše 2 na sat).
 3. Uključiti zaštitu od procurjelih lozinki (Supabase Auth).
 4. Odluka o starim upitima bez vlasnika (7 upita, vidljivi samo u dashboardu).
-5. Admin panel je napravljen (`?view=admin`, vidi README); treba postaviti `ADMIN_EMAILS` i registrirati/potvrditi taj e-mail.
+5. Admin panel je na `/admin` (2FA). Aktualno stanje i sljedeći koraci: PROJECT_STATUS.md.
 6. Stvarna naplata: čeka potvrdu cijena, poslovnih podataka, opsega usluge i pružatelja plaćanja.
 7. Podaci o pružatelju usluge i partnerima u `site.config.js` (prazna polja se ne prikazuju).
 8. Prijelaz na Vite: zasebna faza, tek na uputu.
