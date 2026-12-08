@@ -127,7 +127,10 @@ module.exports = async function handler(req, res) {
     if (body.action === 'reply') {
       const reply = typeof body.reply === 'string' ? body.reply.trim() : '';
       if (!reply || [...reply].length > 20000) return sendJson(res, 400, { ok: false, code: 'reply_required' });
-      const result = await rest(`cases?id=eq.${id}&replied_at=is.null`, { as: 'service', method: 'PATCH', body: { reply, replied_at: new Date().toISOString() }, prefer: 'return=representation' });
+      if (body.status !== undefined && !CASE_STATUSES.includes(body.status)) return sendJson(res, 400, { ok: false, code: 'bad_status' });
+      const patch = { reply, replied_at: new Date().toISOString() };
+      if (body.status !== undefined) patch.status = body.status;
+      const result = await rest(`cases?id=eq.${id}&replied_at=is.null`, { as: 'service', method: 'PATCH', body: patch, prefer: 'return=representation' });
       if (!result.ok) return sendJson(res, 502, { ok: false, code: 'database' });
       const row = result.data?.[0];
       if (!row) return sendJson(res, 409, { ok: false, code: 'already_replied' });

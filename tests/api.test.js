@@ -228,13 +228,16 @@ test('case reply: admin only, single delivery, private and no notes', async () =
   await call(submit, { token: 'tokA', body: caseBody(id, { reply: 'forged', replied_at: '2026-12-01' }) });
   assert.equal(state.cases.length, 1);
   assert.equal(state.cases[0].reply, undefined);
-  const body = {action:'reply', id, reply:'Synthetic private answer'};
+  const body = {action:'reply', id, reply:'Synthetic private answer', status:'zatvoreno'};
   assert.equal((await call(admin,{body})).status,401);
   assert.equal((await call(admin,{token:'tokA',body})).status,403);
   state.cases[0].notes = 'internal only';
   state.cases[0].reply = 'not delivered';
   assert.equal((await call(myCases,{method:'GET',token:'tokA'})).body.cases[0].reply,null);
   const n = state.mails.length;
+  assert.equal((await call(admin,{token:'tokAdmin',body:{...body,status:'placeno'}})).body.code,'bad_status');
+  assert.equal(state.cases[0].replied_at,undefined);
+  assert.equal(state.cases[0].status,'novo');
   const results = await Promise.all([call(admin,{token:'tokAdmin',body}),call(admin,{token:'tokAdmin',body})]);
   assert.deepEqual(results.map(x=>x.status).sort(),[200,409]);
   assert.equal(state.mails.length,n+1);
@@ -243,6 +246,8 @@ test('case reply: admin only, single delivery, private and no notes', async () =
   const a = (await call(myCases,{method:'GET',token:'tokA'})).body.cases[0];
   assert.equal(a.id,id);
   assert.equal(a.reply,body.reply);
+  assert.equal(a.status,'zatvoreno');
+  assert.equal(state.cases[0].status,'zatvoreno');
   assert.ok(a.replied_at);
   assert.equal(a.notes,undefined);
   assert.equal((await call(myCases,{method:'GET',token:'tokB'})).body.cases.length,0);
@@ -258,5 +263,6 @@ test('case reply: legacy ownerless case saved without mail', async () => {
   assert.equal(result.status,200);
   assert.equal(result.body.emailSent,false);
   assert.equal(state.cases[0].reply,'Legacy reply');
+  assert.equal(state.cases[0].status,'novo');
   assert.equal(state.mails.length,0);
 });

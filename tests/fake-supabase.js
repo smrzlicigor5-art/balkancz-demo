@@ -67,7 +67,7 @@ const fakeFetch = async (input, init = {}) => {
       if (!holder.state.migrated && (q.select || '').includes('user_id')) return respond(400, { code: '42703', message: 'column cases.user_id does not exist' });
       if (actor.role === 'service') return respond(200, holder.state.cases.filter(row => !eq(q.id) || row.id === eq(q.id)));
       if (actor.role !== 'user') return respond(200, []);
-      return respond(200, holder.state.cases.filter(row => row.user_id === actor.user.id && (!eq(q.id) || row.id === eq(q.id))).map(row => Object.fromEntries((q.select || 'id').split(',').filter(key => key !== 'notes').map(key => [key, row[key]])))));
+      return respond(200, holder.state.cases.filter(row => row.user_id === actor.user.id && (!eq(q.id) || row.id === eq(q.id))).map(row => Object.fromEntries((q.select || 'id').split(',').filter(key => key !== 'notes').map(key => [key, row[key]]))));
     }
     if (method === 'POST') {
       const row = JSON.parse(init.body);

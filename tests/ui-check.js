@@ -162,6 +162,36 @@ async function newPage(browser, { width = 375, height = 812, token, experts } = 
     check('no page errors (signed in)', page.errors.filter(e => !/favicon|401/.test(e)).length === 0, page.errors.join(' | ').slice(0, 300));
     await page.context().close();
 
+    // P1: mobile admin-to-account reply; use the inquiry created above.
+    const replyText = 'Sintetički odgovor za P1 test.';
+    const caseRef = state.cases[0].id.slice(0,8).toUpperCase();
+    page = await newPage(browser, {width:375, token:'tokAdmin'});
+    await page.goto(BASE + '/?view=admin', {waitUntil:'networkidle'});
+    const card = page.locator('[data-testid="admin-cases"] article').filter({hasText:caseRef});
+    await card.waitFor();
+    check('P1 default status closed', await card.locator('[data-testid="reply-status"]').inputValue() === 'zatvoreno');
+    await card.locator('[data-testid="reply-status"]').selectOption('u_obradi');
+    await card.getByLabel('Odgovor', {exact:true}).fill(replyText);
+    await card.getByRole('button',{name:'Pošalji odgovor',exact:true}).click();
+    await card.getByRole('button',{name:'Potvrdi slanje',exact:true}).click();
+    await card.getByText(replyText,{exact:true}).waitFor();
+    check('P1 admin sees saved reply', await card.getByText(replyText,{exact:true}).isVisible());
+    state = await (await fetch(BASE + '/__state')).json();
+    check('P1 status saved with reply', state.cases[0].status === 'u_obradi' && state.cases[0].reply === replyText && Boolean(state.cases[0].replied_at));
+    await page.context().close();
+
+    page = await newPage(browser, {width:375,token:'tokA'});
+    await page.goto(BASE + '/?view=account', {waitUntil:'networkidle'});
+    await page.click('[data-lang="hr"]');
+    const replyDetails = page.locator('li').filter({hasText:caseRef}).locator('details');
+    await replyDetails.getByText('Novi odgovor',{exact:true}).waitFor();
+    check('P1 owner sees new reply badge', await replyDetails.getByText('Novi odgovor',{exact:true}).isVisible());
+    await replyDetails.locator('summary').click();
+    await replyDetails.getByText(replyText,{exact:true}).waitFor();
+    check('P1 owner reads answer', await replyDetails.getByText(replyText,{exact:true}).isVisible());
+    check('P1 badge cleared after opening', await replyDetails.getByText('Novi odgovor',{exact:true}).count() === 0);
+    await page.context().close();
+
     // 3. User B sees nothing of A
     page = await newPage(browser, { token: 'tokB' });
     await page.goto(BASE, { waitUntil: 'networkidle' });

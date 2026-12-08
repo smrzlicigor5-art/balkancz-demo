@@ -72,3 +72,9 @@ PREVIEW_URL='https://...?_vercel_share=...' TEST_A_PASSWORD='...' TEST_B_PASSWOR
 - Predložena migracija `20261209090000_case_replies.sql` NIJE primijenjena. Obavezna provjera grantova i odobrenje vlasnika prije primjene na zajedničku bazu.
 - Dodani admin reply, privatni prikaz odgovora korisniku, obavijest na potvrđenu adresu vlasnika računa i zaštita od dvostrukog slanja. Dodani mock API testovi. Rumunjski zahtijeva provjeru izvornog govornika.
 - API/UI testovi NIJE pokrenuto u ovom okruženju; git ls-remote vraća Could not resolve host: github.com. P1 UI end-to-end scenarij još treba dodati. Ne spajati na main ni koristiti za stvarne podatke prije testiranja i migracije.
+
+### P1 fix – neovisna revizija
+- Ispravljena suvišna zagrada u fake-supabase.js. Revizent je prije novih izmjena potvrdio 14/14 nakon ispravka; novi status test nije izvršen ovdje.
+- Status odgovora je opcionalan u API-ju (validacija CASE_STATUSES), sprema se atomarno s odgovorom; admin bira status, zadano zatvoreno.
+- Dodan mobilni P1 UI scenarij admin → korisnik i konfiguracija lokalnog testnog admina. UI test NIJE pokrenuto (CDN/browser nije dostupan). API test nakon novih izmjena NIJE pokrenut u ovom okruženju.
+- P2 blokiran do odobrenja i primjene migracije te neovisne potvrde testova.
