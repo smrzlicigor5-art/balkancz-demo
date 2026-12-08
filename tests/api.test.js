@@ -697,3 +697,27 @@ test('P3.5: legacy cases without owner, deletion by reference, retention report 
   assert.deepEqual([...state.files], [`users/${UA}/cases/k/zadrzi.pdf`]);
   assert.equal((await adminCall(admin, { action: 'case_delete', id: legacyId, confirm_reference: 'A0000000' })).status, 404);
 });
+
+test('P3.4 live schema: gdpr_requests, consents and notification_log are exported and erased for that user only', async () => {
+  reset(true);
+  state.extraTables = true;
+  const { admin, account } = loadApi({ ADMIN_EMAILS: 'vlasnik@example.test' });
+  seedAccountA();
+  state.extra.gdpr_requests.push({ id: 'g1', user_id: UA, kind: 'access', status: 'novo', message: 'tajna poruka A', created_at: '2026-12-01T10:00:00Z', resolved_at: null });
+  state.extra.gdpr_requests.push({ id: 'g2', user_id: UB, kind: 'access', status: 'novo', message: 'poruka B', created_at: '2026-12-01T10:00:00Z', resolved_at: null });
+  state.extra.consents.push({ user_id: UA, kind: 'terms', version: 'v1', granted: true, source: 'web', created_at: '2026-12-01T10:00:00Z' });
+  state.extra.consents.push({ user_id: UB, kind: 'terms', version: 'v1', granted: true, source: 'web', created_at: '2026-12-01T10:00:00Z' });
+  state.extra.notification_log.push({ user_id: UA, kind: 'case', status: 'sent' });
+  state.extra.notification_log.push({ user_id: UB, kind: 'case', status: 'sent' });
+  const exported = await call(require('../api/account'), { token: 'tokA', body: { action: 'export' } });
+  assert.equal(exported.status, 200);
+  assert.deepEqual(exported.body.privacy_requests.map(row => row.message), ['tajna poruka A']);
+  assert.deepEqual(exported.body.consents.map(row => row.kind), ['terms']);
+  assert.doesNotMatch(JSON.stringify(exported.body), /poruka B/);
+  const done = await adminCall(admin, { action: 'data_request_execute', id: RID(1) });
+  assert.equal(done.status, 200);
+  for (const table of ['gdpr_requests', 'consents', 'notification_log']) {
+    assert.deepEqual(state.extra[table].map(row => row.user_id), [UB], table);
+  }
+  assert.doesNotMatch(JSON.stringify(state.extra), /tajna poruka A/);
+});

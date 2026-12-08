@@ -78,6 +78,10 @@ async function exportData(res, user, language) {
     ownRows('orders', ORDER_FIELDS + ',document_path', user.id),
     ownRows('data_requests', REQUEST_FIELDS, user.id, { optional: true })
   ]);
+  const [privacyRows, consentRows] = await Promise.all([
+    ownRows('gdpr_requests', 'id,kind,status,message,created_at,resolved_at', user.id, { optional: true }),
+    ownRows('consents', 'kind,version,granted,source,created_at', user.id, { optional: true })
+  ]);
   const requests = requestRows || [];
   const documents = [];
   const paths = new Set();
@@ -109,7 +113,7 @@ async function exportData(res, user, language) {
   res.setHeader('Content-Disposition', 'attachment; filename="balkancz-data.json"');
   return sendJson(res, 200, {
     ok: true, exported_at: createdAt, audit, account: await accountInfo(user),
-    cases: pick(cases, CASE_FIELDS), orders: pick(orders, ORDER_FIELDS), requests: pick(requests, REQUEST_FIELDS), documents
+    cases: pick(cases, CASE_FIELDS), orders: pick(orders, ORDER_FIELDS), requests: pick(requests, REQUEST_FIELDS), privacy_requests: privacyRows || [], consents: consentRows || [], documents
   });
 }
 

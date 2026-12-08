@@ -143,6 +143,11 @@ async function execute(id, { adminEmails }) {
     const cases = await rest(`cases?user_id=eq.${userId}`, { as: 'service', method: 'DELETE', prefer: 'return=representation' });
     if (!cases.ok) throw new Error('database');
     add('cases', (cases.data || []).length);
+    // Related personal data in tables that exist only in some environments (404 = table not there).
+    for (const table of ['gdpr_requests', 'consents', 'notification_log']) {
+      const purged = await rest(`${table}?user_id=eq.${userId}`, { as: 'service', method: 'DELETE', prefer: 'return=minimal' });
+      if (!purged.ok && !tableMissing(purged)) throw new Error('database');
+    }
     await step('cases');
 
     // 3. Orders: unpaid and demo orders are deleted; paid live orders stay without personal data.

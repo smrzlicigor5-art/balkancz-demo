@@ -4,7 +4,7 @@ const USERS = { tokA: { id: 'aaaaaaaa-0000-4000-8000-000000000001', email: 'ana@
 const SERVICE = 'service-key';
 
 function freshState(migrated) {
-  return { migrated, gdprMigrated: migrated, deletedUsers: new Set(), dataRequests: [], cases: [], orders: [], files: new Set(), mails: [], telegram: [], failTelegram: false, failMail: false };
+  return { migrated, gdprMigrated: migrated, deletedUsers: new Set(), dataRequests: [], extraTables: false, extra: { gdpr_requests: [], consents: [], notification_log: [] }, cases: [], orders: [], files: new Set(), mails: [], telegram: [], failTelegram: false, failMail: false };
 }
 const holder = { state: freshState(false) };
 
@@ -114,6 +114,13 @@ const fakeFetch = async (input, init = {}) => {
 
   const table = url.pathname.replace('/rest/v1/', '');
   const q = params(url);
+  if(['gdpr_requests','consents','notification_log'].includes(table)){
+    if(!holder.state.extraTables)return respond(404,{code:'PGRST205'});
+    if(actor.role!=='service')return respond(401,{});
+    const rows=holder.state.extra[table];
+    if(method==='GET')return respond(200,page(rows.filter(row=>matches(row,q)),q));
+    if(method==='DELETE')return respond(200,removeRows(rows,q));
+  }
   if(table==='data_requests'){
     if(!holder.state.gdprMigrated)return respond(404,{code:'PGRST205'});
     const rows=holder.state.dataRequests;
