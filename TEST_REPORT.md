@@ -26,7 +26,7 @@ Načini testiranja:
 | 9 | Korisnik vidi samo svoje upite | DA | SQL na stvarnoj bazi: drugi korisnik 0 redaka, vlasnik 1. |
 | 10 | Korisnik ne vidi interne bilješke | DA | SQL na stvarnoj bazi: odbijeno (42501). |
 | 11 | Korisnik se ne može učiniti administratorom | DA | SQL: 0 redaka; poslužitelj ne prima `role` u update_profile (`npm test`). |
-| 12 | Admin pristup bez prijave odbijen | DJELOMIČNO | `npm test` (401/403, samo potvrđeni e-mailovi iz ADMIN_EMAILS). HTTP provjera Previewa iz radnog okruženja nije bila moguća (nema mreže iz ljuske). |
+| 12 | Admin pristup bez prijave odbijen | DJELOMIČNO | `npm test` (401/403, samo potvrđeni e-mailovi iz ADMIN_EMAILS). Na Previewu: GET `/api/admin` odbijen (405, bez podataka). POST bez tokena na Previewu nije bilo moguće poslati iz radnog okruženja. |
 | 13 | Admin 2FA obavezna | DJELOMIČNO | `npm test` (bez aal2 → odbijeno) i lokalni preglednik (prijava TOTP-a, kriva šifra odbijena). Uživo s pravim TOTP-om nije testirano. |
 | 14 | Admin odgovara, mijenja status, traži dokumente | DJELOMIČNO | `npm test` + lokalni preglednik. Korisnik vidi odgovor i obavijest (lokalno). |
 | 15 | Korisnik dodaje dokument nakon zahtjeva | DJELOMIČNO | `npm test` (case_message). |
