@@ -1,3 +1,4 @@
+const { rateLimit } = require('./_rate');
 const { normalizeLanguage } = require('./_lang');
 const { getUser, sendJson } = require('./_auth');
 const { UUID_RE, env, rest, uploadDocument, parseDocument, safeFileName, clip, reference, paymentsMode, servicePrice } = require('./_db');
@@ -100,6 +101,7 @@ module.exports = async function handler(req, res) {
   const user = await getUser(req);
   if (!user) return fail(res, 401, 'auth_required');
   if (req.method === 'POST' && !user.confirmed) return fail(res, 403, 'email_unconfirmed');
+  if (req.method === 'POST' && !rateLimit(res, user.id, 'order')) return fail(res, 429, 'rate_limited');
   try {
     return req.method === 'GET' ? await list(req, res, user) : await create(req, res, user);
   } catch (error) {

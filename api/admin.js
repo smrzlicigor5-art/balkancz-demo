@@ -1,3 +1,4 @@
+const { rateLimit } = require('./_rate');
 // Administration for the service owner: list cases and orders, open documents through
 // short-lived links, change status, write internal notes and deliver explanations.
 // Access: signed-in user with a confirmed e-mail listed in the ADMIN_EMAILS env variable
@@ -92,6 +93,8 @@ module.exports = async function handler(req, res) {
   const access = await checkAdmin(req);
   if (body.action === 'me') return sendJson(res, access.status === 401 ? 401 : access.code === 'mfa_required' ? 403 : 200, { ok: access.status !== 401, admin: !access.status, code: access.code });
   if (access.status) return sendJson(res, access.status, { ok: false, code: access.code });
+
+  if (!rateLimit(res, access.user.id, 'admin')) return sendJson(res, 429, { ok:false, code:'rate_limited' });
 
   try {
     if (body.action === 'overview') {

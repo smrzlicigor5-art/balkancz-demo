@@ -13,7 +13,7 @@ function call(handler, { method = 'POST', token, body } = {}) {
       statusCode: 200, headers: {},
       status(code) { this.statusCode = code; return this; },
       setHeader(key, value) { this.headers[key] = value; },
-      end(text) { resolve({ status: this.statusCode, body: text ? JSON.parse(text) : null }); }
+      end(text) { resolve({ status: this.statusCode, headers: this.headers, body: text ? JSON.parse(text) : null }); }
     };
     handler({ method, headers: token ? { authorization: `Bearer ${token}` } : {}, body }, res);
   });
@@ -303,4 +303,19 @@ test('P2.3: MFA required for confirmed allowlisted admin', async () => {
   assert.equal((await call(admin,{token:user2,body})).body.code,'forbidden');
   ({admin}=loadApi({ADMIN_EMAILS:'vlasnik@example.test',ADMIN_REQUIRE_MFA:'0',VERCEL_ENV:'production'}));
   assert.equal((await call(admin,{token:'tokAdmin',body})).body.code,'mfa_required');
+});
+
+test('P2.4: submit and order quotas isolated by user; Retry-After', async () => {
+  reset(true);
+  const {submit,orders,admin}=loadApi({ADMIN_EMAILS:'vlasnik@example.test'});
+  const request=caseBody('12345678-4444-4444-8444-444444444444');
+  for(let i=0;i<5;i++) assert.equal((await call(submit,{token:'tokA',body:request})).status,200);
+  const blocked=await call(submit,{token:'tokA',body:request});
+  assert.equal(blocked.status,429); assert.equal(blocked.body.code,'rate_limited'); assert.ok(Number(blocked.headers['Retry-After'])>0);
+  assert.equal((await call(submit,{token:'tokB',body:caseBody('12345678-5555-4555-8555-555555555555')})).status,200);
+  for(let i=0;i<5;i++) assert.notEqual((await call(orders,{token:'tokA',body:{}})).status,429);
+  assert.equal((await call(orders,{token:'tokA',body:{}})).status,429);
+  assert.notEqual((await call(orders,{token:'tokB',body:{}})).status,429);
+  for(let i=0;i<120;i++) assert.equal((await call(admin,{token:'tokAdmin',body:{action:'overview'}})).status,200);
+  assert.equal((await call(admin,{token:'tokAdmin',body:{action:'overview'}})).status,429);
 });

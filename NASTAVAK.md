@@ -87,3 +87,6 @@ PREVIEW_URL='https://...?_vercel_share=...' TEST_A_PASSWORD='...' TEST_B_PASSWOR
 
 ### P2.3
 - Admin zahtijeva potvrđeni e-mail i aal2 nakon provjere JWT-a kod Supabase Autha. ADMIN_REQUIRE_MFA=0 samo izvan produkcije; test server koristi bypass. UI objašnjava MFA, bez TOTP toka: vlasnik mora osigurati stvarni aal2 login prije uporabe admina. Test dodan, NIJE pokrenut. Konfiguracija nije mijenjana.
+
+### P2.4
+- In-memory rolling limits per user: submit 5/h and 20/day, order POST 5/day, authorized admin 120/min (except me). Counts attempts, including retries/validation failures. Retry-After on 429. Not global across Vercel instances or cold starts; not a hard security boundary. Tests added, NIJE pokrenuto. No database or paid service changes.

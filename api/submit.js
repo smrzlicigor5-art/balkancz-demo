@@ -1,3 +1,4 @@
+const { rateLimit } = require('./_rate');
 const { normalizeLanguage } = require('./_lang');
 const crypto = require('crypto');
 const { getUser, sendJson } = require('./_auth');
@@ -37,6 +38,8 @@ module.exports = async function handler(req, res) {
   if (!user) return fail(res, 401, 'auth_required', 'Potrebna je prijava.');
 
   if (!user.confirmed) return fail(res, 403, 'email_unconfirmed', 'Potvrdi e-mail računa.');
+
+  if (!rateLimit(res, user.id, 'submit')) return fail(res, 429, 'rate_limited', 'Previše zahtjeva.');
 
   let payload = req.body;
   if (typeof payload === 'string') {
