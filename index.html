@@ -464,6 +464,80 @@
       { code: 'en', label: 'EN', name: 'English', html: 'en' }
     ];
     const LANG_CODES = LANGS.map(item => item.code);
+    // Homepage copy; Romanian translation requires native-speaker review.
+    const HOME_QUICK = {
+  "hr": [
+    "Dobio si dokument, e-mail ili SMS koji ne razumiješ? Imaš pitanje vezano uz posao, boravak, poreze ili svakodnevni život u Češkoj? Pomoći ćemo ti razumjeti situaciju i pronaći sljedeći korak.",
+    "Što ti se dogodilo?",
+    "Dobio sam dokument ili poruku",
+    "Imam problem na poslu",
+    "Trebam riješiti boravak",
+    "Imam pitanje o zdravstvenom osiguranju",
+    "Trebam pomoć s porezima",
+    "Trebam nešto drugo"
+  ],
+  "sr": [
+    "Dobio si dokument, imejl ili SMS koji ne razumeš? Imaš pitanje u vezi sa poslom, boravkom, porezima ili svakodnevnim životom u Češkoj? Pomoći ćemo ti da razumeš situaciju i pronađeš sledeći korak.",
+    "Šta ti se dogodilo?",
+    "Dobio sam dokument ili poruku",
+    "Imam problem na poslu",
+    "Treba da rešim boravak",
+    "Imam pitanje o zdravstvenom osiguranju",
+    "Treba mi pomoć oko poreza",
+    "Treba mi nešto drugo"
+  ],
+  "bs": [
+    "Dobio si dokument, e-mail ili SMS koji ne razumiješ? Imaš pitanje u vezi s poslom, boravkom, porezima ili svakodnevnim životom u Češkoj? Pomoći ćemo ti da razumiješ situaciju i pronađeš sljedeći korak.",
+    "Šta ti se dogodilo?",
+    "Dobio sam dokument ili poruku",
+    "Imam problem na poslu",
+    "Trebam riješiti boravak",
+    "Imam pitanje o zdravstvenom osiguranju",
+    "Trebam pomoć s porezima",
+    "Trebam nešto drugo"
+  ],
+  "mk": [
+    "Доби документ, е-пошта или СМС што не го разбираш? Имаш прашање за работа, престој, даноци или секојдневниот живот во Чешка? Ќе ти помогнеме да ја разбереш ситуацијата и да го најдеш следниот чекор.",
+    "Што ти се случи?",
+    "Добив документ или порака",
+    "Имам проблем на работа",
+    "Треба да го решам престојот",
+    "Имам прашање за здравственото осигурување",
+    "Ми треба помош со даноците",
+    "Ми треба нешто друго"
+  ],
+  "ro": [
+    "Ai primit un document, un e-mail sau un SMS pe care nu îl înțelegi? Ai o întrebare despre muncă, ședere, taxe sau viața de zi cu zi în Cehia? Te ajutăm să înțelegi situația și să identifici următorul pas.",
+    "Ce ți s-a întâmplat?",
+    "Am primit un document sau mesaj",
+    "Am o problemă la muncă",
+    "Trebuie să rezolv situația șederii",
+    "Am o întrebare despre asigurarea de sănătate",
+    "Am nevoie de ajutor cu taxele",
+    "Am nevoie de altceva"
+  ],
+  "uk": [
+    "Отримав документ, електронний лист або SMS, яких не розумієш? Маєш запитання щодо роботи, проживання, податків чи повсякденного життя в Чехії? Допоможемо розібратися в ситуації та визначити наступний крок.",
+    "Що з тобою сталося?",
+    "Отримав документ або повідомлення",
+    "Маю проблему на роботі",
+    "Потрібно вирішити питання проживання",
+    "Маю запитання щодо медичного страхування",
+    "Потрібна допомога з податками",
+    "Потрібна інша допомога"
+  ],
+  "en": [
+    "Received a document, email or text message you don't understand? Have a question about work, residence, taxes or everyday life in Czechia? We'll help you understand the situation and identify the next step.",
+    "What happened?",
+    "I received a document or message",
+    "I have a problem at work",
+    "I need help with residence",
+    "I have a health insurance question",
+    "I need help with taxes",
+    "I need something else"
+  ]
+};
+    const HOME_QUICK_IDS = ['general', 'work', 'authority', 'health', 'tax', 'other'];
     const DICT_LANGS = ['sr', 'bs', 'mk', 'uk', 'en'];
     (function applyI18n() {
       const dicts = window.I18N || {};
@@ -961,8 +1035,9 @@
           <section className="bg-white"><div className="mx-auto grid max-w-[1200px] items-center gap-14 px-5 pb-16 pt-10 sm:px-8 sm:pt-16 lg:grid-cols-[1.05fr_.95fr] lg:items-start lg:gap-10 lg:pb-28 lg:pt-20">
             <div>
               <h1 className="max-w-[20ch] font-display text-[36px] font-semibold leading-[1.05] text-ink sm:text-[52px] lg:text-[58px]">{c.home.h1}</h1>
-              <p className="mt-7 max-w-[46ch] text-[18px] leading-[1.6] text-ink-soft">{c.home.sub}</p>
+              <p className="mt-5 max-w-[50ch] text-[16px] leading-relaxed text-ink-soft sm:mt-7 sm:text-[18px]">{HOME_QUICK[lang][0]}</p>
               <div className="mt-9 rounded-[28px] bg-ink p-6 text-white sm:p-8" data-testid="ask-card"><h2 className="text-[24px] font-semibold leading-tight tracking-tight sm:text-[28px]">{c.home.ask.title}</h2><p className="mt-3 text-[16px] leading-7 text-white/70">{c.home.ask.text}</p><div className="mt-6 flex flex-col gap-3 sm:flex-row"><button type="button" data-ask="primary" onClick={() => openModal('general')} className="inline-flex h-[52px] items-center justify-center gap-2.5 rounded-full bg-white px-7 text-[16px] font-medium text-ink transition-colors hover:bg-white/90"><Icon name="Send" className="h-5 w-5" />{c.home.ask.primary}</button><button type="button" data-ask="secondary" onClick={() => openModal('general')} className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full border border-white/25 px-6 text-[16px] font-medium text-white transition-colors hover:border-white"><Icon name="PenLine" className="h-5 w-5" />{c.home.ask.secondary}</button></div><p className="mt-4 text-[13px] text-white/50">{c.home.ask.note}</p></div>
+              <section className="mt-7" aria-labelledby="quick-help-title" data-testid="quick-help"><h2 id="quick-help-title" className="mb-3 text-[16px] font-semibold text-ink">{HOME_QUICK[lang][1]}</h2><div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{HOME_QUICK_IDS.map((id, i) => <button key={id} type="button" onClick={() => openModal(id)} className="min-h-[44px] rounded-xl border border-line bg-white px-3 py-2 text-left text-sm font-medium leading-snug text-ink hover:border-trust focus-visible:outline focus-visible:outline-2 focus-visible:outline-trust">{HOME_QUICK[lang][i + 2]}</button>)}</div></section>
               <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-2.5">{c.home.trust.map(item => <li key={item} className="flex items-center gap-2 text-[14px] text-ink-soft"><Icon name="Check" className="h-4 w-4 text-coral" />{item}</li>)}</ul>
             </div>
             <div className="relative hidden overflow-hidden rounded-[32px] lg:block bg-[radial-gradient(120%_90%_at_80%_0%,#FCD9CF_0%,#F7EDE9_40%,#F4F4F2_75%)] px-6 pb-0 pt-12 sm:pt-14">{(() => { const h = c.home; return <div className="relative mx-auto w-[288px] sm:w-[310px]">
