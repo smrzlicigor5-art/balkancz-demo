@@ -319,3 +319,26 @@ test('P2.4: submit and order quotas isolated by user; Retry-After', async () => 
   for(let i=0;i<120;i++) assert.equal((await call(admin,{token:'tokAdmin',body:{action:'overview'}})).status,200);
   assert.equal((await call(admin,{token:'tokAdmin',body:{action:'overview'}})).status,429);
 });
+
+test('P2.3b: TOTP enrollment and existing factor challenge promote admin session', async () => {
+  reset(true);
+  const {admin}=loadApi({ADMIN_EMAILS:'vlasnik@example.test',ADMIN_REQUIRE_MFA:'1'});
+  const flow=require('../admin-mfa');
+  let verified=false, token='tokAdmin', calls=[];
+  const mfa={
+    listFactors:async()=>({data:{totp:verified?[{id:'factor',status:'verified'}]:[]}}),
+    enroll:async()=>({data:{id:'factor',totp:{secret:'synthetic',qr_code:'synthetic'}}}),
+    challenge:async p=>{calls.push(p);return {data:{id:'challenge'}};},
+    verify:async p=>{assert.equal(p.challengeId,'challenge');assert.equal(p.code,'123456');verified=true;token='eyJhbGciOiJIUzI1NiJ9.eyJhYWwiOiJhYWwyIn0.test-admin';return {data:{access_token:token}};}
+  };
+  assert.equal((await call(admin,{token,body:{action:'me'}})).body.code,'mfa_required');
+  assert.equal(await flow.prepare(mfa),null);
+  const factor=await flow.enroll(mfa);
+  assert.equal(factor.secret,'synthetic');
+  await assert.rejects(flow.verify(mfa,factor.id,'12'));
+  await flow.verify(mfa,factor.id,'123456');
+  assert.equal((await call(admin,{token,body:{action:'me'}})).body.admin,true);
+  assert.deepEqual(await flow.prepare(mfa),{id:'factor'});
+  await flow.verify(mfa,'factor','123456');
+  assert.equal(calls.length,2);
+});

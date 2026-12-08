@@ -93,3 +93,7 @@ PREVIEW_URL='https://...?_vercel_share=...' TEST_A_PASSWORD='...' TEST_B_PASSWOR
 
 ### P2.5
 - Uklonjen ownerMode i anonimni fallback iz submit; upis isključivo s tokenom korisnika. Test prije owners_and_orders migracije sada zahtijeva 502 bez upisa/datoteke/e-maila. Stari upiti bez vlasnika i dalje dostupni adminu; njihov reply test ostaje. Testovi NIJE pokrenuto. Bez promjena baze.
+
+### P2.3b
+- Minimalni TOTP enrollment i challenge/verify u admin prikazu koriste postojeći Supabase SDK; tajni ključ samo u React stanju, ne u storage/logovima. SDK po verify osvježava sesiju, nakon promjene tokena me se ponovno poziva. Backend aal2/ADMIN_REQUIRE_MFA netaknuti.
+- Dodan test s fake MFA SDK-om i stvarnim admin handlerom. NIJE pokrenut u ovom okruženju. Stvarni TOTP i browser nisu provjereni. Ponavljanje prekinutog enrollmenta može zahtijevati čišćenje neprovjerenih faktora u Authu.
