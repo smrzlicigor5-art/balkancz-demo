@@ -181,8 +181,10 @@ async function newPage(browser, { width = 375, height = 812, token, experts } = 
     await page.context().close();
 
     page = await newPage(browser, {width:375,token:'tokA'});
-    await page.goto(BASE + '/?view=account', {waitUntil:'networkidle'});
+    await page.goto(BASE, {waitUntil:'networkidle'});
     await page.click('[data-lang="hr"]');
+    await page.click('button[aria-label="Menu"]');
+    await page.click('nav[aria-label="Mobile navigation"] >> text=Moj račun');
     const replyDetails = page.locator('li').filter({hasText:caseRef}).locator('details');
     await replyDetails.getByText('Novi odgovor',{exact:true}).waitFor();
     check('P1 owner sees new reply badge', await replyDetails.getByText('Novi odgovor',{exact:true}).isVisible());

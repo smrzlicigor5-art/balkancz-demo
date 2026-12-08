@@ -109,3 +109,9 @@ PREVIEW_URL='https://...?_vercel_share=...' TEST_A_PASSWORD='...' TEST_B_PASSWOR
 
 ### P3.1
 - Predložena migracija data_requests s RLS, parcijalnim unique indeksom, summary brojačima i orders FK SET NULL. Rollback samo prije anonimizacije. Fake simulira tablicu, Storage list/delete i Auth delete. Statički i izolacijski test dodani, NIJE pokrenuto. SQL nije izvršen niti provjeren na živoj bazi.
+
+### P3.2–P3.6 (Claude, grana faza3-claude)
+- Implementirano: export (`/api/account`), zahtjev za brisanje uz svježu prijavu (JWT iat ≤ 600 s), otkazivanje, status; admin: pregled/izvršenje/odbijanje zahtjeva (`data_request_*`), `legacy_cases`, `case_delete`, `retention_report`; brisanje redom storage → upiti → narudžbe (plaćene live se anonimiziraju, retain_until = paid_at + 10 god.) → Auth korisnik; nastavljivo nakon prekida. UI: "Moji podaci" (7 jezika) i admin tab "Podaci (GDPR)". Tekst privatnosti ažuriran u 7 jezika (i dalje nacrt za pravnu provjeru).
+- Testirano: `node --test tests/api.test.js tests/templates.test.js` 35/35 na fake Supabaseu. UI provjeren lokalnim harnessom (React 19, stub Supabase/Tailwind), ne pravim CDN-om. NIJE provjereno: živa baza, SQL migracije, stvarni Supabase Auth/Storage, Resend, `tests/ui-check.js` s internetom.
+- Otvorene odluke vlasnika: (1) interne bilješke (cases.notes, orders.admin_notes) nisu u exportu; (2) ACCOUNTING_RETENTION_YEARS=10 nije potvrđeno s knjigovođom; (3) `retentionDays` u site.config.js (null); (4) podaci voditelja obrade; (5) izvorni govornici za mk/ro/uk predloške e-pošte i tekst privatnosti.
+- Pravila: korisnike NIKAD ne brisati ručno u Supabase dashboardu (koristiti data_request_execute); service role ključ mora postojati u Production prije merge; redoslijed migracija: P1 case_replies → server_only_writes → data_requests; nijedna nije primijenjena; CHECK s jsonb_path_exists prvo probati u `begin; … rollback;`.
