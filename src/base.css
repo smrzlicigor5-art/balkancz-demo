@@ -1,0 +1,12 @@
+    * { scroll-behavior: smooth; }
+    body { font-family: Geist, ui-sans-serif, system-ui, sans-serif; font-feature-settings: 'ss01'; }
+    .font-display { font-family: Geist, ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.025em; }
+    :focus-visible { outline: 2px solid #3D7DD8; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .portal-grid {}
+    .portal-glow {}
+    input, select, textarea, button { font: inherit; }

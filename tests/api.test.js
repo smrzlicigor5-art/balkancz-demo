@@ -20,9 +20,9 @@ function call(handler, { method = 'POST', token, body } = {}) {
 }
 
 function loadApi(envOverrides = {}) {
-  Object.assign(process.env, { SUPABASE_URL: 'https://fake.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'anon-key', SUPABASE_SERVICE_ROLE_KEY: SERVICE, TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: '1', RESEND_API_KEY: 'r', MAIL_FROM: 'BalkanCZ <test@example.test>', DEMO_PAYMENTS: '1', VERCEL_ENV: 'preview' }, envOverrides);
+  Object.assign(process.env, { SUPABASE_URL: 'https://fake.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'anon-key', SUPABASE_SERVICE_ROLE_KEY: SERVICE, TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: '1', RESEND_API_KEY: 'r', MAIL_FROM: 'BalkanCZ <test@example.test>', DEMO_PAYMENTS: '1', VERCEL_ENV: 'preview', MAIL_MODE: 'live', ADMIN_REQUIRE_MFA: '0', MAIL_TEST_RECIPIENT: '' }, envOverrides);
   for (const key of Object.keys(require.cache)) if (key.includes('/api/')) delete require.cache[key];
-  return { submit: require('../api/submit'), orders: require('../api/orders'), pay: require('../api/order-pay'), config: require('../api/config'), myCases: require('../api/my-cases'), admin: require('../api/admin') };
+  return { submit: require('../api/submit'), orders: require('../api/orders'), pay: require('../api/order-pay'), config: require('../api/config'), myCases: require('../api/my-cases'), admin: require('../api/admin'), account: require('../api/account'), content: require('../api/content') };
 }
 
 const PDF = `data:application/pdf;base64,${Buffer.from('%PDF-1.4 synthetic test document').toString('base64')}`;
@@ -214,8 +214,9 @@ test('languages: exact code stored, unknown falls back to hr, e-mail in that lan
     assert.equal(result.status, 200);
   }
   assert.deepEqual(state.cases.map(row => row.language), ['mk', 'hr', 'hr']);
-  assert.match(state.mails[0].subject, /го примивме барањето/);
-  assert.match(state.mails[1].subject, /zaprimili smo upit/);
+  const userMails = state.mails.filter(mail => mail.to[0] === 'ana@example.test');
+  assert.match(userMails[0].subject, /го примивме барањето/);
+  assert.match(userMails[1].subject, /zaprimili smo upit/);
   const { normalizeLanguage, LANGUAGES } = require('../api/_lang');
   assert.deepEqual(LANGUAGES, ['sr', 'bs', 'hr', 'mk', 'ro', 'uk', 'en']);
   assert.equal(normalizeLanguage('UK'), 'uk');

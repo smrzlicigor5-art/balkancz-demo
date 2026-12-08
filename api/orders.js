@@ -1,6 +1,6 @@
 const { normalizeLanguage } = require('./_lang');
 const { getUser, sendJson } = require('./_auth');
-const { UUID_RE, env, rest, uploadDocument, parseDocument, safeFileName, clip, reference, paymentsMode, servicePrice } = require('./_db');
+const { UUID_RE, env, rest, uploadDocument, parseDocument, safeFileName, clip, reference, paymentsMode, servicePrice, loadSettings } = require('./_db');
 
 // GET  /api/orders  – the signed-in user's own orders (read with the user's token, RLS decides).
 // POST /api/orders  – creates an order for a paid explanation. The price is taken from
@@ -48,7 +48,7 @@ async function create(req, res, user) {
     try { payload = JSON.parse(payload); } catch { return fail(res, 400, 'bad_request'); }
   }
   const service = payload?.service;
-  const price = servicePrice(service);
+  const price = servicePrice(service, await loadSettings());
   if (!price) return fail(res, 400, 'bad_service');
   if (payload?.consent !== true) return fail(res, 400, 'consent');
   if (!UUID_RE.test(payload?.order_id || '')) return fail(res, 400, 'bad_request');

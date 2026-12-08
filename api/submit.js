@@ -1,8 +1,10 @@
 const { normalizeLanguage } = require('./_lang');
 const crypto = require('crypto');
 const { getUser, sendJson } = require('./_auth');
-const { UUID_RE, env, rest, uploadDocument, parseDocument, safeFileName, clip, reference } = require('./_db');
-const { sendMail, notifyTelegram } = require('./_notify');
+const { UUID_RE, env, rest, uploadDocument, parseDocument, safeFileName, clip, reference, rateLimit } = require('./_db');
+const { sendMail, notifyAdmin, notifyTelegram } = require('./_notify');
+
+const CONSENT_VERSION = '2026-12-04';
 
 // Each error carries a code the page translates into the visitor's language.
 function fail(res, status, code, error) {
@@ -39,6 +41,13 @@ module.exports = async function handler(req, res) {
   let payload = req.body;
   if (typeof payload === 'string') {
     try { payload = JSON.parse(payload); } catch { return fail(res, 400, 'bad_request', 'Neispravan zahtjev.'); }
+  }
+
+  // Honeypot: real visitors never fill the hidden "website" field.
+  if (clip(payload?.website, 200)) return sendJson(res, 200, { ok: true, reference: 'OK', emailSent: false });
+  // At most 5 cases per 10 minutes and 20 per day per account.
+  if (!(await rateLimit(`submit:${user.id}:10m`, 5, 600)) || !(await rateLimit(`submit:${user.id}:1d`, 20, 86400))) {
+    return fail(res, 429, 'rate_limited', 'Previše upita u kratkom vremenu.');
   }
 
   const client = payload?.client || {};
@@ -105,6 +114,13 @@ module.exports = async function handler(req, res) {
   // Team notification with the minimum needed; details are read in the dashboard.
   await notifyTelegram(`Novi BalkanCZ upit ${reference(caseId)}\nVrsta: ${record.problem || '-'}\nJezik: ${record.language.toUpperCase()}\nDokument: ${record.document_path ? 'da' : 'ne'}`);
 
-  const emailSent = await sendMail(record.email, 'case', reference(caseId), record.language);
+  // Consent evidence (document processing for this case; special categories if the user confirmed them).
+  if (owned && env().service) {
+    const rows = [{ user_id: user.id, kind: 'document_processing', version: CONSENT_VERSION, source: `case:${reference(caseId)}` }];
+    if (payload?.special_consent === true) rows.push({ user_id: user.id, kind: 'special_category', version: CONSENT_VERSION, source: `case:${reference(caseId)}` });
+    await rest('consents', { as: 'service', method: 'POST', body: rows, prefer: 'return=minimal' }).catch(() => null);
+  }
+  await notifyAdmin('admin_case', reference(caseId));
+  const emailSent = await sendMail(record.email, 'case', reference(caseId), record.language, false, { userId: user.id });
   return sendJson(res, 200, { ok: true, reference: reference(caseId), emailSent });
 };

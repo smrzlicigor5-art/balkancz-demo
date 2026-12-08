@@ -1,0 +1,15 @@
+{
+  "name": "balkancz",
+  "private": true,
+  "description": "BalkanCZ portal: statične datoteke + Vercel API funkcije (Node). `npm run build:assets` gradi app.js, admin.js i styles.css.",
+  "scripts": {
+    "build:assets": "node scripts/build.mjs",
+    "test": "node --test tests/api.test.js tests/platform.test.js tests/templates.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.3.0"
+  }
+}
