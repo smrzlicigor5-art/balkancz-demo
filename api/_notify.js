@@ -3,6 +3,16 @@ const { normalizeLanguage } = require('./_lang');
 // Notifications. Failures never undo a saved case or order: they are logged without content.
 
 const TEXT = {
+  // Romanian: native-speaker review required.
+  reply: {
+    exyu: ref => ({ subject: `BalkanCZ – Odgovor na upit ${ref}`, text: `BalkanCZ – Odgovor na tvoj upit ${ref}.\n\nOdgovor je spreman u tvom BalkanCZ računu. (Moj račun → Moji upiti).` }),
+    sr: ref => ({ subject: `BalkanCZ – Odgovor na upit ${ref}`, text: `BalkanCZ – Odgovor na tvoj upit ${ref}.\n\nOdgovor je spreman na tvom BalkanCZ nalogu. (Moj nalog → Moji upiti).` }),
+    bs: ref => ({ subject: `BalkanCZ – Odgovor na upit ${ref}`, text: `BalkanCZ – Odgovor na tvoj upit ${ref}.\n\nOdgovor je spreman u tvom BalkanCZ računu. (Moj račun → Moji upiti).` }),
+    mk: ref => ({ subject: `BalkanCZ – Одговор на барањето ${ref}`, text: `BalkanCZ – Одговорот на твоето барање ${ref}.\n\nОдговорот е достапен во твојот BalkanCZ профил. (Мој профил → Мои барања).` }),
+    ro: ref => ({ subject: `BalkanCZ – Răspuns la cerere ${ref}`, text: `BalkanCZ – Răspunsul la cererea ta ${ref}.\n\nRăspunsul este disponibil în contul tău BalkanCZ. (Contul meu → Cererile mele).` }),
+    uk: ref => ({ subject: `BalkanCZ – Відповідь на запит ${ref}`, text: `BalkanCZ – Відповідь на твій запит ${ref}.\n\nВідповідь доступна у твоєму обліковому записі BalkanCZ. (Мій обліковий запис → Мої запити).` }),
+    en: ref => ({ subject: `BalkanCZ – Reply to request ${ref}`, text: `BalkanCZ – Reply to your request ${ref}.\n\nYour reply is available in your BalkanCZ account. (My account → My requests).` })
+  },
   case: {
     exyu: ref => ({
       subject: `BalkanCZ – zaprimili smo upit ${ref}`,

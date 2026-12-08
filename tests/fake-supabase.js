@@ -35,6 +35,11 @@ const fakeFetch = async (input, init = {}) => {
   if (url.hostname === 'api.resend.com') { if (holder.state.failMail) return respond(500, {}); holder.state.mails.push(JSON.parse(init.body)); return respond(200, { id: 'm1' }); }
 
   if (url.pathname === '/auth/v1/user') return actor.role === 'user' ? respond(200, actor.user) : respond(401, {});
+  if (url.pathname.startsWith('/auth/v1/admin/users/')) {
+    if (actor.role !== 'service') return respond(401, {});
+    const user = Object.values(USERS).find(user => user.id === url.pathname.split('/').pop());
+    return user ? respond(200, user) : respond(404, {});
+  }
   if (url.pathname === '/auth/v1/admin/users') return actor.role === 'service' ? respond(200, { users: Object.values(USERS) }) : respond(401, {});
 
   if (url.pathname.startsWith('/storage/v1/object/sign/documents/')) {
@@ -62,19 +67,19 @@ const fakeFetch = async (input, init = {}) => {
       if (!holder.state.migrated && (q.select || '').includes('user_id')) return respond(400, { code: '42703', message: 'column cases.user_id does not exist' });
       if (actor.role === 'service') return respond(200, holder.state.cases.filter(row => !eq(q.id) || row.id === eq(q.id)));
       if (actor.role !== 'user') return respond(200, []);
-      return respond(200, holder.state.cases.filter(row => row.user_id === actor.user.id && (!eq(q.id) || row.id === eq(q.id))).map(row => ({ id: row.id })));
+      return respond(200, holder.state.cases.filter(row => row.user_id === actor.user.id && (!eq(q.id) || row.id === eq(q.id))).map(row => Object.fromEntries((q.select || 'id').split(',').filter(key => key !== 'notes').map(key => [key, row[key]])))));
     }
     if (method === 'POST') {
       const row = JSON.parse(init.body);
       const ok = holder.state.migrated ? actor.role === 'user' && row.user_id === actor.user.id : actor.role === 'anon' && !('user_id' in row);
-      if (!ok) return respond(401, { code: '42501', message: 'new row violates row-level security policy' });
+      if (!ok || row.reply != null || row.replied_at != null) return respond(401, { code: '42501', message: 'new row violates row-level security policy' });
       if (holder.state.cases.some(existing => existing.id === row.id)) return respond(409, { code: '23505' });
       holder.state.cases.push(row);
       return respond(201);
     }
     if (method === 'PATCH') {
       if (actor.role !== 'service') return respond(401, { code: '42501' });
-      const rows = holder.state.cases.filter(row => !eq(q.id) || row.id === eq(q.id));
+      const rows = holder.state.cases.filter(row => (!eq(q.id) || row.id === eq(q.id)) && (q.replied_at !== 'is.null' || row.replied_at == null));
       rows.forEach(row => Object.assign(row, JSON.parse(init.body)));
       return respond(200, rows);
     }

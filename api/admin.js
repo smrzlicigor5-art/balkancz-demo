@@ -58,7 +58,7 @@ async function signedUrl(path) {
 
 async function overview() {
   const [cases, orders, emails] = await Promise.all([
-    rest('cases?select=id,created_at,status,language,name,email,phone,problem,problem_id,description,document_path,document_name,notes,user_id&order=created_at.desc&limit=200', { as: 'service' }),
+    rest('cases?select=id,created_at,status,language,name,email,phone,problem,problem_id,description,document_path,document_name,notes,user_id,reply,replied_at&order=created_at.desc&limit=200', { as: 'service' }),
     rest('orders?select=*&order=created_at.desc&limit=200', { as: 'service' }),
     userEmails()
   ]);
@@ -68,7 +68,7 @@ async function overview() {
       id: row.id, reference: reference(row.id), created_at: row.created_at, status: row.status, language: row.language,
       name: row.name, email: row.email, phone: row.phone, problem: row.problem, problem_id: row.problem_id,
       description: row.description, document_name: row.document_name, has_document: Boolean(row.document_path),
-      notes: row.notes, owner: row.user_id ? (emails[row.user_id] || 'račun') : null
+      notes: row.notes, reply: row.replied_at ? row.reply : null, replied_at: row.replied_at, owner: row.user_id ? (emails[row.user_id] || 'račun') : null
     })),
     orders: (orders.ok ? orders.data || [] : []).map(row => ({
       id: row.id, reference: reference(row.id), created_at: row.created_at, status: row.status, service: row.service,
@@ -122,6 +122,25 @@ module.exports = async function handler(req, res) {
       const result = await rest(`cases?id=eq.${id}`, { as: 'service', method: 'PATCH', body: patch, prefer: 'return=representation' });
       if (!result.ok || !result.data?.length) return sendJson(res, result.ok ? 404 : 502, { ok: false, code: result.ok ? 'not_found' : 'database' });
       return sendJson(res, 200, { ok: true });
+    }
+
+    if (body.action === 'reply') {
+      const reply = typeof body.reply === 'string' ? body.reply.trim() : '';
+      if (!reply || [...reply].length > 20000) return sendJson(res, 400, { ok: false, code: 'reply_required' });
+      const result = await rest(`cases?id=eq.${id}&replied_at=is.null`, { as: 'service', method: 'PATCH', body: { reply, replied_at: new Date().toISOString() }, prefer: 'return=representation' });
+      if (!result.ok) return sendJson(res, 502, { ok: false, code: 'database' });
+      const row = result.data?.[0];
+      if (!row) return sendJson(res, 409, { ok: false, code: 'already_replied' });
+      let emailSent = false;
+      if (row.user_id) {
+        try {
+          const { url, service } = env();
+          const response = await fetch(`${url}/auth/v1/admin/users/${encodeURIComponent(row.user_id)}`, { headers: { apikey: service, Authorization: `Bearer ${service}` } });
+          const owner = response.ok ? await response.json() : null;
+          if (owner?.id === row.user_id && owner.email_confirmed_at && owner.email) emailSent = await sendMail(owner.email, 'reply', reference(id), row.language);
+        } catch { /* Saved reply remains available even if mail fails. */ }
+      }
+      return sendJson(res, 200, { ok: true, emailSent });
     }
 
     if (body.action === 'order') {

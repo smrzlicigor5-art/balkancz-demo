@@ -220,3 +220,43 @@ test('languages: exact code stored, unknown falls back to hr, e-mail in that lan
   assert.deepEqual(LANGUAGES, ['sr', 'bs', 'hr', 'mk', 'ro', 'uk', 'en']);
   assert.equal(normalizeLanguage('UK'), 'uk');
 });
+
+test('case reply: admin only, single delivery, private and no notes', async () => {
+  reset(true);
+  const { admin, myCases, submit } = loadApi({ ADMIN_EMAILS: 'vlasnik@example.test' });
+  const id = '12345678-1111-4111-8111-111111111111';
+  await call(submit, { token: 'tokA', body: caseBody(id, { reply: 'forged', replied_at: '2026-12-01' }) });
+  assert.equal(state.cases.length, 1);
+  assert.equal(state.cases[0].reply, undefined);
+  const body = {action:'reply', id, reply:'Synthetic private answer'};
+  assert.equal((await call(admin,{body})).status,401);
+  assert.equal((await call(admin,{token:'tokA',body})).status,403);
+  state.cases[0].notes = 'internal only';
+  state.cases[0].reply = 'not delivered';
+  assert.equal((await call(myCases,{method:'GET',token:'tokA'})).body.cases[0].reply,null);
+  const n = state.mails.length;
+  const results = await Promise.all([call(admin,{token:'tokAdmin',body}),call(admin,{token:'tokAdmin',body})]);
+  assert.deepEqual(results.map(x=>x.status).sort(),[200,409]);
+  assert.equal(state.mails.length,n+1);
+  assert.deepEqual(state.mails.at(-1).to,[USERS.tokA.email]);
+  assert.doesNotMatch(state.mails.at(-1).text,/Synthetic private answer/);
+  const a = (await call(myCases,{method:'GET',token:'tokA'})).body.cases[0];
+  assert.equal(a.id,id);
+  assert.equal(a.reply,body.reply);
+  assert.ok(a.replied_at);
+  assert.equal(a.notes,undefined);
+  assert.equal((await call(myCases,{method:'GET',token:'tokB'})).body.cases.length,0);
+  const direct = await fetch('https://fake.supabase.co/rest/v1/cases',{method:'POST',headers:{Authorization:'Bearer tokA'},body:JSON.stringify({id:'another',user_id:USERS.tokA.id,reply:'forged'})});
+  assert.equal(direct.status,401);
+});
+test('case reply: legacy ownerless case saved without mail', async () => {
+  reset(true);
+  const { admin } = loadApi({ADMIN_EMAILS:'vlasnik@example.test'});
+  const id='12345678-2222-4222-8222-222222222222';
+  state.cases.push({id,status:'novo'});
+  const result=await call(admin,{token:'tokAdmin',body:{action:'reply',id,reply:'Legacy reply'}});
+  assert.equal(result.status,200);
+  assert.equal(result.body.emailSent,false);
+  assert.equal(state.cases[0].reply,'Legacy reply');
+  assert.equal(state.mails.length,0);
+});

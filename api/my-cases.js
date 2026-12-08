@@ -11,7 +11,7 @@ module.exports = async function handler(req, res) {
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY;
   try {
-    const query = `select=id,created_at,status,problem,document_name&user_id=eq.${encodeURIComponent(user.id)}&order=created_at.desc&limit=50`;
+    const query = `select=id,created_at,status,problem,document_name,reply,replied_at&user_id=eq.${encodeURIComponent(user.id)}&order=created_at.desc&limit=50`;
     const response = await fetch(`${supabaseUrl}/rest/v1/cases?${query}`, {
       headers: { apikey: supabaseKey, Authorization: `Bearer ${user.token}` }
     });
@@ -21,6 +21,9 @@ module.exports = async function handler(req, res) {
     }
     const rows = await response.json();
     const cases = (Array.isArray(rows) ? rows : []).map(row => ({
+      id: row.id,
+      reply: row.replied_at ? row.reply : null,
+      replied_at: row.replied_at || null,
       reference: String(row.id).slice(0, 8).toUpperCase(),
       created_at: row.created_at,
       status: row.status,

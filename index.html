@@ -534,6 +534,14 @@
     "I need something else"
   ]
 };
+    // Romanian: native-speaker review required.
+    const CASE_REPLY_LABELS = {"hr":["Odgovor","Novi odgovor"],"sr":["Odgovor","Novi odgovor"],"bs":["Odgovor","Novi odgovor"],"mk":["Одговор","Нов одговор"],"ro":["Răspuns","Răspuns nou"],"uk":["Відповідь","Нова відповідь"],"en":["Reply","New reply"]};
+    function CaseReply({ item, lang }) {
+      const key = 'bcz-reply-read:' + item.id;
+      const [seen, setSeen] = useState(() => { try { return localStorage.getItem(key) === item.replied_at; } catch { return false; } });
+      if (!item.replied_at || !item.reply) return null;
+      return <details className="mt-3 rounded-item bg-paper p-3" onToggle={event => { if (event.currentTarget.open) { setSeen(true); try { localStorage.setItem(key, item.replied_at); } catch {} } }}><summary className="cursor-pointer text-sm font-medium">{CASE_REPLY_LABELS[lang][0]} {!seen && <span className="ml-2 text-trust">{CASE_REPLY_LABELS[lang][1]}</span>}</summary><p className="mt-2 whitespace-pre-wrap break-words text-sm">{item.reply}</p></details>;
+    }
     const HOME_QUICK_IDS = ['general', 'work', 'authority', 'health', 'tax', 'other'];
     const DICT_LANGS = ['sr', 'bs', 'mk', 'uk', 'en'];
     (function applyI18n() {
@@ -607,7 +615,7 @@
     }
 
     // Administracija za vlasnika usluge (samo hrvatski, nije za korisnike). Pristup provjerava /api/admin.
-    const ADMIN_ERRORS = { not_paid: 'Narudžba još nije plaćena.', already_delivered: 'Objašnjenje je već isporučeno.', cancelled: 'Narudžba je otkazana.', explanation_required: 'Upiši objašnjenje prije isporuke.', forbidden: 'Nemaš administratorski pristup.', auth_required: 'Prijava je istekla. Prijavi se ponovno.', not_configured: 'Na ovom okruženju nije postavljen SUPABASE_SERVICE_ROLE_KEY.', not_found: 'Zapis ili dokument nije pronađen.', storage: 'Dokument se trenutno ne može otvoriti.', database: 'Promjena nije spremljena. Pokušaj ponovno.', bad_status: 'Nedozvoljen status.', bad_request: 'Neispravan zahtjev.' };
+    const ADMIN_ERRORS = { already_replied: 'Odgovor je već spremljen.', reply_required: 'Upiši odgovor do 20.000 znakova.', not_paid: 'Narudžba još nije plaćena.', already_delivered: 'Objašnjenje je već isporučeno.', cancelled: 'Narudžba je otkazana.', explanation_required: 'Upiši objašnjenje prije isporuke.', forbidden: 'Nemaš administratorski pristup.', auth_required: 'Prijava je istekla. Prijavi se ponovno.', not_configured: 'Na ovom okruženju nije postavljen SUPABASE_SERVICE_ROLE_KEY.', not_found: 'Zapis ili dokument nije pronađen.', storage: 'Dokument se trenutno ne može otvoriti.', database: 'Promjena nije spremljena. Pokušaj ponovno.', bad_status: 'Nedozvoljen status.', bad_request: 'Neispravan zahtjev.' };
     const ADMIN_CASE_STATUS = { novo: 'Novo', u_obradi: 'U obradi', zatvoreno: 'Zatvoreno' };
     const ADMIN_ORDER_STATUS = { ceka_placanje: 'Čeka plaćanje', placeno: 'Plaćeno', u_obradi: 'U obradi', isporuceno: 'Isporučeno', otkazano: 'Otkazano' };
     const ADMIN_SERVICE = { payslip: 'Objašnjenje platne liste', contract: 'Objašnjenje ugovora o radu' };
@@ -638,7 +646,7 @@
         busy.current = true;
         try {
           const result = await request(body);
-          if (result.ok) { say(id, true, okText + (result.emailSent ? ' Korisniku je poslan e-mail.' : '')); setDrafts(previous => { const next = { ...previous }; delete next[id]; return next; }); await load(); }
+          if (result.ok) { say(id, true, okText + (result.emailSent ? ' Korisniku je poslan e-mail.' : body.action === 'reply' ? ' E-mail nije poslan.' : '')); setDrafts(previous => { const next = { ...previous }; delete next[id]; return next; }); await load(); }
           else say(id, false, ADMIN_ERRORS[result.code] || ADMIN_ERRORS.database);
         } finally { busy.current = false; setConfirmDeliver(''); }
       };
@@ -669,6 +677,7 @@
           {item.has_document && <button type="button" onClick={() => openDocument('case', item.id)} className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-medium text-white"><Icon name="FileText" className="h-4 w-4" />Otvori dokument{item.document_name ? `: ${item.document_name}` : ''}</button>}
           <div className="mt-4 grid gap-3 sm:grid-cols-[180px_1fr]"><label className="text-sm"><span className="mb-1 block font-medium text-ink">Status</span><select value={draft(item.id, 'status', item.status)} onChange={event => setDraft(item.id, 'status', event.target.value)} className={field}>{Object.entries(ADMIN_CASE_STATUS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label className="text-sm"><span className="mb-1 block font-medium text-ink">Interne bilješke (korisnik ih ne vidi)</span><textarea rows={2} value={draft(item.id, 'notes', item.notes)} onChange={event => setDraft(item.id, 'notes', event.target.value)} className={field} /></label></div>
           <button type="button" onClick={() => act(item.id, { action: 'case', id: item.id, status: draft(item.id, 'status', item.status), notes: draft(item.id, 'notes', item.notes) }, 'Spremljeno.')} className="mt-3 h-10 rounded-full border border-ink px-4 text-sm font-medium text-ink hover:bg-ink hover:text-white">Spremi</button>
+          {item.replied_at ? <div className="mt-4"><p className="text-sm font-medium">Odgovor · {adminDate(item.replied_at)}</p><p className="whitespace-pre-wrap break-words rounded-item bg-paper p-3 text-sm">{item.reply}</p></div> : <div className="mt-4"><label className="block text-sm"><span className="mb-1 block font-medium">Odgovor</span><textarea rows={5} maxLength={20000} value={draft(item.id, 'reply', '')} onChange={event => { setConfirmDeliver(''); setDraft(item.id, 'reply', event.target.value); }} className={field} /></label>{!item.owner && <p className="mt-2 text-sm text-ink-faint">Nema računa, javi se ručno.</p>}{confirmDeliver === item.id ? <div className="mt-2 flex gap-2"><button type="button" onClick={() => act(item.id, {action:'reply', id:item.id, reply:draft(item.id,'reply','')}, 'Odgovor je spremljen.')} className="rounded-full bg-emerald-600 px-4 py-2 text-sm text-white">Potvrdi slanje</button><button type="button" onClick={() => setConfirmDeliver('')} className="rounded-full border border-line px-4 py-2 text-sm">Odustani</button></div> : <button type="button" disabled={!draft(item.id,'reply','').trim()} onClick={() => setConfirmDeliver(item.id)} className="mt-2 rounded-full bg-ink px-4 py-2 text-sm text-white disabled:opacity-40">Pošalji odgovor</button>}</div>}
           <Notice id={item.id} />
         </article>)}</div>}
         {data.state === 'ready' && tab === 'orders' && <div className="mt-6 grid gap-3" data-testid="admin-orders">{!data.ordersAvailable && <p className="text-sm text-ink-soft">Tablica narudžbi nije dostupna.</p>}{data.ordersAvailable && orders.length === 0 && <p className="text-sm text-ink-soft">Nema narudžbi.</p>}{orders.map(item => <article key={item.id} className="rounded-[20px] border border-line p-5">
@@ -1119,7 +1128,7 @@
               {myCases.state === 'loading' && <p className="mt-4 text-sm text-ink-faint">{c.auth.loading}</p>}
               {myCases.state !== 'loading' && !myCases.available && <p className="mt-4 rounded-[16px] bg-paper px-4 py-3 text-[15px] leading-6 text-ink-soft">{c.auth.casesUnavailable}</p>}
               {myCases.state === 'ready' && myCases.available && myCases.cases.length === 0 && <p className="mt-4 text-[15px] text-ink-soft">{c.auth.casesEmpty}</p>}
-              {myCases.available && myCases.cases.length > 0 && <ul className="mt-4 divide-y divide-line border-y border-line">{myCases.cases.map(item => <li key={item.reference} className="flex items-center justify-between gap-4 py-4"><div><p className="font-mono text-[15px] font-semibold text-ink">{item.reference}</p><p className="mt-0.5 text-[14px] text-ink-soft">{item.problem}</p></div><span className="rounded-full bg-paper px-3 py-1 text-[12px] font-medium text-ink">{c.auth.status[item.status] || item.status}</span></li>)}</ul>}
+              {myCases.available && myCases.cases.length > 0 && <ul className="mt-4 divide-y divide-line border-y border-line">{myCases.cases.map(item => <li key={item.id || item.reference} className="py-4"><div className="flex items-start justify-between gap-4"><div><p className="font-mono text-[15px] font-semibold text-ink">{item.reference}</p><p className="mt-0.5 text-[14px] text-ink-soft">{item.problem}</p></div><span className="rounded-full bg-paper px-3 py-1 text-[12px] font-medium text-ink">{c.auth.status[item.status] || item.status}</span></div><CaseReply item={item} lang={lang} /></li>)}</ul>}
               <h2 className="mt-10 text-[22px] font-semibold tracking-tight text-ink">{c.order.myOrders}</h2>
               {myOrders.state === 'loading' && <p className="mt-4 text-sm text-ink-faint">{c.auth.loading}</p>}
               {myOrders.state !== 'loading' && !myOrders.available && <p className="mt-4 rounded-[16px] bg-paper px-4 py-3 text-[15px] leading-6 text-ink-soft">{c.order.ordersUnavailable}</p>}

@@ -67,3 +67,8 @@ PREVIEW_URL='https://...?_vercel_share=...' TEST_A_PASSWORD='...' TEST_B_PASSWOR
 - Neutralizirani CTA za stanovanje i rođenje djeteta na svih sedam jezika; uklonjeni neaktivni prijevodi fiktivnih profila.
 - Dodani UI scenariji za sedam jezika i konfigurirane profile (verified true/false/prazno); osvježeni selektori hero sekcije, jezika i upita. UI test NIJE pokrenut; CDN/browser nije potvrđen. Vlasnik ručno potvrđuje da nema imena na početnoj stranici. Nastavak P1 dopušten izričitom uputom vlasnika.
 - Tvrdnja o ljudskom pregledu svakog slučaja zadržana za odluku vlasnika.
+
+### P1 – odgovori na upite
+- Predložena migracija `20261209090000_case_replies.sql` NIJE primijenjena. Obavezna provjera grantova i odobrenje vlasnika prije primjene na zajedničku bazu.
+- Dodani admin reply, privatni prikaz odgovora korisniku, obavijest na potvrđenu adresu vlasnika računa i zaštita od dvostrukog slanja. Dodani mock API testovi. Rumunjski zahtijeva provjeru izvornog govornika.
+- API/UI testovi NIJE pokrenuto u ovom okruženju; git ls-remote vraća Could not resolve host: github.com. P1 UI end-to-end scenarij još treba dodati. Ne spajati na main ni koristiti za stvarne podatke prije testiranja i migracije.
