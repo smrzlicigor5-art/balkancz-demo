@@ -387,3 +387,20 @@ test('P3.0 fix: duplicate insert removes only its own newly uploaded file', asyn
   assert.equal((await call(submit,{token:'tokB',body})).status,409);
   assert.deepEqual([...state.files],[original]);
 });
+
+test('P3.1: data requests migration uses RLS and service-only writes', async()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const sql=fs.readFileSync(path.join(__dirname,'../supabase/migrations/20261209093000_data_requests.sql'),'utf8');
+  assert.match(sql,/enable row level security/i);
+  assert.match(sql,/create unique index[\s\S]*where kind='delete'/i);
+  assert.doesNotMatch(sql,/grant[^;]*\bto anon\b/i);
+  assert.doesNotMatch(sql,/grant (?:insert|update|delete)[^;]*to authenticated/i);
+  reset(true);
+  const post=token=>fetch('https://fake.supabase.co/rest/v1/data_requests',{method:'POST',headers:{Authorization:'Bearer '+token},body:JSON.stringify({user_id:USERS.tokA.id,kind:'delete'})});
+  assert.equal((await post('tokA')).status,401);
+  assert.equal((await post(SERVICE)).status,201);
+  assert.equal((await post(SERVICE)).status,409);
+  const read=token=>fetch('https://fake.supabase.co/rest/v1/data_requests?select=id,kind,status',{headers:{Authorization:'Bearer '+token}}).then(r=>r.json());
+  assert.equal((await read('tokA')).length,1);assert.equal((await read('tokB')).length,0);
+  reset(false);assert.equal((await post(SERVICE)).status,404);
+});

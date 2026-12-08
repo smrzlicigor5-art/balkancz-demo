@@ -106,3 +106,6 @@ PREVIEW_URL='https://...?_vercel_share=...' TEST_A_PASSWORD='...' TEST_B_PASSWOR
 
 ### P3.0 fix
 - Log navodi service ključ (ne vrijednost). Svaki upload upita dobiva jedinstven prefiks imena kako konkurentni 409 ne bi obrisao pobjednički dokument; briše se samo novoučitani objekt. Test dodan, nije pokrenut.
+
+### P3.1
+- Predložena migracija data_requests s RLS, parcijalnim unique indeksom, summary brojačima i orders FK SET NULL. Rollback samo prije anonimizacije. Fake simulira tablicu, Storage list/delete i Auth delete. Statički i izolacijski test dodani, NIJE pokrenuto. SQL nije izvršen niti provjeren na živoj bazi.
