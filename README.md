@@ -157,3 +157,16 @@ Izbornik jezika ima redoslijed: srpski (latinica), bosanski, hrvatski, makedonsk
 - Kada mijenjaš hrvatski tekst, promijeni isti ključ u svih pet datoteka (i `ro` u `index.html`).
 - Odabrani jezik se pamti u pregledniku (`localStorage`, ključ `balkancz-lang`); bez izbora se uzima jezik preglednika, inače hrvatski.
 - Poslužitelj sprema točan kod jezika (`api/_lang.js`) i šalje e-mail potvrde na tom jeziku. Stari zapisi s `exyu` vrijede kao hrvatski.
+
+## Predlošci dokumenata (Obrasci)
+
+`templates.js` sadrži 13 neslužbenih predložaka na češkom: 4 čestná prohlášení (opće, mjesto boravka, zajedničko kućanstvo, istinitost podataka), 4 kupní smlouvy (opća, automobil, motocikl, rabljena stvar) i 5 plných mocí (opća, pred úřady, prijenos vozila, preuzimanje dokumenata, jedna radnja).
+
+- Svaki se može ispisati prazan (točkice za ručno popunjavanje) ili popuniti na stranici i ispisati / spremiti kao PDF (preglednik, ispravna dijakritika).
+- Unos se ne šalje na poslužitelj i ne sprema se; nestaje zatvaranjem obrasca.
+- Sučelje (nazivi polja, opisi) je na 7 jezika, dokument uvijek na češkom.
+- Testovi: `node --test tests/templates.test.js`.
+
+## CV / biografija
+
+Rubrika postoji u izborniku i prikazuje stranicu „Uskoro”. Sadržaj još nije napravljen.
