@@ -90,3 +90,6 @@ PREVIEW_URL='https://...?_vercel_share=...' TEST_A_PASSWORD='...' TEST_B_PASSWOR
 
 ### P2.4
 - In-memory rolling limits per user: submit 5/h and 20/day, order POST 5/day, authorized admin 120/min (except me). Counts attempts, including retries/validation failures. Retry-After on 429. Not global across Vercel instances or cold starts; not a hard security boundary. Tests added, NIJE pokrenuto. No database or paid service changes.
+
+### P2.5
+- Uklonjen ownerMode i anonimni fallback iz submit; upis isključivo s tokenom korisnika. Test prije owners_and_orders migracije sada zahtijeva 502 bez upisa/datoteke/e-maila. Stari upiti bez vlasnika i dalje dostupni adminu; njihov reply test ostaje. Testovi NIJE pokrenuto. Bez promjena baze.

@@ -28,14 +28,14 @@ function loadApi(envOverrides = {}) {
 const PDF = `data:application/pdf;base64,${Buffer.from('%PDF-1.4 synthetic test document').toString('base64')}`;
 const caseBody = (id, extra = {}) => ({ submission_id: id, language: 'exyu', client: { name: 'Test Testić', email: 'ana@example.test', phone: '+420 700 000 000' }, problem: 'Stigao mi je dopis', problem_id: 'office', description: 'Izmišljeni opis.', consent: true, ...extra });
 
-test('before the migration: case saved the old way (anon, no owner)', async () => {
+test('before the owner migration: submit fails closed, no anonymous fallback', async () => {
   reset(false);
   const { submit } = loadApi();
   const result = await call(submit, { token: 'tokA', body: caseBody('11111111-1111-4111-8111-111111111111', { document: { filename: 'dopis.pdf', data_url: PDF } }) });
-  assert.equal(result.status, 200);
-  assert.equal(result.body.reference, '11111111');
-  assert.equal(state.cases[0].user_id, undefined);
-  assert.ok(state.files.has('cases/11111111-1111-4111-8111-111111111111/dopis.pdf'));
+  assert.equal(result.status, 502);
+  assert.equal(state.cases.length, 0);
+  assert.equal(state.files.size, 0);
+  assert.equal(state.mails.length, 0);
 });
 
 test('after the migration: owner set, per-user document path, idempotent per user', async () => {

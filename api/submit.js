@@ -10,20 +10,6 @@ function fail(res, status, code, error) {
   return sendJson(res, status, { ok: false, code, error });
 }
 
-// Until the approved migration adds cases.user_id (and the per-user RLS policies), cases are
-// written the old way: anon key, no owner. The probe answers 400 while the column is missing.
-let ownerModeCache = false;
-async function ownerMode(token) {
-  if (ownerModeCache) return true;
-  try {
-    const probe = await rest('cases?select=user_id&limit=1', { as: token });
-    if (probe.ok) ownerModeCache = true;
-    return probe.ok;
-  } catch {
-    return false;
-  }
-}
-
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return fail(res, 405, 'method', 'Method Not Allowed');
 
@@ -54,8 +40,7 @@ module.exports = async function handler(req, res) {
   // The page sends one id per submission, so a repeated request (double click,
   // retry after a lost response) lands on the same case instead of a duplicate.
   const caseId = UUID_RE.test(payload?.submission_id || '') ? payload.submission_id.toLowerCase() : crypto.randomUUID();
-  const owned = await ownerMode(user.token);
-  const writeAs = owned ? user.token : 'anon';
+  const writeAs = user.token;
 
   const record = {
     id: caseId,
@@ -69,15 +54,13 @@ module.exports = async function handler(req, res) {
     description: clip(payload?.description, 5000) || null,
     consent: true
   };
-  if (owned) record.user_id = user.id;
+  record.user_id = user.id;
 
   const document = parseDocument(payload?.document);
   if (document.error === 'file_type') return fail(res, 400, 'file_type', 'Nedozvoljena vrsta datoteke.');
   if (document.error === 'file_size') return fail(res, 413, 'file_size', 'Datoteka je prevelika.');
   if (!document.none) {
-    const path = owned
-      ? `users/${user.id}/cases/${caseId}/${safeFileName(document.filename)}`
-      : `cases/${caseId}/${safeFileName(document.filename)}`;
+    const path = `users/${user.id}/cases/${caseId}/${safeFileName(document.filename)}`;
     const upload = await uploadDocument(path, document.mime, document.bytes, writeAs);
     if (!upload.ok) return fail(res, 502, 'storage', 'Dokument nije spremljen.');
     record.document_path = path;
@@ -89,12 +72,10 @@ module.exports = async function handler(req, res) {
   try {
     const insert = await rest('cases', { as: writeAs, method: 'POST', body: record, prefer: 'return=minimal' });
     if (insert.status === 409) {
-      if (owned) {
-        // Same submission id again: accept only if the existing case belongs to this user.
-        const mine = await rest(`cases?select=id&id=eq.${caseId}`, { as: user.token });
-        if (!mine.ok || !Array.isArray(mine.data) || mine.data.length !== 1) {
-          return fail(res, 409, 'conflict', 'Upit s tim brojem već postoji.');
-        }
+      // Same submission id again: accept only if the existing case belongs to this user.
+      const mine = await rest(`cases?select=id&id=eq.${caseId}`, { as: user.token });
+      if (!mine.ok || !Array.isArray(mine.data) || mine.data.length !== 1) {
+        return fail(res, 409, 'conflict', 'Upit s tim brojem već postoji.');
       }
       return sendJson(res, 200, { ok: true, duplicate: true, reference: reference(caseId), emailSent: false });
     }
