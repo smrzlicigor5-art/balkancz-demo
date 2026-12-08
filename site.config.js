@@ -33,6 +33,10 @@
     // Usluge partnera: 'payroll_check' (stručna provjera obračuna plaće), 'contract_legal' (pravna procjena ugovora).
     partners: [],
 
+    // Real, consented expert profiles only. Schema: { id, name, spec, bio, languages, verified, photo }.
+    // spec/bio: string or language map (hr, sr, bs, mk, ro, uk, en). verified must be true to show badge.
+    experts: [],
+
     // Plaćena objašnjenja dokumenata. `price` = stvarna cijena u Kč (upisuje se nakon potvrde).
     // Dok je `price` null, koristi se `demoPrice` i stranica ga označava kao fiktivnu cijenu.
     services: {

@@ -56,3 +56,9 @@ Narudžbe na previewu (treba share poveznica i lozinke testnih korisnika):
 ```bash
 PREVIEW_URL='https://...?_vercel_share=...' TEST_A_PASSWORD='...' TEST_B_PASSWORD='...' node tests/preview-orders.js
 ```
+
+## Faza 1 – P0 (8. 12. 2026.)
+- Grana `faza1-odgovori-sigurnost` polazi od `7ff053b`.
+- Uklonjena tri demonstracijska profila i veze na njih; stvarni stručnjaci konfiguriraju se u praznom `SITE.experts`. Oznaka samo za verified === true. Neutralizirani stari pozivi na slanje stručnjacima na sedam jezika. Rumunjski: potrebna provjera izvornog govornika.
+- Statička provjera izvornog koda: tri profila uklonjena, expertIds uklonjeni, uvjet za oznaku prisutan. Browser/API testovi nisu pokrenuti: lokalni git clone nije uspio zbog DNS-a (github.com). Postojeći ui-check.js također ima zastarjele selektore za prethodni dizajn i 15 obrazaca; potrebna revizija prije zelenog UI testa.
+- P1–P3 čekaju završetak P0 testiranja. Baza i produkcija nisu mijenjane.

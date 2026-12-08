@@ -37,6 +37,7 @@ async function newPage(browser, { width = 375, height = 812, token } = {}) {
     let page = await newPage(browser);
     await page.goto(BASE, { waitUntil: 'networkidle' });
     await page.waitForSelector('h1');
+    check('no fictional experts in default homepage', !/Jelena|Draško|Amira|Verificirani stručnjak|Verified expert/i.test(await page.locator('body').innerText()));
     check('home h1 (HR)', (await page.textContent('h1')).includes('Dobio si dopis od češkog ureda?'));
     for (const key of ['payslip', 'contract', 'forms', 'translation', 'osvc', 'tax']) check(`option ${key} visible`, await page.isVisible(`[data-option="${key}"]`));
     check('payslip price + demo label', (await page.textContent('[data-service="payslip"]')).includes('299 Kč') && (await page.textContent('[data-service="payslip"]')).includes('Fiktivna cijena za prikaz'));
