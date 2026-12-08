@@ -20,7 +20,7 @@
     ico: '',             // IČO
     city: '',
     address: '',         // poslovna adresa
-    email: '',
+    email: 'nemamposla@protonmail.com', // demo kontakt
     phone: '',           // telefon
     whatsapp: '',        // broj za WhatsApp, npr. '+420 777 000 000'
     domain: '',          // npr. 'balkancz.cz'
