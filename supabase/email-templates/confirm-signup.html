@@ -1,0 +1,42 @@
+<!-- BalkanCZ – Confirm signup. Zalijepi u Supabase → Authentication → Emails → Templates. Jezik dolazi iz user_metadata.language (postavlja ga registracija). -->
+{{ if eq .Data.language "sr" }}
+<h2 style="font-family:Arial,sans-serif">Potvrdi e-mail za BalkanCZ</h2>
+<p style="font-family:Arial,sans-serif;font-size:15px;line-height:24px">Klikni na dugme da potvrdiš e-mail adresu i aktiviraš nalog.</p>
+<p><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0E0F12;color:#fff;text-decoration:none;border-radius:999px;padding:12px 22px;font-family:Arial,sans-serif;font-size:14px;font-weight:600">Potvrdi e-mail</a></p>
+<p style="font-family:Arial,sans-serif;font-size:12px;color:#8A8C92">Ako se nisi registrovao na BalkanCZ, zanemari ovu poruku.</p>
+{{ else if eq .Data.language "bs" }}
+<h2 style="font-family:Arial,sans-serif">Potvrdi e-mail za BalkanCZ</h2>
+<p style="font-family:Arial,sans-serif;font-size:15px;line-height:24px">Klikni na dugme da potvrdiš e-mail adresu i aktiviraš račun.</p>
+<p><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0E0F12;color:#fff;text-decoration:none;border-radius:999px;padding:12px 22px;font-family:Arial,sans-serif;font-size:14px;font-weight:600">Potvrdi e-mail</a></p>
+<p style="font-family:Arial,sans-serif;font-size:12px;color:#8A8C92">Ako se nisi registrovao na BalkanCZ, zanemari ovu poruku.</p>
+{{ else if eq .Data.language "hr" }}
+<h2 style="font-family:Arial,sans-serif">Potvrdi e-mail za BalkanCZ</h2>
+<p style="font-family:Arial,sans-serif;font-size:15px;line-height:24px">Klikni na gumb kako bi potvrdio e-mail adresu i aktivirao račun.</p>
+<p><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0E0F12;color:#fff;text-decoration:none;border-radius:999px;padding:12px 22px;font-family:Arial,sans-serif;font-size:14px;font-weight:600">Potvrdi e-mail</a></p>
+<p style="font-family:Arial,sans-serif;font-size:12px;color:#8A8C92">Ako se nisi registrirao na BalkanCZ, zanemari ovu poruku.</p>
+{{ else if eq .Data.language "mk" }}
+<h2 style="font-family:Arial,sans-serif">Потврди ја е-поштата за BalkanCZ</h2>
+<p style="font-family:Arial,sans-serif;font-size:15px;line-height:24px">Кликни на копчето за да ја потврдиш адресата и да го активираш профилот.</p>
+<p><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0E0F12;color:#fff;text-decoration:none;border-radius:999px;padding:12px 22px;font-family:Arial,sans-serif;font-size:14px;font-weight:600">Потврди е-пошта</a></p>
+<p style="font-family:Arial,sans-serif;font-size:12px;color:#8A8C92">Ако не си се регистрирал на BalkanCZ, игнорирај ја оваа порака.</p>
+{{ else if eq .Data.language "ro" }}
+<h2 style="font-family:Arial,sans-serif">Confirmă e-mailul pentru BalkanCZ</h2>
+<p style="font-family:Arial,sans-serif;font-size:15px;line-height:24px">Apasă butonul pentru a confirma adresa de e-mail și a activa contul.</p>
+<p><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0E0F12;color:#fff;text-decoration:none;border-radius:999px;padding:12px 22px;font-family:Arial,sans-serif;font-size:14px;font-weight:600">Confirmă e-mailul</a></p>
+<p style="font-family:Arial,sans-serif;font-size:12px;color:#8A8C92">Dacă nu te-ai înregistrat pe BalkanCZ, ignoră acest mesaj.</p>
+{{ else if eq .Data.language "uk" }}
+<h2 style="font-family:Arial,sans-serif">Підтверди e-mail для BalkanCZ</h2>
+<p style="font-family:Arial,sans-serif;font-size:15px;line-height:24px">Натисни кнопку, щоб підтвердити адресу e-mail і активувати обліковий запис.</p>
+<p><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0E0F12;color:#fff;text-decoration:none;border-radius:999px;padding:12px 22px;font-family:Arial,sans-serif;font-size:14px;font-weight:600">Підтвердити e-mail</a></p>
+<p style="font-family:Arial,sans-serif;font-size:12px;color:#8A8C92">Якщо ти не реєструвався на BalkanCZ, проігноруй цей лист.</p>
+{{ else if eq .Data.language "en" }}
+<h2 style="font-family:Arial,sans-serif">Confirm your e-mail for BalkanCZ</h2>
+<p style="font-family:Arial,sans-serif;font-size:15px;line-height:24px">Click the button to confirm your e-mail address and activate your account.</p>
+<p><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0E0F12;color:#fff;text-decoration:none;border-radius:999px;padding:12px 22px;font-family:Arial,sans-serif;font-size:14px;font-weight:600">Confirm e-mail</a></p>
+<p style="font-family:Arial,sans-serif;font-size:12px;color:#8A8C92">If you did not register at BalkanCZ, ignore this message.</p>
+{{ else }}
+<h2 style="font-family:Arial,sans-serif">Potvrdi e-mail za BalkanCZ</h2>
+<p style="font-family:Arial,sans-serif;font-size:15px;line-height:24px">Klikni na gumb kako bi potvrdio e-mail adresu i aktivirao račun.</p>
+<p><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0E0F12;color:#fff;text-decoration:none;border-radius:999px;padding:12px 22px;font-family:Arial,sans-serif;font-size:14px;font-weight:600">Potvrdi e-mail</a></p>
+<p style="font-family:Arial,sans-serif;font-size:12px;color:#8A8C92">Ako se nisi registrirao na BalkanCZ, zanemari ovu poruku.</p>
+{{ end }}

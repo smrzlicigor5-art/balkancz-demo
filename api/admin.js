@@ -14,7 +14,7 @@ const ORDER_STATUSES = ['u_obradi', 'otkazano'];
 const CMS_KINDS = ['update', 'job', 'document', 'tax', 'listing', 'form'];
 const CMS_STATUSES = ['draft', 'published', 'archived'];
 const LEGAL = ['in_force', 'adopted', 'proposal', 'info'];
-const SETTINGS_KEYS = ['contact', 'features', 'services', 'prices', 'home', 'retention_note', 'retention'];
+const SETTINGS_KEYS = ['contact', 'features', 'services', 'prices', 'home', 'retention_note', 'retention', 'hidden_cards'];
 const SIGNED_URL_SECONDS = 600;
 
 const fail = (res, status, code, extra = {}) => sendJson(res, status, { ok: false, code, ...extra });

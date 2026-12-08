@@ -4,7 +4,7 @@
 const { sendJson } = require('./_auth');
 const { env, rest } = require('./_db');
 
-const SETTINGS_PUBLIC = ['contact', 'features', 'services', 'prices', 'home', 'retention_note'];
+const SETTINGS_PUBLIC = ['contact', 'features', 'services', 'prices', 'home', 'retention_note', 'hidden_cards'];
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') return sendJson(res, 405, { ok: false, code: 'method' });

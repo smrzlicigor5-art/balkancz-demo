@@ -1,0 +1,3 @@
+# Razvojna verzija BalkanCZ – ne indeksirati. Za produkciju vidi PRODUCTION_CHECKLIST.md.
+User-agent: *
+Disallow: /

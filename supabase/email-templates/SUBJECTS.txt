@@ -1,0 +1,5 @@
+Confirm signup – Subject:
+{{ if eq .Data.language "mk" }}Потврди ја е-поштата – BalkanCZ{{ else if eq .Data.language "uk" }}Підтверди e-mail – BalkanCZ{{ else if eq .Data.language "ro" }}Confirmă e-mailul – BalkanCZ{{ else if eq .Data.language "en" }}Confirm your e-mail – BalkanCZ{{ else }}Potvrdi e-mail – BalkanCZ{{ end }}
+
+Reset password – Subject:
+{{ if eq .Data.language "mk" }}Нова лозинка – BalkanCZ{{ else if eq .Data.language "uk" }}Новий пароль – BalkanCZ{{ else if eq .Data.language "ro" }}Parolă nouă – BalkanCZ{{ else if eq .Data.language "en" }}New password – BalkanCZ{{ else }}Nova lozinka – BalkanCZ{{ end }}
