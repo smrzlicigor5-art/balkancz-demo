@@ -84,3 +84,6 @@ PREVIEW_URL='https://...?_vercel_share=...' TEST_A_PASSWORD='...' TEST_B_PASSWOR
 
 ### P2.2
 - Provjera magic bytes, MIME-a, ekstenzije, base64 i duljine prije dekodiranja; samo PDF/JPEG/PNG. To nije antivirus niti potpuna validacija formata. Test dodan, NIJE pokrenut. Granica 3 MiB ostaje; Preview upload nije provjeren.
+
+### P2.3
+- Admin zahtijeva potvrđeni e-mail i aal2 nakon provjere JWT-a kod Supabase Autha. ADMIN_REQUIRE_MFA=0 samo izvan produkcije; test server koristi bypass. UI objašnjava MFA, bez TOTP toka: vlasnik mora osigurati stvarni aal2 login prije uporabe admina. Test dodan, NIJE pokrenut. Konfiguracija nije mijenjana.

@@ -10,6 +10,7 @@ fake.install();
 fake.holder.state = fake.freshState(true);
 Object.assign(process.env, {
   SUPABASE_URL: 'https://fake.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'anon-key', SUPABASE_SERVICE_ROLE_KEY: fake.SERVICE,
+  ADMIN_REQUIRE_MFA: '0',
   ADMIN_EMAILS: fake.USERS.tokAdmin.email,
   DEMO_PAYMENTS: process.env.DEMO_PAYMENTS ?? '1', VERCEL_ENV: process.env.VERCEL_ENV ?? 'preview'
 });

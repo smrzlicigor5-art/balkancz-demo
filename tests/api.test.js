@@ -20,7 +20,7 @@ function call(handler, { method = 'POST', token, body } = {}) {
 }
 
 function loadApi(envOverrides = {}) {
-  Object.assign(process.env, { SUPABASE_URL: 'https://fake.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'anon-key', SUPABASE_SERVICE_ROLE_KEY: SERVICE, TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: '1', RESEND_API_KEY: 'r', MAIL_FROM: 'BalkanCZ <test@example.test>', DEMO_PAYMENTS: '1', VERCEL_ENV: 'preview' }, envOverrides);
+  Object.assign(process.env, { SUPABASE_URL: 'https://fake.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'anon-key', SUPABASE_SERVICE_ROLE_KEY: SERVICE, TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: '1', RESEND_API_KEY: 'r', MAIL_FROM: 'BalkanCZ <test@example.test>', DEMO_PAYMENTS: '1', VERCEL_ENV: 'preview', ADMIN_REQUIRE_MFA: '0' }, envOverrides);
   for (const key of Object.keys(require.cache)) if (key.includes('/api/')) delete require.cache[key];
   return { submit: require('../api/submit'), orders: require('../api/orders'), pay: require('../api/order-pay'), config: require('../api/config'), myCases: require('../api/my-cases'), admin: require('../api/admin') };
 }
@@ -289,4 +289,18 @@ test('P2.2: document signature, MIME, extension and minimum length', () => {
   const jpeg=Buffer.from([255,216,255,224,0]);
   for(const [mime,name,bytes] of [['application/pdf','a.pdf',pdf],['image/png','a.png',png],['image/jpeg','a.jpg',jpeg]]) assert.equal(parseDocument(make(mime,name,bytes)).mime,mime);
   for(const doc of [make('image/png','a.png',pdf),make('application/pdf','a.png',pdf),make('application/pdf','a.pdf',[]),make('image/png','a.png',[137,80]),make('image/jpeg','a.jpg',[255,216,255]),{...make('application/pdf','a.pdf',pdf),mime_type:'image/png'}]) assert.equal(parseDocument(doc).error,'file_type');
+});
+
+test('P2.3: MFA required for confirmed allowlisted admin', async () => {
+  reset(true);
+  const admin2='eyJhbGciOiJIUzI1NiJ9.eyJhYWwiOiJhYWwyIn0.test-admin';
+  const user2='eyJhbGciOiJIUzI1NiJ9.eyJhYWwiOiJhYWwyIn0.test-user';
+  let {admin}=loadApi({ADMIN_EMAILS:'vlasnik@example.test',ADMIN_REQUIRE_MFA:'1'});
+  const body={action:'overview'};
+  const low=await call(admin,{token:'tokAdmin',body});
+  assert.equal(low.status,403); assert.equal(low.body.code,'mfa_required');
+  assert.equal((await call(admin,{token:admin2,body})).status,200);
+  assert.equal((await call(admin,{token:user2,body})).body.code,'forbidden');
+  ({admin}=loadApi({ADMIN_EMAILS:'vlasnik@example.test',ADMIN_REQUIRE_MFA:'0',VERCEL_ENV:'production'}));
+  assert.equal((await call(admin,{token:'tokAdmin',body})).body.code,'mfa_required');
 });

@@ -24,6 +24,8 @@ async function checkAdmin(req) {
   if (!user) return { status: 401, code: 'auth_required' };
   const allowed = user.confirmed && adminEmails().includes(String(user.email).toLowerCase());
   if (!allowed) return { status: 403, code: 'forbidden', user };
+  const requireMfa = process.env.VERCEL_ENV === 'production' || process.env.ADMIN_REQUIRE_MFA !== '0';
+  if (requireMfa && user.aal !== 'aal2') return { status: 403, code: 'mfa_required', user };
   if (!env().service) return { status: 503, code: 'not_configured', user };
   return { user };
 }
@@ -88,7 +90,7 @@ module.exports = async function handler(req, res) {
   body = body || {};
 
   const access = await checkAdmin(req);
-  if (body.action === 'me') return sendJson(res, access.status === 401 ? 401 : 200, { ok: access.status !== 401, admin: !access.status, code: access.code });
+  if (body.action === 'me') return sendJson(res, access.status === 401 ? 401 : access.code === 'mfa_required' ? 403 : 200, { ok: access.status !== 401, admin: !access.status, code: access.code });
   if (access.status) return sendJson(res, access.status, { ok: false, code: access.code });
 
   try {

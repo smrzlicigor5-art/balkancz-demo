@@ -615,7 +615,7 @@
     }
 
     // Administracija za vlasnika usluge (samo hrvatski, nije za korisnike). Pristup provjerava /api/admin.
-    const ADMIN_ERRORS = { already_replied: 'Odgovor je već spremljen.', reply_required: 'Upiši odgovor do 20.000 znakova.', not_paid: 'Narudžba još nije plaćena.', already_delivered: 'Objašnjenje je već isporučeno.', cancelled: 'Narudžba je otkazana.', explanation_required: 'Upiši objašnjenje prije isporuke.', forbidden: 'Nemaš administratorski pristup.', auth_required: 'Prijava je istekla. Prijavi se ponovno.', not_configured: 'Na ovom okruženju nije postavljen SUPABASE_SERVICE_ROLE_KEY.', not_found: 'Zapis ili dokument nije pronađen.', storage: 'Dokument se trenutno ne može otvoriti.', database: 'Promjena nije spremljena. Pokušaj ponovno.', bad_status: 'Nedozvoljen status.', bad_request: 'Neispravan zahtjev.' };
+    const ADMIN_ERRORS = { mfa_required: 'Potreban je MFA (aal2).', already_replied: 'Odgovor je već spremljen.', reply_required: 'Upiši odgovor do 20.000 znakova.', not_paid: 'Narudžba još nije plaćena.', already_delivered: 'Objašnjenje je već isporučeno.', cancelled: 'Narudžba je otkazana.', explanation_required: 'Upiši objašnjenje prije isporuke.', forbidden: 'Nemaš administratorski pristup.', auth_required: 'Prijava je istekla. Prijavi se ponovno.', not_configured: 'Na ovom okruženju nije postavljen SUPABASE_SERVICE_ROLE_KEY.', not_found: 'Zapis ili dokument nije pronađen.', storage: 'Dokument se trenutno ne može otvoriti.', database: 'Promjena nije spremljena. Pokušaj ponovno.', bad_status: 'Nedozvoljen status.', bad_request: 'Neispravan zahtjev.' };
     const ADMIN_CASE_STATUS = { novo: 'Novo', u_obradi: 'U obradi', zatvoreno: 'Zatvoreno' };
     const ADMIN_ORDER_STATUS = { ceka_placanje: 'Čeka plaćanje', placeno: 'Plaćeno', u_obradi: 'U obradi', isporuceno: 'Isporučeno', otkazano: 'Otkazano' };
     const ADMIN_SERVICE = { payslip: 'Objašnjenje platne liste', contract: 'Objašnjenje ugovora o radu' };
@@ -789,6 +789,7 @@
       const [selectedFormId, setSelectedFormId] = useState('');
       const [myCases, setMyCases] = useState({ state: 'idle', available: true, cases: [] });
       const [isAdmin, setIsAdmin] = useState(false);
+      const [adminAccessCode, setAdminAccessCode] = useState('');
       const [resendState, setResendState] = useState('');
       const [myOrders, setMyOrders] = useState({ state: 'idle', available: true, orders: [] });
       const [payments, setPayments] = useState('off');
@@ -849,7 +850,7 @@
         const pending = loadPending();
         if (pending) { savePending(null); runAction(pending); }
       }, [session]);
-      useEffect(() => { if (!session) { setIsAdmin(false); return; } adminRequest({ action: 'me' }).then(result => setIsAdmin(result.admin === true)); }, [session?.access_token]);
+      useEffect(() => { if (!session) { setIsAdmin(false); setAdminAccessCode(''); return; } adminRequest({ action: 'me' }).then(result => { setIsAdmin(result.admin === true); setAdminAccessCode(result.code || ''); }); }, [session?.access_token]);
       useEffect(() => { if (view === 'forms' && session && !formLinks) loadFormLinks(); if (view === 'account' && session) { loadMyCases(); loadMyOrders(); } }, [view, session]);
       useEffect(() => { if (view !== 'home') window.scrollTo({ top: 0, behavior: 'smooth' }); }, [view]);
       const updateField = (field, value) => { setForm(previous => ({ ...previous, [field]: value })); if (field === 'problem') setSubmission(previous => previous.state === 'error' ? { state: 'idle', message: '' } : previous); };
@@ -1118,7 +1119,7 @@
             </article>; })}</div>
             <p className="mt-8 max-w-2xl text-[13px] leading-6 text-ink-faint">{c.forms.note}</p>
           </div></section>
-        </main> : view === 'admin' ? <main>{!session ? <section className="mx-auto max-w-[760px] px-5 py-16 sm:px-8"><h1 className="font-display text-3xl font-semibold text-ink">Administracija</h1><button type="button" onClick={() => openAuth('login')} className="mt-6 h-12 rounded-full bg-ink px-6 text-sm font-medium text-white">{c.auth.loginButton}</button></section> : !isAdmin ? <section className="mx-auto max-w-[760px] px-5 py-16 sm:px-8"><h1 className="font-display text-3xl font-semibold text-ink">Administracija</h1><p className="mt-4 text-[15px] text-ink-soft">Ovaj račun nema administratorski pristup.</p></section> : <AdminPanel request={adminRequest} />}
+        </main> : view === 'admin' ? <main>{!session ? <section className="mx-auto max-w-[760px] px-5 py-16 sm:px-8"><h1 className="font-display text-3xl font-semibold text-ink">Administracija</h1><button type="button" onClick={() => openAuth('login')} className="mt-6 h-12 rounded-full bg-ink px-6 text-sm font-medium text-white">{c.auth.loginButton}</button></section> : !isAdmin ? <section className="mx-auto max-w-[760px] px-5 py-16 sm:px-8"><h1 className="font-display text-3xl font-semibold text-ink">Administracija</h1><p className="mt-4 text-[15px] text-ink-soft">{adminAccessCode === 'mfa_required' ? 'Potreban je MFA (aal2). Uključi TOTP u Supabase Auth i prijavi se uz potvrdu drugog faktora. Ovaj portal još nema MFA tok.' : 'Ovaj račun nema administratorski pristup.'}</p></section> : <AdminPanel request={adminRequest} />}
         </main> : view === 'account' ? <main>
           <section className="bg-white"><div className="mx-auto max-w-[760px] px-5 pb-24 pt-12 sm:px-8 sm:pt-16">
             <h1 className="font-display text-4xl font-semibold text-ink">{c.auth.account}</h1>

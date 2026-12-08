@@ -15,7 +15,7 @@ function who(headers) {
   const token = (headers.Authorization || '').replace('Bearer ', '');
   if (token === SERVICE) return { role: 'service' };
   if (token === 'anon-key') return { role: 'anon' };
-  const user = USERS[token];
+  const user = USERS[token] || (token === 'eyJhbGciOiJIUzI1NiJ9.eyJhYWwiOiJhYWwyIn0.test-admin' ? USERS.tokAdmin : token === 'eyJhbGciOiJIUzI1NiJ9.eyJhYWwiOiJhYWwyIn0.test-user' ? USERS.tokA : undefined);
   return user ? { role: 'user', user } : { role: 'none' };
 }
 function params(url) {
