@@ -280,3 +280,13 @@ test('P2.1: submit mail only to confirmed account, not contact address', async (
   assert.equal(state.cases[0].email,'other@example.test');
   assert.deepEqual(state.mails.map(m=>m.to),[[USERS.tokA.email]]);
 });
+
+test('P2.2: document signature, MIME, extension and minimum length', () => {
+  const {parseDocument}=require('../api/_db');
+  const make=(mime,filename,bytes)=>({filename,mime_type:mime,data_url:'data:'+mime+';base64,'+Buffer.from(bytes).toString('base64')});
+  const pdf=Buffer.from('%PDF-1.4 synthetic');
+  const png=Buffer.from([137,80,78,71,13,10,26,10,0]);
+  const jpeg=Buffer.from([255,216,255,224,0]);
+  for(const [mime,name,bytes] of [['application/pdf','a.pdf',pdf],['image/png','a.png',png],['image/jpeg','a.jpg',jpeg]]) assert.equal(parseDocument(make(mime,name,bytes)).mime,mime);
+  for(const doc of [make('image/png','a.png',pdf),make('application/pdf','a.png',pdf),make('application/pdf','a.pdf',[]),make('image/png','a.png',[137,80]),make('image/jpeg','a.jpg',[255,216,255]),{...make('application/pdf','a.pdf',pdf),mime_type:'image/png'}]) assert.equal(parseDocument(doc).error,'file_type');
+});

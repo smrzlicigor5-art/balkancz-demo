@@ -81,3 +81,6 @@ PREVIEW_URL='https://...?_vercel_share=...' TEST_A_PASSWORD='...' TEST_B_PASSWOR
 
 ### P2.1
 - Potvrde idu na potvrđeni račun; nepotvrđeni korisnik dobiva 403 email_unconfirmed za submit/order/payment. Admin isporuka provjerava vlasnika iz Autha. Dodan API test; NIJE pokrenut u ovom okruženju. Baza nije mijenjana.
+
+### P2.2
+- Provjera magic bytes, MIME-a, ekstenzije, base64 i duljine prije dekodiranja; samo PDF/JPEG/PNG. To nije antivirus niti potpuna validacija formata. Test dodan, NIJE pokrenut. Granica 3 MiB ostaje; Preview upload nije provjeren.

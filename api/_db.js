@@ -53,12 +53,24 @@ async function uploadDocument(path, mime, bytes, as) {
 }
 
 function parseDocument(document) {
-  if (!document?.data_url) return { none: true };
+  if (document == null) return { none: true };
+  if (typeof document.data_url !== 'string' || !document.data_url) return { error: 'file_type' };
   const match = /^data:([^;]+);base64,(.+)$/.exec(document.data_url);
   if (!match || !ALLOWED_MIME.includes(match[1])) return { error: 'file_type' };
+  if (match[2].length > Math.ceil(MAX_DOCUMENT_BYTES / 3) * 4) return { error: 'file_size' };
+  if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(match[2])) return { error: 'file_type' };
   const bytes = Buffer.from(match[2], 'base64');
   if (bytes.length > MAX_DOCUMENT_BYTES) return { error: 'file_size' };
-  return { mime: match[1], bytes, filename: String(document.filename || 'dokument') };
+  const mime = match[1];
+  const signatures = { 'application/pdf': Buffer.from('%PDF-'), 'image/jpeg': Buffer.from([0xff,0xd8,0xff]), 'image/png': Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]) };
+  const signature = signatures[mime];
+  if (bytes.length <= signature.length || !bytes.subarray(0, signature.length).equals(signature)) return { error: 'file_type' };
+  const filename = String(document.filename || 'dokument');
+  const ext = /\.([^.\/\\]+)$/.exec(filename)?.[1]?.toLowerCase();
+  const extensions = { 'application/pdf':['pdf'], 'image/jpeg':['jpg','jpeg'], 'image/png':['png'] };
+  if ((document.mime_type && document.mime_type !== mime) || (ext && !extensions[mime].includes(ext))) return { error: 'file_type' };
+  const safeExt = extensions[mime][0];
+  return { mime, bytes, filename: ext ? filename : filename + '.' + safeExt };
 }
 
 function safeFileName(name) {
