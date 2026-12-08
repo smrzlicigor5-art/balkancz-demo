@@ -358,3 +358,19 @@ test('P2.6: preview security headers and pinned CDN scripts', () => {
   assert.doesNotMatch(html,/@latest|react\.development\.js|react-dom\.development\.js/);
   for(const url of ['cdn.tailwindcss.com/3.4.17','react@18.3.1/umd/react.production.min.js','react-dom@18.3.1/umd/react-dom.production.min.js','@babel/standalone@7.26.10/','lucide@0.468.0/','@supabase/supabase-js@2.49.4/']) assert.ok(html.includes(url),url);
 });
+
+test('P3.0: direct client writes denied; service upload and owner path enforced', async () => {
+  reset(true);
+  const {submit}=loadApi();
+  const id='12345678-7777-4777-8777-777777777777';
+  const direct=await fetch('https://fake.supabase.co/rest/v1/cases',{method:'POST',headers:{Authorization:'Bearer tokA'},body:JSON.stringify({id,user_id:USERS.tokA.id})});
+  assert.equal(direct.status,401);
+  const upload=await fetch('https://fake.supabase.co/storage/v1/object/documents/users/'+USERS.tokA.id+'/fake.pdf',{method:'POST',headers:{Authorization:'Bearer tokA'},body:Buffer.from('%PDF-test')});
+  assert.equal(upload.status,403);
+  const body=caseBody(id,{user_id:USERS.tokB.id,document_path:'users/'+USERS.tokB.id+'/secret.pdf',document:{filename:'dopis.pdf',data_url:PDF}});
+  assert.equal((await call(submit,{token:'tokA',body})).status,200);
+  assert.equal(state.cases[0].user_id,USERS.tokA.id);
+  assert.ok(state.cases[0].document_path.startsWith('users/'+USERS.tokA.id+'/'));
+  const {submit:noService}=loadApi({SUPABASE_SERVICE_ROLE_KEY:''});
+  assert.equal((await call(noService,{token:'tokA',body})).body.code,'not_configured');
+});

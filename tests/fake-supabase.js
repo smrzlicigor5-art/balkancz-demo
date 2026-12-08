@@ -52,7 +52,7 @@ const fakeFetch = async (input, init = {}) => {
   if (url.pathname.startsWith('/storage/v1/object/documents/')) {
     const path = decodeURIComponent(url.pathname.replace('/storage/v1/object/documents/', ''));
     const allowed = holder.state.migrated
-      ? actor.role === 'service' || (actor.role === 'user' && path.startsWith(`users/${actor.user.id}/`))
+      ? actor.role === 'service' && path.startsWith('users/')
       : actor.role === 'anon' && path.startsWith('cases/');
     if (!allowed) return respond(403, { message: 'new row violates row-level security policy' });
     if (holder.state.files.has(path)) return respond(409, { message: 'The resource already exists' });
@@ -71,7 +71,7 @@ const fakeFetch = async (input, init = {}) => {
     }
     if (method === 'POST') {
       const row = { status: 'novo', ...JSON.parse(init.body) };
-      const ok = holder.state.migrated ? actor.role === 'user' && row.user_id === actor.user.id : actor.role === 'anon' && !('user_id' in row);
+      const ok = holder.state.migrated ? actor.role === 'service' && Boolean(row.user_id) : actor.role === 'anon' && !('user_id' in row);
       if (!ok || row.reply != null || row.replied_at != null) return respond(401, { code: '42501', message: 'new row violates row-level security policy' });
       if (holder.state.cases.some(existing => existing.id === row.id)) return respond(409, { code: '23505' });
       holder.state.cases.push(row);

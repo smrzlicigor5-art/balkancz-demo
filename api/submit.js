@@ -13,8 +13,8 @@ function fail(res, status, code, error) {
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return fail(res, 405, 'method', 'Method Not Allowed');
 
-  const { url, anon } = env();
-  if (!url || !anon) {
+  const { url, anon, service } = env();
+  if (!url || !anon || !service) {
     console.error('submit: SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY is missing');
     return fail(res, 503, 'not_configured', 'Slanje trenutno nije dostupno.');
   }
@@ -40,7 +40,7 @@ module.exports = async function handler(req, res) {
   // The page sends one id per submission, so a repeated request (double click,
   // retry after a lost response) lands on the same case instead of a duplicate.
   const caseId = UUID_RE.test(payload?.submission_id || '') ? payload.submission_id.toLowerCase() : crypto.randomUUID();
-  const writeAs = user.token;
+  const writeAs = 'service';
 
   const record = {
     id: caseId,
@@ -80,7 +80,7 @@ module.exports = async function handler(req, res) {
       return sendJson(res, 200, { ok: true, duplicate: true, reference: reference(caseId), emailSent: false });
     }
     if (!insert.ok) {
-      console.error('submit: insert failed', insert.status, insert.text.slice(0, 200));
+      console.error('submit: insert failed', insert.status);
       return fail(res, 502, 'database', 'Upit nije spremljen.');
     }
   } catch (error) {

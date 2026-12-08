@@ -69,7 +69,7 @@ async function create(req, res, user) {
   if (document.none) return fail(res, 400, 'missing_file');
 
   const path = `users/${user.id}/orders/${orderId}/${safeFileName(document.filename)}`;
-  const upload = await uploadDocument(path, document.mime, document.bytes, user.token);
+  const upload = await uploadDocument(path, document.mime, document.bytes, 'service');
   if (!upload.ok) return fail(res, 502, 'storage');
 
   const record = {
@@ -89,7 +89,7 @@ async function create(req, res, user) {
   };
   const insert = await rest('orders', { as: 'service', method: 'POST', body: record, prefer: 'return=representation' });
   if (!insert.ok) {
-    console.error('orders: insert failed', insert.status, insert.text.slice(0, 200));
+    console.error('orders: insert failed', insert.status);
     return fail(res, 502, 'database');
   }
   return sendJson(res, 200, { ok: true, order: publicOrder(insert.data[0]) });

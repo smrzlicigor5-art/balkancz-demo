@@ -100,3 +100,6 @@ PREVIEW_URL='https://...?_vercel_share=...' TEST_A_PASSWORD='...' TEST_B_PASSWOR
 
 ### P2.6
 - Dodano pet sigurnosnih zaglavlja i robots.txt; noindex ukloniti tek pri lansiranju. Zakucane CDN verzije, React production build. SRI nije dodan jer nisu dohvaćene i provjerene stvarne datoteke; CSP odgođen zbog runtime Babel/Tailwind i inline skripti. Test konfiguracije dodan, NIJE pokrenut. CDN kompatibilnost, browser i Preview zaglavlja nisu provjereni. P3 nije započet.
+
+### P3.0
+- Predložena migracija server-only writes, NIJE primijenjena. Submit/orders upload i upis koriste service role, korisnički token samo za provjeru vlasništva. Service role mora biti postavljen i u Production prije eventualnog mergea. Uklonjeni detalji DB/storage grešaka iz logova. Mock testovi dodani, NIJE pokrenuto. Živa baza nije mijenjana.

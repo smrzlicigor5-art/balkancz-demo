@@ -44,7 +44,7 @@ async function uploadDocument(path, mime, bytes, as) {
     const detail = await response.text().catch(() => '');
     // The same submission retried: the file is already there.
     if (response.status === 409 || /duplicate|already exists/i.test(detail)) return { ok: true, path };
-    console.error('storage upload failed', response.status, detail.slice(0, 200));
+    console.error('storage upload failed', response.status);
     return { ok: false, status: response.status };
   } catch (error) {
     console.error('storage request error', error?.name || 'unknown');
