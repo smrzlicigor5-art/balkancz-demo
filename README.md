@@ -140,3 +140,10 @@ PREVIEW_URL='https://...vercel.app/?_vercel_share=...' TEST_A_PASSWORD='...' TES
 ```
 
 Mape `tests/` i `supabase/` te `NASTAVAK.md` (stanje rada i sljedeći koraci) se ne objavljuju na Vercelu (`.vercelignore`).
+
+
+## AI chat (privremeno isključen)
+
+Chat je isključen u `site.config.js` (`features: { chat: false }`): nema ikone, prozora ni poveznica, a `/api/chat`
+vraća 404 `disabled`. Kod ostaje u projektu; za ponovno uključivanje postavi `features.chat` na `true`
+(i po želji `OPENAI_API_KEY` u Vercelu).

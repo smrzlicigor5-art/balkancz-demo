@@ -6,6 +6,13 @@
   const SITE = {
     brand: 'BalkanCZ',
 
+    // Uključivanje i isključivanje dijelova stranice.
+    // chat: AI chat (ikona, prozor, poveznice i /api/chat). Isključen dok se ne odluči drukčije.
+    features: { chat: false },
+
+    // Kontakt u sekciji „Trebaš konkretnu pomoć u Češkoj?" i u footeru koristi polja email, phone i whatsapp ispod.
+    // Prazna polja se ne prikazuju; upisuj samo stvarne podatke.
+
     // Pružatelj usluge
     name: '',            // ime i prezime ili naziv obrta/tvrtke
     photo: '',           // npr. '/img/vlasnik.jpg'

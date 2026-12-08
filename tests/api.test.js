@@ -195,3 +195,12 @@ test('admin: delivery only after payment, then the customer is notified', async 
   assert.doesNotMatch(mail.text, /Na platnoj listi/);
   assert.equal((await call(admin, { token: 'tokAdmin', body: { action: 'order', op: 'status', id, status: 'otkazano' } })).body.code, 'already_delivered');
 });
+
+test('AI chat is switched off by site.config.js (features.chat = false)', async () => {
+  reset(true);
+  loadApi();
+  const chat = require('../api/chat');
+  const result = await call(chat, { token: 'tokA', body: { question: 'Što je VZP?', language: 'exyu' } });
+  assert.equal(result.status, 404);
+  assert.equal(result.body.code, 'disabled');
+});

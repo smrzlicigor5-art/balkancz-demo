@@ -1,4 +1,5 @@
 const { getUser } = require('./_auth');
+const SITE = require('../site.config.js');
 
 const MAX_QUESTION_LENGTH = 1200;
 
@@ -55,6 +56,9 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method Not Allowed' });
 
   // The AI chat is available to signed-in users only.
+  // AI chat is switched off in site.config.js (features.chat). The code stays for later.
+  if (!SITE.features?.chat) return sendJson(res, 404, { ok: false, code: 'disabled' });
+
   const user = await getUser(req);
   if (!user) return sendJson(res, 401, { ok: false, code: 'auth_required', error: 'Potrebna je prijava.' });
 
