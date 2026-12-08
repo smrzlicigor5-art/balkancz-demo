@@ -1,3 +1,4 @@
+const { normalizeLanguage } = require('./_lang');
 const crypto = require('crypto');
 const { getUser, sendJson } = require('./_auth');
 const { UUID_RE, env, rest, uploadDocument, parseDocument, safeFileName, clip, reference } = require('./_db');
@@ -53,7 +54,7 @@ module.exports = async function handler(req, res) {
 
   const record = {
     id: caseId,
-    language: payload?.language === 'ro' ? 'ro' : 'exyu',
+    language: normalizeLanguage(payload?.language),
     name: clip(client.name, 200) || null,
     email,
     phone: clip(client.phone, 50) || null,
@@ -102,7 +103,7 @@ module.exports = async function handler(req, res) {
   }
 
   // Team notification with the minimum needed; details are read in the dashboard.
-  await notifyTelegram(`Novi BalkanCZ upit ${reference(caseId)}\nVrsta: ${record.problem || '-'}\nJezik: ${record.language === 'ro' ? 'RO' : 'HR/BS/SR'}\nDokument: ${record.document_path ? 'da' : 'ne'}`);
+  await notifyTelegram(`Novi BalkanCZ upit ${reference(caseId)}\nVrsta: ${record.problem || '-'}\nJezik: ${record.language.toUpperCase()}\nDokument: ${record.document_path ? 'da' : 'ne'}`);
 
   const emailSent = await sendMail(record.email, 'case', reference(caseId), record.language);
   return sendJson(res, 200, { ok: true, reference: reference(caseId), emailSent });

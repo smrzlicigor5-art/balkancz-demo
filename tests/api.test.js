@@ -204,3 +204,19 @@ test('AI chat is switched off by site.config.js (features.chat = false)', async 
   assert.equal(result.status, 404);
   assert.equal(result.body.code, 'disabled');
 });
+
+test('languages: exact code stored, unknown falls back to hr, e-mail in that language', async () => {
+  reset(true);
+  const { submit } = loadApi();
+  const ids = ['55555555-5555-4555-8555-555555555551', '55555555-5555-4555-8555-555555555552', '55555555-5555-4555-8555-555555555553'];
+  for (const [id, language] of [[ids[0], 'mk'], [ids[1], 'xx'], [ids[2], 'exyu']]) {
+    const result = await call(submit, { token: 'tokA', body: caseBody(id, { language }) });
+    assert.equal(result.status, 200);
+  }
+  assert.deepEqual(state.cases.map(row => row.language), ['mk', 'hr', 'hr']);
+  assert.match(state.mails[0].subject, /го примивме барањето/);
+  assert.match(state.mails[1].subject, /zaprimili smo upit/);
+  const { normalizeLanguage, LANGUAGES } = require('../api/_lang');
+  assert.deepEqual(LANGUAGES, ['sr', 'bs', 'hr', 'mk', 'ro', 'uk', 'en']);
+  assert.equal(normalizeLanguage('UK'), 'uk');
+});

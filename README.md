@@ -147,3 +147,13 @@ Mape `tests/` i `supabase/` te `NASTAVAK.md` (stanje rada i sljedeći koraci) se
 Chat je isključen u `site.config.js` (`features: { chat: false }`): nema ikone, prozora ni poveznica, a `/api/chat`
 vraća 404 `disabled`. Kod ostaje u projektu; za ponovno uključivanje postavi `features.chat` na `true`
 (i po želji `OPENAI_API_KEY` u Vercelu).
+
+## Jezici (7)
+
+Izbornik jezika ima redoslijed: srpski (latinica), bosanski, hrvatski, makedonski, rumunjski, ukrajinski, engleski.
+
+- Izvorni tekst je hrvatski, u `index.html` (ključ `exyu` u podacima). Rumunjski je također u `index.html` (ključ `ro`).
+- Ostali jezici su u `i18n/sr.js`, `i18n/bs.js`, `i18n/mk.js`, `i18n/uk.js`, `i18n/en.js`: ravni popis `"putanja|ključ": "tekst"`. Kod pokretanja se preslikavaju na iste podatke; tekst koji nedostaje prikazuje se na hrvatskom.
+- Kada mijenjaš hrvatski tekst, promijeni isti ključ u svih pet datoteka (i `ro` u `index.html`).
+- Odabrani jezik se pamti u pregledniku (`localStorage`, ključ `balkancz-lang`); bez izbora se uzima jezik preglednika, inače hrvatski.
+- Poslužitelj sprema točan kod jezika (`api/_lang.js`) i šalje e-mail potvrde na tom jeziku. Stari zapisi s `exyu` vrijede kao hrvatski.

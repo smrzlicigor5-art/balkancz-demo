@@ -1,3 +1,4 @@
+const { normalizeLanguage } = require('./_lang');
 const { getUser, sendJson } = require('./_auth');
 const { UUID_RE, env, rest, uploadDocument, parseDocument, safeFileName, clip, reference, paymentsMode, servicePrice } = require('./_db');
 
@@ -74,7 +75,7 @@ async function create(req, res, user) {
     id: orderId,
     user_id: user.id,
     service,
-    language: payload?.language === 'ro' ? 'ro' : 'exyu',
+    language: normalizeLanguage(payload?.language),
     price_czk: price.price,
     price_is_demo: price.isDemo,
     payment_mode: mode,

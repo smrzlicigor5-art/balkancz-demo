@@ -1,3 +1,5 @@
+const { normalizeLanguage } = require('./_lang');
+
 // Notifications. Failures never undo a saved case or order: they are logged without content.
 
 const TEXT = {
@@ -9,6 +11,26 @@ const TEXT = {
     ro: ref => ({
       subject: `BalkanCZ – am primit cererea ${ref}`,
       text: `Bună ziua,\n\nam primit cererea ta cu numărul ${ref}. O vom verifica și te vom contacta pe e-mail sau WhatsApp.\n\nPrima evaluare a scrisorii de la o instituție este gratuită. Pentru ajutor suplimentar primești mai întâi volumul lucrării și prețul.\n\nBalkanCZ`
+    }),
+    sr: ref => ({
+      subject: `BalkanCZ – primili smo upit ${ref}`,
+      text: `Pozdrav,\n\nprimili smo tvoj upit sa brojem ${ref}. Pregledaćemo ga i javiti ti se na e-mail ili WhatsApp.\n\nPrva procena pisma od kancelarije je besplatna. Za dodatnu pomoć prvo dobijaš obim posla i cenu.\n\nBalkanCZ`
+    }),
+    bs: ref => ({
+      subject: `BalkanCZ – primili smo upit ${ref}`,
+      text: `Pozdrav,\n\nprimili smo tvoj upit s brojem ${ref}. Pregledat ćemo ga i javiti ti se na e-mail ili WhatsApp.\n\nPrva procjena pisma od ureda je besplatna. Za dodatnu pomoć prvo dobiješ obim posla i cijenu.\n\nBalkanCZ`
+    }),
+    mk: ref => ({
+      subject: `BalkanCZ – го примивме барањето ${ref}`,
+      text: `Здраво,\n\nго примивме твоето барање со број ${ref}. Ќе го прегледаме и ќе ти се јавиме по е-пошта или WhatsApp.\n\nПрвата проценка на писмо од канцеларија е бесплатна. За дополнителна помош прво добиваш обем на работата и цена.\n\nBalkanCZ`
+    }),
+    uk: ref => ({
+      subject: `BalkanCZ – ми отримали запит ${ref}`,
+      text: `Вітаємо,\n\nми отримали твій запит із номером ${ref}. Ми його переглянемо і зв'яжемося з тобою через e-mail або WhatsApp.\n\nПерша оцінка листа від установи безкоштовна. Для додаткової допомоги ти спершу отримаєш обсяг роботи й ціну.\n\nBalkanCZ`
+    }),
+    en: ref => ({
+      subject: `BalkanCZ – we received your request ${ref}`,
+      text: `Hello,\n\nwe received your request number ${ref}. We will review it and get back to you by email or WhatsApp.\n\nThe first review of a letter from an authority is free. For additional help you first get the scope of the work and the price.\n\nBalkanCZ`
     })
   },
   order: {
@@ -19,6 +41,26 @@ const TEXT = {
     ro: (ref, demo) => ({
       subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – comanda ${ref} este confirmată`,
       text: `Bună ziua,\n\ncomanda ta cu numărul ${ref} este confirmată${demo ? ' (mod demo, nu s-a încasat nimic)' : ''}. Explicația o vei găsi în contul tău BalkanCZ când este gata.\n\nBalkanCZ`
+    }),
+    sr: (ref, demo) => ({
+      subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – porudžbina ${ref} je potvrđena`,
+      text: `Pozdrav,\n\ntvoja porudžbina sa brojem ${ref} je potvrđena${demo ? ' (demo režim, ništa nije naplaćeno)' : ''}. Objašnjenje ćeš pronaći na svom nalogu na BalkanCZ kada bude gotovo.\n\nBalkanCZ`
+    }),
+    bs: (ref, demo) => ({
+      subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – narudžba ${ref} je potvrđena`,
+      text: `Pozdrav,\n\ntvoja narudžba s brojem ${ref} je potvrđena${demo ? ' (demo način rada, ništa nije naplaćeno)' : ''}. Objašnjenje ćeš pronaći u svom računu na BalkanCZ-u kada bude gotovo.\n\nBalkanCZ`
+    }),
+    mk: (ref, demo) => ({
+      subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – нарачката ${ref} е потврдена`,
+      text: `Здраво,\n\nтвојата нарачка со број ${ref} е потврдена${demo ? ' (демо режим, ништо не е наплатено)' : ''}. Објаснувањето ќе го најдеш во својот профил на BalkanCZ кога ќе биде готово.\n\nBalkanCZ`
+    }),
+    uk: (ref, demo) => ({
+      subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – замовлення ${ref} підтверджено`,
+      text: `Вітаємо,\n\nтвоє замовлення з номером ${ref} підтверджено${demo ? ' (демо-режим, нічого не стягнуто)' : ''}. Пояснення з'явиться у твоєму обліковому записі BalkanCZ, коли буде готове.\n\nBalkanCZ`
+    }),
+    en: (ref, demo) => ({
+      subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – order ${ref} confirmed`,
+      text: `Hello,\n\nyour order number ${ref} is confirmed${demo ? ' (demo mode, nothing was charged)' : ''}. You will find the explanation in your BalkanCZ account when it is ready.\n\nBalkanCZ`
     })
   },
   delivered: {
@@ -29,6 +71,26 @@ const TEXT = {
     ro: (ref, demo) => ({
       subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – explicația pentru comanda ${ref} este gata`,
       text: `Bună ziua,\n\nexplicația pentru comanda ta ${ref} este gata. O găsești în contul tău BalkanCZ (Contul meu → Comenzile mele).\n\nBalkanCZ`
+    }),
+    sr: (ref, demo) => ({
+      subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – objašnjenje za porudžbinu ${ref} je spremno`,
+      text: `Pozdrav,\n\nobjašnjenje za tvoju porudžbinu ${ref} je spremno. Naći ćeš ga na svom nalogu na BalkanCZ (Moj nalog → Moje porudžbine).\n\nBalkanCZ`
+    }),
+    bs: (ref, demo) => ({
+      subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – objašnjenje za narudžbu ${ref} je spremno`,
+      text: `Pozdrav,\n\nobjašnjenje za tvoju narudžbu ${ref} je spremno. Naći ćeš ga u svom računu na BalkanCZ-u (Moj račun → Moje narudžbe).\n\nBalkanCZ`
+    }),
+    mk: (ref, demo) => ({
+      subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – објаснувањето за нарачката ${ref} е готово`,
+      text: `Здраво,\n\nобјаснувањето за твојата нарачка ${ref} е готово. Ќе го најдеш во својот профил на BalkanCZ (Мој профил → Мои нарачки).\n\nBalkanCZ`
+    }),
+    uk: (ref, demo) => ({
+      subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – пояснення до замовлення ${ref} готове`,
+      text: `Вітаємо,\n\nпояснення до твого замовлення ${ref} готове. Воно у твоєму обліковому записі BalkanCZ (Мій обліковий запис → Мої замовлення).\n\nBalkanCZ`
+    }),
+    en: (ref, demo) => ({
+      subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – the explanation for order ${ref} is ready`,
+      text: `Hello,\n\nthe explanation for your order ${ref} is ready. You will find it in your BalkanCZ account (My account → My orders).\n\nBalkanCZ`
     })
   }
 };
@@ -39,7 +101,8 @@ async function sendMail(to, kind, ref, language, demo = false) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.MAIL_FROM;
   if (!apiKey || !from || !to) return false;
-  const template = TEXT[kind]?.[language === 'ro' ? 'ro' : 'exyu'];
+  const code = normalizeLanguage(language);
+  const template = TEXT[kind]?.[code === 'hr' ? 'exyu' : code];
   if (!template) return false;
   const { subject, text } = template(ref, demo);
   try {
