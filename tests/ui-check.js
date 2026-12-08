@@ -15,10 +15,11 @@ const check = (name, ok, detail = '') => { results.push({ name, ok: Boolean(ok),
 const session = (token, user) => JSON.stringify({ access_token: token, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: `r-${token}`, user: { id: user.id, email: user.email, aud: 'authenticated', role: 'authenticated' } });
 const USERS = require('./fake-supabase').USERS;
 
-async function newPage(browser, { width = 375, height = 812, token } = {}) {
+async function newPage(browser, { width = 375, height = 812, token, experts } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
   await context.route('https://fake.supabase.co/**', route => route.fulfill({ status: 401, body: '{}' }));
   if (token) await context.addInitScript(([key, value]) => localStorage.setItem(key, value), ['sb-fake-auth-token', session(token, USERS[token])]);
+  if (experts !== undefined) await context.route('**/site.config.js', async route => { const response = await route.fetch(); await route.fulfill({ response, body: (await response.text()) + '\nwindow.SITE.experts = ' + JSON.stringify(experts) + ';' }); });
   const page = await context.newPage();
   page.errors = [];
   page.on('pageerror', error => page.errors.push(error.message));
@@ -38,24 +39,30 @@ async function newPage(browser, { width = 375, height = 812, token } = {}) {
     await page.goto(BASE, { waitUntil: 'networkidle' });
     await page.waitForSelector('h1');
     check('no fictional experts in default homepage', !/Jelena|Draško|Amira|Verificirani stručnjak|Verified expert/i.test(await page.locator('body').innerText()));
-    check('home h1 (HR)', (await page.textContent('h1')).includes('Dobio si dopis od češkog ureda?'));
-    for (const key of ['payslip', 'contract', 'forms', 'translation', 'osvc', 'tax']) check(`option ${key} visible`, await page.isVisible(`[data-option="${key}"]`));
+    await page.click('[data-lang="hr"]');
+    check('home h1 (HR)', (await page.textContent('h1')).includes('Praktičan portal za ljude s Balkana koji svoj život grade u Češkoj.'));
+    check('six quick actions', await page.locator('[data-testid="quick-help"] button').count() === 6);
+    for (const lang of ['sr','bs','hr','mk','ro','uk','en']) {
+      await page.click(`[data-lang="${lang}"]`);
+      check(`no fictional experts (${lang})`, !/Jelena|Draško|Amira|Verificirani stručnjak|Verifikovani stručnjak|Верифіковани|Верифициран|Верификуван стручњак|Перевірений фахівець|Specialist verificat|Verified expert/i.test(await page.locator('body').innerText()));
+    }
+    await page.click('[data-lang="hr"]');
     check('payslip price + demo label', (await page.textContent('[data-service="payslip"]')).includes('299 Kč') && (await page.textContent('[data-service="payslip"]')).includes('Fiktivna cijena za prikaz'));
     check('contract price', (await page.textContent('[data-service="contract"]')).includes('499 Kč'));
     check('other demo prices', (await page.textContent('#usluge')).includes('800–1.500 Kč'));
     check('no horizontal scroll at 375', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     await page.screenshot({ path: path.join(out, 'home-375-hr.png'), fullPage: true });
-    await page.click('text=Pošalji dopis na procjenu');
+    await page.click('[data-ask="primary"]');
     check('logged-out service opens registration', await page.isVisible('#auth-title') && (await page.textContent('#auth-title')).includes('registracija'));
     await page.click('text=Već imaš račun? Prijavi se');
     check('forgot password link', await page.isVisible('text=Zaboravljena lozinka?'));
     await page.click('text=Zaboravljena lozinka?');
     check('reset mode', (await page.textContent('#auth-title')).includes('Obnova lozinke'));
     await page.keyboard.press('Escape');
-    await page.click('[data-option="payslip"]');
+    await page.locator('[data-service="payslip"] button').click();
     check('logged-out order opens auth', await page.isVisible('#auth-title'));
     await page.keyboard.press('Escape');
-    await page.click('[data-option="forms"]');
+    await page.goto(`${BASE}/?view=forms`, { waitUntil: 'networkidle' });
     await page.waitForSelector('text=Obrasci za preuzimanje');
     check('forms page lists 15 forms', (await page.$$('article[id^="form-"]')).length === 15);
     check('forms locked when logged out', (await page.$$('a[href*="ipc.gov.cz/wp-content"]')).length === 0);
@@ -68,11 +75,26 @@ async function newPage(browser, { width = 375, height = 812, token } = {}) {
     check('no page errors (logged out)', page.errors.filter(e => !/favicon|401/.test(e)).length === 0, page.errors.join(' | ').slice(0, 300));
     await page.context().close();
 
+    for (const verified of [true, false]) {
+      const probe = await newPage(browser, { experts: [{id:'test-expert', name:'Synthetic QA profile', spec:'QA', bio:'Synthetic fixture', languages:['hr'], verified}] });
+      await probe.goto(BASE, {waitUntil:'networkidle'});
+      await probe.click('[data-lang="hr"]');
+      const body = await probe.locator('body').innerText();
+      check('configured expert visible ' + verified, body.includes('Synthetic QA profile'));
+      check('badge matches verified ' + verified, body.includes('Verificirani stručnjak') === verified);
+      await probe.context().close();
+    }
+    const empty = await newPage(browser, {experts:[]});
+    await empty.goto(BASE,{waitUntil:'networkidle'});
+    await empty.click('[data-lang="hr"]');
+    check('empty expert section hidden', !(await empty.locator('body').innerText()).includes('Stručnjaci i partneri'));
+    await empty.context().close();
+
     // 2. Signed in as user A: pending action resumes, forms links, order flow, inquiry
     page = await newPage(browser, { token: 'tokA' });
     await page.goto(BASE, { waitUntil: 'networkidle' });
     await page.waitForSelector('text=Moj račun', { state: 'attached' });
-    await page.click('[data-option="forms"]');
+    await page.goto(`${BASE}/?view=forms`, { waitUntil: 'networkidle' });
     await page.waitForSelector('a[href*="ipc.gov.cz/wp-content"]');
     check('forms links delivered after login', (await page.$$('a[href*="ipc.gov.cz"], a[href*="vzp.cz/formulare"], a[href*="cssz.gov.cz/documents"], a[href*="financnisprava.gov.cz/assets"], a[href*="adisspr"], a[href*="rzp.gov.cz"]')).length >= 15);
     await page.click('#form-vzp-prihlaska >> text=Trebam pomoć s popunjavanjem');
@@ -81,7 +103,7 @@ async function newPage(browser, { width = 375, height = 812, token } = {}) {
     check('help preselects category', await page.$eval('[role="dialog"] select', el => el.value) === 'health');
     await page.keyboard.press('Escape');
     await page.click('header button[aria-label="BalkanCZ"]');
-    await page.click('[data-option="payslip"]');
+    await page.locator('[data-service="payslip"] button').click();
     await page.waitForSelector('[data-testid="order-modal"]');
     check('order review shows 299 Kč demo', (await page.textContent('[data-testid="order-price"]')).includes('299'));
     await page.click('[data-testid="order-modal"] >> text=Nastavi');
@@ -105,9 +127,9 @@ async function newPage(browser, { width = 375, height = 812, token } = {}) {
     check('order doc stored per user', state.files.some(f => f.startsWith(`users/${USERS.tokA.id}/orders/`)));
 
     // contract order in Romanian
-    await page.click('button:has-text("RO")');
+    await page.click('[data-lang="ro"]');
     await page.click('header button[aria-label="BalkanCZ"]');
-    await page.click('[data-option="contract"]');
+    await page.locator('[data-service="contract"] button').click();
     await page.waitForSelector('[data-testid="order-modal"]');
     check('RO order price + label', (await page.textContent('[data-testid="order-modal"]')).includes('499 Kč') && (await page.textContent('[data-testid="order-modal"]')).includes('Preț fictiv, doar pentru afișare'));
     await page.click('[data-testid="order-modal"] >> text=Continuă');
@@ -121,8 +143,8 @@ async function newPage(browser, { width = 375, height = 812, token } = {}) {
     await page.keyboard.press('Escape');
 
     // inquiry with document, double submit
-    await page.click('button:has-text("HR/BS/SR")');
-    await page.click('text=Pošalji dopis na procjenu');
+    await page.click('[data-lang="hr"]');
+    await page.click('[data-ask="primary"]');
     await page.waitForSelector('#intake-title');
     const dialog = page.locator('[role="dialog"]');
     await dialog.locator('input[type="email"]').fill('ana@example.test');
@@ -134,7 +156,7 @@ async function newPage(browser, { width = 375, height = 812, token } = {}) {
     await dialog.locator('button[type="submit"]').dblclick();
     await page.waitForSelector('text=Upit je zaprimljen', { timeout: 10000 });
     state = await (await fetch(`${BASE}/__state`)).json();
-    check('inquiry saved once with owner', state.cases.length === 1 && state.cases[0].user_id === USERS.tokA.id && state.cases[0].problem_id === 'office');
+    check('inquiry saved once with owner', state.cases.length === 1 && state.cases[0].user_id === USERS.tokA.id && state.cases[0].problem_id === 'general');
     check('inquiry document under user folder', state.files.some(f => f.startsWith(`users/${USERS.tokA.id}/cases/`)));
     check('email mentioned only when sent', !(await page.textContent('[role="dialog"]')).includes('Potvrdu smo poslali'));
     check('no page errors (signed in)', page.errors.filter(e => !/favicon|401/.test(e)).length === 0, page.errors.join(' | ').slice(0, 300));
@@ -153,8 +175,8 @@ async function newPage(browser, { width = 375, height = 812, token } = {}) {
     page = await newPage(browser, { width: 1280, height: 900 });
     await page.goto(BASE, { waitUntil: 'networkidle' });
     await page.screenshot({ path: path.join(out, 'home-1280-hr.png'), fullPage: true });
-    await page.click('button:has-text("RO")');
-    check('home h1 (RO)', (await page.textContent('h1')).includes('Ai primit o scrisoare'));
+    await page.click('[data-lang="ro"]');
+    check('home h1 (RO)', (await page.textContent('h1')).includes('Un portal practic'));
     await page.screenshot({ path: path.join(out, 'home-1280-ro.png'), fullPage: true });
     await page.context().close();
   } catch (error) {
