@@ -40,16 +40,23 @@ async function uploadDocument(path, mime, bytes, as) {
       headers: headersFor(as, { 'Content-Type': mime, 'x-upsert': 'false' }),
       body: bytes
     });
-    if (response.ok) return { ok: true, path };
+    if (response.ok) return { ok: true, path, created: true };
     const detail = await response.text().catch(() => '');
     // The same submission retried: the file is already there.
-    if (response.status === 409 || /duplicate|already exists/i.test(detail)) return { ok: true, path };
+    if (response.status === 409 || /duplicate|already exists/i.test(detail)) return { ok: true, path, created: false };
     console.error('storage upload failed', response.status);
     return { ok: false, status: response.status };
   } catch (error) {
     console.error('storage request error', error?.name || 'unknown');
     return { ok: false, status: 0 };
   }
+}
+
+async function deleteDocument(path) {
+  try {
+    const response = await fetch(env().url+'/storage/v1/object/documents', {method:'DELETE',headers:headersFor('service',{'Content-Type':'application/json'}),body:JSON.stringify({prefixes:[path]})});
+    return response.ok;
+  } catch { return false; }
 }
 
 function parseDocument(document) {
@@ -108,6 +115,6 @@ function servicePrice(serviceId) {
 }
 
 module.exports = {
-  SITE, UUID_RE, env, rest, uploadDocument, parseDocument, safeFileName, clip, reference,
+  SITE, UUID_RE, env, rest, uploadDocument, deleteDocument, parseDocument, safeFileName, clip, reference,
   paymentsMode, servicePrice
 };

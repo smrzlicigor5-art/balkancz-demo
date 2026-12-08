@@ -2,7 +2,7 @@ const { rateLimit } = require('./_rate');
 const { normalizeLanguage } = require('./_lang');
 const crypto = require('crypto');
 const { getUser, sendJson } = require('./_auth');
-const { UUID_RE, env, rest, uploadDocument, parseDocument, safeFileName, clip, reference } = require('./_db');
+const { UUID_RE, env, rest, uploadDocument, deleteDocument, parseDocument, safeFileName, clip, reference } = require('./_db');
 const { sendMail, notifyTelegram } = require('./_notify');
 
 // Each error carries a code the page translates into the visitor's language.
@@ -15,7 +15,7 @@ module.exports = async function handler(req, res) {
 
   const { url, anon, service } = env();
   if (!url || !anon || !service) {
-    console.error('submit: SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY is missing');
+    console.error('submit: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY or SUPABASE_SERVICE_ROLE_KEY is missing');
     return fail(res, 503, 'not_configured', 'Slanje trenutno nije dostupno.');
   }
 
@@ -59,10 +59,12 @@ module.exports = async function handler(req, res) {
   const document = parseDocument(payload?.document);
   if (document.error === 'file_type') return fail(res, 400, 'file_type', 'Nedozvoljena vrsta datoteke.');
   if (document.error === 'file_size') return fail(res, 413, 'file_size', 'Datoteka je prevelika.');
+  let uploadedPath = null;
   if (!document.none) {
-    const path = `users/${user.id}/cases/${caseId}/${safeFileName(document.filename)}`;
+    const path = `users/${user.id}/cases/${caseId}/${crypto.randomUUID()}-${safeFileName(document.filename)}`;
     const upload = await uploadDocument(path, document.mime, document.bytes, writeAs);
     if (!upload.ok) return fail(res, 502, 'storage', 'Dokument nije spremljen.');
+    if (upload.created) uploadedPath = path;
     record.document_path = path;
     record.document_name = clip(document.filename, 300) || null;
     record.document_mime = document.mime;
@@ -72,6 +74,7 @@ module.exports = async function handler(req, res) {
   try {
     const insert = await rest('cases', { as: writeAs, method: 'POST', body: record, prefer: 'return=minimal' });
     if (insert.status === 409) {
+      if (uploadedPath && !await deleteDocument(uploadedPath)) return fail(res, 502, 'storage', 'Čišćenje dokumenta nije uspjelo.');
       // Same submission id again: accept only if the existing case belongs to this user.
       const mine = await rest(`cases?select=id&id=eq.${caseId}`, { as: user.token });
       if (!mine.ok || !Array.isArray(mine.data) || mine.data.length !== 1) {

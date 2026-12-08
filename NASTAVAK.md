@@ -103,3 +103,6 @@ PREVIEW_URL='https://...?_vercel_share=...' TEST_A_PASSWORD='...' TEST_B_PASSWOR
 
 ### P3.0
 - Predložena migracija server-only writes, NIJE primijenjena. Submit/orders upload i upis koriste service role, korisnički token samo za provjeru vlasništva. Service role mora biti postavljen i u Production prije eventualnog mergea. Uklonjeni detalji DB/storage grešaka iz logova. Mock testovi dodani, NIJE pokrenuto. Živa baza nije mijenjana.
+
+### P3.0 fix
+- Log navodi service ključ (ne vrijednost). Svaki upload upita dobiva jedinstven prefiks imena kako konkurentni 409 ne bi obrisao pobjednički dokument; briše se samo novoučitani objekt. Test dodan, nije pokrenut.

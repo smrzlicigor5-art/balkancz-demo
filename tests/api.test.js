@@ -46,7 +46,8 @@ test('after the migration: owner set, per-user document path, idempotent per use
   assert.equal(first.status, 200);
   assert.equal(first.body.emailSent, true);
   assert.equal(state.cases[0].user_id, USERS.tokA.id);
-  assert.ok(state.files.has(`users/${USERS.tokA.id}/cases/${id}/dopis.pdf`));
+  assert.ok(state.files.has(state.cases[0].document_path));
+  assert.ok(state.cases[0].document_path.startsWith(`users/${USERS.tokA.id}/cases/${id}/`));
   const again = await call(submit, { token: 'tokA', body: caseBody(id, { document: { filename: 'dopis.pdf', data_url: PDF } }) });
   assert.equal(again.status, 200);
   assert.equal(again.body.duplicate, true);
@@ -373,4 +374,16 @@ test('P3.0: direct client writes denied; service upload and owner path enforced'
   assert.ok(state.cases[0].document_path.startsWith('users/'+USERS.tokA.id+'/'));
   const {submit:noService}=loadApi({SUPABASE_SERVICE_ROLE_KEY:''});
   assert.equal((await call(noService,{token:'tokA',body})).body.code,'not_configured');
+});
+
+test('P3.0 fix: duplicate insert removes only its own newly uploaded file', async()=> {
+  reset(true);const {submit}=loadApi();
+  const id='12345678-8888-4888-8888-888888888888';
+  const body=caseBody(id,{document:{filename:'dopis.pdf',data_url:PDF}});
+  assert.equal((await call(submit,{token:'tokA',body})).status,200);
+  const original=state.cases[0].document_path;
+  assert.equal((await call(submit,{token:'tokA',body})).body.duplicate,true);
+  assert.deepEqual([...state.files],[original]);
+  assert.equal((await call(submit,{token:'tokB',body})).status,409);
+  assert.deepEqual([...state.files],[original]);
 });

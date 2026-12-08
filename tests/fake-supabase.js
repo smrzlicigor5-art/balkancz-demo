@@ -49,6 +49,12 @@ const fakeFetch = async (input, init = {}) => {
     return respond(200, { signedURL: `/object/sign/documents/${path}?token=signed` });
   }
 
+  if (url.pathname === '/storage/v1/object/documents' && method === 'DELETE') {
+    if(actor.role !== 'service') return respond(403,{});
+    const {prefixes}=JSON.parse(init.body);
+    for(const path of prefixes) holder.state.files.delete(path);
+    return respond(200,[]);
+  }
   if (url.pathname.startsWith('/storage/v1/object/documents/')) {
     const path = decodeURIComponent(url.pathname.replace('/storage/v1/object/documents/', ''));
     const allowed = holder.state.migrated
