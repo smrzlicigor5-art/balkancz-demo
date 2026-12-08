@@ -1,6 +1,6 @@
 // Best-effort per-instance quotas. Serverless cold starts and parallel instances reset/split counters.
 const buckets = new Map();
-const LIMITS = { submit: [[5,3600],[20,86400]], order:[[5,86400]], admin:[[120,60]], export:[[3,86400]] };
+const LIMITS = { submit: [[5,3600],[20,86400]], order:[[5,86400]], admin:[[120,60]], export:[[3,86400]], delete_request:[[3,86400]] };
 function rateLimit(res, userId, scope, now=Date.now()) {
   const limits=LIMITS[scope];
   if (!limits) throw new Error('unknown rate limit scope');

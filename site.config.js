@@ -27,6 +27,8 @@
 
     // Rok čuvanja dokumenata, npr. { exyu: 'Dokumente brišemo 90 dana nakon zatvaranja upita ili narudžbe.', ro: '...' }
     retention: { exyu: '', ro: '' },
+    // Rok (u danima) nakon kojeg se zatvoreni upiti i isporučene narudžbe pojavljuju u izvješću o čuvanju. null = isključeno.
+    retentionDays: null,
 
     // Potvrđeni partneri. Usluga partnera prikazuje se tek kada je ovdje upisan partner s tom uslugom.
     // Primjer: { id: 'p1', name: 'Ime partnera', services: ['payroll_check'], exyu: { desc: '...' }, ro: { desc: '...' }, price: 'od 900 Kč' }

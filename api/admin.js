@@ -7,6 +7,8 @@ const { rateLimit } = require('./_rate');
 const { getUser, sendJson } = require('./_auth');
 const { env, rest, UUID_RE, clip, reference } = require('./_db');
 const { sendMail } = require('./_notify');
+const erase = require('./_erase');
+const { SITE } = require('./_db');
 
 const CASE_STATUSES = ['novo', 'u_obradi', 'zatvoreno'];
 // "placeno" is never set by hand: payment must come from the payment confirmation.
@@ -103,8 +105,91 @@ module.exports = async function handler(req, res) {
       return sendJson(res, 200, { ok: true, ...data });
     }
 
+
+    if (body.action === 'data_requests') {
+      const [list, emails] = await Promise.all([
+        rest('data_requests?select=id,user_id,kind,status,created_at,due_at,completed_at,step,attempts,last_error_code,summary&order=created_at.desc&limit=200', { as: 'service' }),
+        userEmails()
+      ]);
+      if (erase.tableMissing(list)) return sendJson(res, 200, { ok: true, available: false, requests: [] });
+      if (!list.ok) return sendJson(res, 502, { ok: false, code: 'database' });
+      return sendJson(res, 200, {
+        ok: true, available: true,
+        requests: (list.data || []).map(row => ({
+          id: row.id, reference: reference(row.id), kind: row.kind, status: row.status, created_at: row.created_at, due_at: row.due_at,
+          completed_at: row.completed_at, step: row.step, attempts: row.attempts, error: row.last_error_code, summary: row.summary,
+          email: row.user_id ? (emails[row.user_id] || '') : '', has_user: Boolean(row.user_id)
+        }))
+      });
+    }
+
+    if (body.action === 'legacy_cases') {
+      const result = await rest('cases?select=id,created_at,status,document_path&user_id=is.null&order=created_at.desc&limit=200', { as: 'service' });
+      if (!result.ok) return sendJson(res, 502, { ok: false, code: 'database' });
+      return sendJson(res, 200, { ok: true, cases: (result.data || []).map(row => ({ id: row.id, reference: reference(row.id), created_at: row.created_at, status: row.status, has_document: Boolean(row.document_path) })) });
+    }
+
+    if (body.action === 'retention_report') {
+      const days = Number(SITE.retentionDays);
+      if (!Number.isFinite(days) || days <= 0) return sendJson(res, 200, { ok: true, configured: false });
+      const limit = encodeURIComponent(new Date(Date.now() - days * 86400000).toISOString());
+      const [closed, legacy, orders] = await Promise.all([
+        rest(`cases?select=id&status=eq.zatvoreno&user_id=not.is.null&created_at=lt.${limit}&limit=500`, { as: 'service' }),
+        rest(`cases?select=id&user_id=is.null&created_at=lt.${limit}&limit=500`, { as: 'service' }),
+        rest(`orders?select=id&status=eq.isporuceno&created_at=lt.${limit}&limit=500`, { as: 'service' })
+      ]);
+      if (!closed.ok || !legacy.ok) return sendJson(res, 502, { ok: false, code: 'database' });
+      const ids = result => (result.ok ? (result.data || []).map(row => reference(row.id)) : []);
+      return sendJson(res, 200, {
+        ok: true, configured: true, days,
+        closed_cases: ids(closed), legacy_cases: ids(legacy), delivered_orders: ids(orders), orders_available: orders.ok
+      });
+    }
+
     const id = typeof body.id === 'string' ? body.id.toLowerCase() : '';
     if (!UUID_RE.test(id)) return sendJson(res, 400, { ok: false, code: 'bad_request' });
+
+    if (body.action === 'data_request_preview') {
+      const row = await rest(`data_requests?select=id,user_id,kind,status&id=eq.${id}`, { as: 'service' });
+      if (erase.tableMissing(row)) return sendJson(res, 503, { ok: false, code: 'unavailable' });
+      const request = row.ok && row.data?.[0];
+      if (!request || request.kind !== 'delete') return sendJson(res, row.ok ? 404 : 502, { ok: false, code: row.ok ? 'not_found' : 'database' });
+      if (!request.user_id) return sendJson(res, 409, { ok: false, code: 'no_user' });
+      const owner = await erase.authUser(request.user_id);
+      const counts = await erase.preview(request.user_id);
+      return sendJson(res, 200, { ok: true, status: request.status, counts, admin_account: owner.exists && adminEmails().includes(String(owner.email).toLowerCase()) });
+    }
+
+    if (body.action === 'data_request_execute') {
+      const outcome = await erase.execute(id, { adminEmails: adminEmails() });
+      return sendJson(res, outcome.status, outcome.body);
+    }
+
+    if (body.action === 'data_request_reject') {
+      const code = ['identity_unverified', 'invalid_request'].includes(body.code) ? body.code : 'invalid_request';
+      const result = await rest(`data_requests?id=eq.${id}&kind=eq.delete&status=eq.pending`, { as: 'service', method: 'PATCH', body: { status: 'cancelled', last_error_code: code, completed_at: new Date().toISOString(), updated_at: new Date().toISOString() }, prefer: 'return=representation' });
+      if (erase.tableMissing(result)) return sendJson(res, 503, { ok: false, code: 'unavailable' });
+      if (!result.ok) return sendJson(res, 502, { ok: false, code: 'database' });
+      if (!result.data?.length) return sendJson(res, 409, { ok: false, code: 'not_pending' });
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (body.action === 'case_delete') {
+      if (String(body.confirm_reference || '').toUpperCase() !== reference(id)) return sendJson(res, 400, { ok: false, code: 'reference_mismatch' });
+      const row = await rest(`cases?select=id,user_id,document_path&id=eq.${id}`, { as: 'service' });
+      if (!row.ok) return sendJson(res, 502, { ok: false, code: 'database' });
+      const found = row.data?.[0];
+      if (!found) return sendJson(res, 404, { ok: false, code: 'not_found' });
+      const path = found.document_path;
+      if (path) {
+        const allowed = path.startsWith(`cases/${id}/`) || (found.user_id && path.startsWith(`users/${found.user_id}/cases/${id}/`));
+        if (!allowed || path.split('/').some(segment => segment === '..' || segment === '.' || !segment)) return sendJson(res, 409, { ok: false, code: 'bad_path' });
+        await erase.deleteFiles([path]);
+      }
+      const removed = await rest(`cases?id=eq.${id}`, { as: 'service', method: 'DELETE', prefer: 'return=minimal' });
+      if (!removed.ok) return sendJson(res, 502, { ok: false, code: 'database' });
+      return sendJson(res, 200, { ok: true });
+    }
 
     if (body.action === 'document') {
       const table = body.kind === 'order' ? 'orders' : 'cases';

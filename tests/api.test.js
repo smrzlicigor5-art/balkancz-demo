@@ -428,7 +428,7 @@ test('P3.2: export authenticates, scopes rows and signed links, and records only
   const exported = await request('tokA');
   assert.equal(exported.status, 200);
   assert.equal(exported.headers['Cache-Control'], 'no-store');
-  assert.deepEqual(exported.body.account, { id: a, email: USERS.tokA.email });
+  assert.deepEqual(exported.body.account, { id: a, email: USERS.tokA.email, created_at: USERS.tokA.created_at, last_sign_in_at: USERS.tokA.last_sign_in_at });
   assert.deepEqual(exported.body.cases.map(row => row.id), ['a1', 'a2', 'a3']);
   assert.deepEqual(exported.body.orders.map(row => row.id), ['a4']);
   assert.deepEqual(exported.body.requests, []);
@@ -440,9 +440,260 @@ test('P3.2: export authenticates, scopes rows and signed links, and records only
   assert.equal(state.dataRequests[1].status, 'completed');
   assert.equal((await request('tokA')).status, 200);
   assert.equal((await request('tokA')).status, 200);
-  assert.equal((await request('tokA')).status, 429);
+  const limited = await request('tokA');
+  assert.equal(limited.status, 429);
+  assert.equal(limited.body.code, 'rate_limited');
   const other = await request('tokB');
   assert.equal(other.status, 200);
   assert.deepEqual(other.body.cases.map(row => row.id), ['b1']);
   assert.deepEqual(other.body.requests.map(row => row.id), ['b3']);
+});
+
+// ---- P3.2 fixes, P3.3 deletion request, P3.4 erasure, P3.5 legacy and retention ----
+const jwtFor = (as, iat) => 'h.' + Buffer.from(JSON.stringify({ as, iat })).toString('base64url') + '.s';
+const nowSec = () => Math.floor(Date.now() / 1000);
+const UA = USERS.tokA.id, UB = USERS.tokB.id;
+const RID = n => `99999999-0000-4000-8000-00000000000${n}`;
+const adminCall = (admin, body, token = 'tokAdmin') => call(admin, { token, body });
+function seedAccountA() {
+  state.files = new Set([`users/${UA}/cases/c1/x-dopis.pdf`, `users/${UA}/orders/o1/plata.pdf`, `users/${UA}/orphan/zaostalo.pdf`, `users/${UB}/cases/b1/tudji.pdf`]);
+  state.cases.push(
+    { id: 'c1000000-0000-4000-8000-000000000001', user_id: UA, name: 'Ana Tajna', email: 'ana-forma@example.test', phone: '+420111', description: 'privatni opis', notes: 'interno', document_path: `users/${UA}/cases/c1/x-dopis.pdf`, status: 'novo' },
+    { id: 'c1000000-0000-4000-8000-000000000002', user_id: UA, name: 'Ana Tajna', email: 'ana-forma@example.test', status: 'zatvoreno' },
+    { id: 'b1000000-0000-4000-8000-000000000001', user_id: UB, name: 'Bob', email: 'bob@example.test', document_path: `users/${UB}/cases/b1/tudji.pdf` }
+  );
+  state.orders.push(
+    { id: 'd1000000-0000-4000-8000-000000000001', user_id: UA, payment_mode: 'demo', status: 'placeno', paid_at: '2026-12-01T00:00:00Z', note: 'demo nota' },
+    { id: 'd1000000-0000-4000-8000-000000000002', user_id: UA, payment_mode: 'live', status: 'ceka_placanje', paid_at: null },
+    { id: 'd1000000-0000-4000-8000-000000000003', user_id: UA, payment_mode: 'live', status: 'isporuceno', paid_at: '2026-12-02T00:00:00Z', payment_ref: 'ref1', price_czk: 299, note: 'moja napomena', explanation: 'objasnjenje', admin_notes: 'bilješka', document_path: `users/${UA}/orders/o1/plata.pdf`, document_name: 'plata.pdf', document_mime: 'application/pdf', document_size: 10 },
+    { id: 'e1000000-0000-4000-8000-000000000001', user_id: UB, payment_mode: 'live', status: 'placeno', paid_at: '2026-12-03T00:00:00Z', note: 'bobova', payment_ref: 'ref2' }
+  );
+  state.dataRequests.push({ id: RID(1), user_id: UA, kind: 'delete', status: 'pending', created_at: '2026-12-08T10:00:00Z', due_at: '2027-01-07T10:00:00Z', summary: {}, attempts: 0, language: 'hr' });
+}
+
+test('P3.2 fixes: order note and payment fields, rate_limited code, works before data_requests exists', async () => {
+  reset(true);
+  loadApi();
+  const account = require('../api/account');
+  state.orders.push({ id: 'o', user_id: UA, note: 'moja napomena', payment_ref: 'r1', payment_provider: 'demo', followup_used: false, admin_notes: 'tajno' });
+  state.cases.push({ id: 'k', user_id: UA, notes: 'tajno-interno' });
+  const full = await call(account, { token: 'tokA', body: { action: 'export' } });
+  assert.equal(full.body.orders[0].note, 'moja napomena');
+  assert.equal(full.body.orders[0].payment_ref, 'r1');
+  assert.doesNotMatch(JSON.stringify(full.body), /tajno/);
+  state.gdprMigrated = false;
+  const before = await call(account, { token: 'tokA', body: { action: 'export' } });
+  assert.equal(before.status, 200);
+  assert.equal(before.body.audit, 'unavailable');
+  assert.deepEqual(before.body.requests, []);
+});
+
+test('P3.3: delete request needs fresh login, is idempotent, mail goes to the account address only', async () => {
+  reset(true);
+  loadApi();
+  const account = require('../api/account');
+  const req = (token, extra = {}) => call(account, { token, body: { action: 'delete_request', confirm: true, language: 'hr', ...extra } });
+  assert.equal((await req()).status, 401);
+  assert.equal((await req('tokUnconfirmed')).status, 403);
+  assert.equal((await req('tokA', { confirm: false })).status, 400);
+  assert.equal((await req('tokA')).body.code, 'reauth_required');
+  assert.equal((await req(jwtFor('tokA', nowSec() - 3600))).body.code, 'reauth_required');
+  assert.equal(state.dataRequests.length, 0);
+  const fresh = jwtFor('tokA', nowSec() - 30);
+  const first = await req(fresh, { user_id: UB });
+  assert.equal(first.status, 200);
+  assert.equal(first.body.existing, false);
+  assert.equal(state.dataRequests.length, 1);
+  assert.equal(state.dataRequests[0].user_id, UA);
+  const days = (new Date(state.dataRequests[0].due_at) - Date.now()) / 86400000;
+  assert.ok(days > 29 && days <= 30);
+  assert.deepEqual(state.mails.at(-1).to, [USERS.tokA.email]);
+  assert.doesNotMatch(state.mails.at(-1).text, /ana@|Tajna/);
+  const again = await req(fresh);
+  assert.equal(again.body.existing, true);
+  assert.equal(state.dataRequests.length, 1);
+  assert.equal(first.body.request.id, again.body.request.id);
+  assert.equal(first.body.request.user_id, undefined);
+  // parallel requests give one row
+  reset(true);
+  loadApi();
+  const both = await Promise.all([req(fresh), req(fresh)]);
+  assert.deepEqual(both.map(x => x.status), [200, 200]);
+  assert.equal(state.dataRequests.length, 1);
+});
+
+test('P3.3: cancel only while pending, status shows only own requests, unavailable before migration', async () => {
+  reset(true);
+  loadApi();
+  const account = require('../api/account');
+  state.dataRequests.push({ id: RID(1), user_id: UA, kind: 'delete', status: 'pending', created_at: '2026-12-08T10:00:00Z', summary: {} }, { id: RID(2), user_id: UB, kind: 'delete', status: 'pending', created_at: '2026-12-08T10:00:00Z', summary: {} });
+  const status = await call(account, { token: 'tokA', body: { action: 'status' } });
+  assert.deepEqual(status.body.requests.map(x => x.id), [RID(1)]);
+  assert.equal((await call(account, { token: 'tokA', body: { action: 'delete_cancel' } })).status, 200);
+  assert.equal(state.dataRequests[0].status, 'cancelled');
+  assert.equal(state.dataRequests[1].status, 'pending');
+  assert.equal((await call(account, { token: 'tokA', body: { action: 'delete_cancel' } })).status, 404);
+  state.dataRequests[1].status = 'processing';
+  assert.equal((await call(account, { token: 'tokB', body: { action: 'delete_cancel' } })).body.code, 'processing');
+  assert.equal(state.dataRequests[1].status, 'processing');
+  state.gdprMigrated = false;
+  assert.equal((await call(account, { token: 'tokA', body: { action: 'status' } })).body.available, false);
+  assert.equal((await call(account, { token: jwtFor('tokA', nowSec()), body: { action: 'delete_request', confirm: true } })).body.code, 'unavailable');
+  assert.equal((await call(account, { token: 'tokA', body: { action: 'nesto' } })).status, 400);
+});
+
+test('P3.4: erasure removes personal data, keeps only anonymized paid live orders, leaves other users alone', async () => {
+  reset(true);
+  const { admin } = loadApi({ ADMIN_EMAILS: 'vlasnik@example.test' });
+  seedAccountA();
+  assert.equal((await adminCall(admin, { action: 'data_request_execute', id: RID(1) }, null)).status, 401);
+  assert.equal((await adminCall(admin, { action: 'data_request_execute', id: RID(1) }, 'tokA')).status, 403);
+  const preview = await adminCall(admin, { action: 'data_request_preview', id: RID(1) });
+  assert.deepEqual(preview.body.counts, { cases: 2, orders_deleted: 2, orders_retained: 1, documents: 3, account_exists: true });
+  assert.equal(state.cases.length, 3);
+  const logs = [];
+  const original = console.error;
+  console.error = (...args) => logs.push(args.join(' '));
+  let done;
+  try { done = await adminCall(admin, { action: 'data_request_execute', id: RID(1) }); } finally { console.error = original; }
+  assert.equal(done.status, 200);
+  assert.deepEqual(done.body.summary, { documents: 3, cases: 2, orders: 2, orders_retained: 1 });
+  assert.deepEqual(state.cases.map(x => x.user_id), [UB]);
+  assert.deepEqual([...state.files], [`users/${UB}/cases/b1/tudji.pdf`]);
+  const keptA = state.orders.find(x => x.id === 'd1000000-0000-4000-8000-000000000003');
+  assert.equal(keptA.user_id, null);
+  for (const field of ['note', 'explanation', 'admin_notes', 'document_path', 'document_name', 'document_mime', 'document_size']) assert.equal(keptA[field], null, field);
+  assert.equal(keptA.payment_ref, 'ref1');
+  assert.equal(keptA.price_czk, 299);
+  assert.ok(keptA.anonymized_at);
+  assert.match(keptA.retain_until, /^2036-12-02$/);
+  assert.equal(state.orders.filter(x => x.user_id === UA).length, 0);
+  assert.equal(state.orders.find(x => x.id === 'e1000000-0000-4000-8000-000000000001').note, 'bobova');
+  assert.ok(state.deletedUsers.has(UA));
+  const request = state.dataRequests[0];
+  assert.equal(request.status, 'completed');
+  assert.ok(request.completed_at);
+  assert.equal(request.user_id, null);
+  assert.ok(Object.values(request.summary).every(Number.isFinite));
+  const leftovers = JSON.stringify({ cases: state.cases, orders: state.orders, requests: state.dataRequests, logs });
+  assert.doesNotMatch(leftovers, /Tajna|ana@example|ana-forma|privatni|moja napomena|plata\.pdf|\+420111/);
+  assert.deepEqual(state.mails.at(-1).to, [USERS.tokA.email]);
+  assert.match(state.mails.at(-1).subject, /obrisan/);
+  // running it again changes nothing
+  assert.equal((await adminCall(admin, { action: 'data_request_execute', id: RID(1) })).body.already, true);
+});
+
+test('P3.4: an interrupted erasure continues where it stopped, in every step', async () => {
+  for (const failing of ['storage_delete', 'cases_delete', 'orders_write', 'auth_delete']) {
+    reset(true);
+    const { admin } = loadApi({ ADMIN_EMAILS: 'vlasnik@example.test' });
+    seedAccountA();
+    state.failOnce = new Set([failing]);
+    const first = await adminCall(admin, { action: 'data_request_execute', id: RID(1) });
+    assert.equal(first.status, 502, failing);
+    assert.equal(state.dataRequests[0].status, 'failed', failing);
+    assert.ok(state.dataRequests[0].last_error_code, failing);
+    const second = await adminCall(admin, { action: 'data_request_execute', id: RID(1) });
+    assert.equal(second.status, 200, failing);
+    assert.equal(state.dataRequests[0].status, 'completed', failing);
+    assert.equal(state.cases.filter(x => x.user_id === UA).length, 0, failing);
+    assert.equal([...state.files].filter(x => x.startsWith(`users/${UA}/`)).length, 0, failing);
+    assert.ok(state.deletedUsers.has(UA), failing);
+    assert.equal(state.orders.filter(x => x.payment_mode === 'live' && x.paid_at && x.user_id === null && x.anonymized_at).length, 1, failing);
+    assert.equal(state.cases.length, 1, failing);
+  }
+});
+
+test('P3.4: files that cannot be removed stop the erasure before anything else is deleted', async () => {
+  reset(true);
+  const { admin } = loadApi({ ADMIN_EMAILS: 'vlasnik@example.test' });
+  seedAccountA();
+  state.noStorageDelete = true;
+  const result = await adminCall(admin, { action: 'data_request_execute', id: RID(1) });
+  assert.equal(result.status, 502);
+  assert.equal(result.body.code, 'storage_leftover');
+  assert.equal(state.dataRequests[0].status, 'failed');
+  assert.equal(state.cases.filter(x => x.user_id === UA).length, 2);
+  assert.ok(!state.deletedUsers.has(UA));
+});
+
+test('P3.4: only one of two parallel executions wins; stale processing can be taken over, fresh one cannot', async () => {
+  reset(true);
+  const { admin } = loadApi({ ADMIN_EMAILS: 'vlasnik@example.test' });
+  seedAccountA();
+  const both = await Promise.all([adminCall(admin, { action: 'data_request_execute', id: RID(1) }), adminCall(admin, { action: 'data_request_execute', id: RID(1) })]);
+  assert.deepEqual(both.map(x => x.status).sort(), [200, 409]);
+  reset(true);
+  const api2 = loadApi({ ADMIN_EMAILS: 'vlasnik@example.test' });
+  seedAccountA();
+  state.dataRequests[0].status = 'processing';
+  state.dataRequests[0].processing_started_at = new Date().toISOString();
+  const fresh = await adminCall(api2.admin, { action: 'data_request_execute', id: RID(1) });
+  assert.equal(fresh.body.code, 'not_claimable');
+  assert.equal(state.cases.filter(x => x.user_id === UA).length, 2);
+  state.dataRequests[0].processing_started_at = new Date(Date.now() - 3600000).toISOString();
+  assert.equal((await adminCall(api2.admin, { action: 'data_request_execute', id: RID(1) })).status, 200);
+});
+
+test('P3.4: admin accounts, cancelled and unknown requests, rejection and list are handled safely', async () => {
+  reset(true);
+  const { admin } = loadApi({ ADMIN_EMAILS: 'vlasnik@example.test' });
+  const adminId = USERS.tokAdmin.id;
+  state.dataRequests.push(
+    { id: RID(1), user_id: adminId, kind: 'delete', status: 'pending', summary: {}, created_at: '2026-12-08T10:00:00Z' },
+    { id: RID(2), user_id: UA, kind: 'delete', status: 'cancelled', summary: {}, created_at: '2026-12-08T10:00:00Z' },
+    { id: RID(3), user_id: UB, kind: 'export', status: 'completed', summary: {}, created_at: '2026-12-08T10:00:00Z' },
+    { id: RID(4), user_id: UB, kind: 'delete', status: 'pending', summary: {}, created_at: '2026-12-08T11:00:00Z' }
+  );
+  state.cases.push({ id: 'c0000000-0000-4000-8000-000000000009', user_id: adminId, email: 'x@example.test' });
+  assert.equal((await adminCall(admin, { action: 'data_request_execute', id: RID(1) })).body.code, 'admin_account');
+  assert.equal(state.cases.length, 1);
+  assert.equal((await adminCall(admin, { action: 'data_request_execute', id: RID(2) })).body.code, 'cancelled');
+  assert.equal((await adminCall(admin, { action: 'data_request_execute', id: RID(3) })).status, 404);
+  assert.equal((await adminCall(admin, { action: 'data_request_execute', id: RID(5) })).status, 404);
+  const list = await adminCall(admin, { action: 'data_requests' });
+  assert.equal(list.body.requests.length, 4);
+  assert.ok(list.body.requests.every(x => !('user_id' in x)));
+  assert.equal((await adminCall(admin, { action: 'data_request_reject', id: RID(4), code: 'identity_unverified' })).status, 200);
+  assert.equal(state.dataRequests[3].status, 'cancelled');
+  assert.equal((await adminCall(admin, { action: 'data_request_reject', id: RID(4) })).body.code, 'not_pending');
+  state.gdprMigrated = false;
+  assert.equal((await adminCall(admin, { action: 'data_requests' })).body.available, false);
+  assert.equal((await adminCall(admin, { action: 'data_request_execute', id: RID(4) })).body.code, 'unavailable');
+});
+
+test('P3.5: legacy cases without owner, deletion by reference, retention report only reads', async () => {
+  reset(true);
+  const { admin } = loadApi({ ADMIN_EMAILS: 'vlasnik@example.test' });
+  const old = new Date(Date.now() - 400 * 86400000).toISOString();
+  const legacyId = 'a0000000-0000-4000-8000-000000000001';
+  state.files = new Set([`cases/${legacyId}/dopis.pdf`, `users/${UA}/cases/k/zadrzi.pdf`]);
+  state.cases.push(
+    { id: legacyId, user_id: null, name: 'Stari Klijent', email: 'stari@example.test', status: 'novo', created_at: old, document_path: `cases/${legacyId}/dopis.pdf` },
+    { id: 'a0000000-0000-4000-8000-000000000002', user_id: UA, status: 'zatvoreno', created_at: old },
+    { id: 'a0000000-0000-4000-8000-000000000003', user_id: UA, status: 'novo', created_at: new Date().toISOString(), document_path: `users/${UB}/izvan/mape.pdf` }
+  );
+  state.orders.push({ id: 'a0000000-0000-4000-8000-000000000004', user_id: UA, status: 'isporuceno', created_at: old });
+  const legacy = await adminCall(admin, { action: 'legacy_cases' });
+  assert.deepEqual(legacy.body.cases.map(x => x.id), [legacyId]);
+  assert.doesNotMatch(JSON.stringify(legacy.body), /Stari|stari@/);
+  assert.equal((await adminCall(admin, { action: 'legacy_cases' }, 'tokA')).status, 403);
+  const off = await adminCall(admin, { action: 'retention_report' });
+  assert.equal(off.body.configured, false);
+  const config = require('../site.config.js');
+  config.retentionDays = 365;
+  const report = await adminCall(admin, { action: 'retention_report' });
+  config.retentionDays = null;
+  assert.deepEqual(report.body.closed_cases, ['A0000000']);
+  assert.equal(report.body.legacy_cases.length, 1);
+  assert.equal(report.body.delivered_orders.length, 1);
+  assert.equal(state.cases.length, 3);
+  assert.equal((await adminCall(admin, { action: 'case_delete', id: legacyId, confirm_reference: 'POGRESNO' })).body.code, 'reference_mismatch');
+  assert.equal(state.cases.length, 3);
+  assert.equal((await adminCall(admin, { action: 'case_delete', id: 'a0000000-0000-4000-8000-000000000003', confirm_reference: 'A0000000' })).body.code, 'bad_path');
+  assert.ok(state.files.has(`users/${UA}/cases/k/zadrzi.pdf`));
+  assert.equal((await adminCall(admin, { action: 'case_delete', id: legacyId, confirm_reference: 'a0000000' })).status, 200);
+  assert.ok(!state.cases.some(x => x.id === legacyId));
+  assert.deepEqual([...state.files], [`users/${UA}/cases/k/zadrzi.pdf`]);
+  assert.equal((await adminCall(admin, { action: 'case_delete', id: legacyId, confirm_reference: 'A0000000' })).status, 404);
 });

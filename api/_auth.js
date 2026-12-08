@@ -19,8 +19,13 @@ async function getUser(req) {
     if (!response.ok) return null;
     const user = await response.json();
     let aal = null;
-    try { aal = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')).aal || null; } catch {}
-    return user?.id ? { id: user.id, email: user.email || '', confirmed: Boolean(user.email_confirmed_at), aal, token } : null;
+    let iat = null;
+    try {
+      const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'));
+      aal = claims.aal || null;
+      iat = Number.isFinite(claims.iat) ? claims.iat : null;
+    } catch {}
+    return user?.id ? { id: user.id, email: user.email || '', confirmed: Boolean(user.email_confirmed_at), aal, iat, token } : null;
   } catch {
     return null;
   }
