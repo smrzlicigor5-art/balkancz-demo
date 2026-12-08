@@ -22,7 +22,7 @@ function call(handler, { method = 'POST', token, body } = {}) {
 function loadApi(envOverrides = {}) {
   Object.assign(process.env, { SUPABASE_URL: 'https://fake.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'anon-key', SUPABASE_SERVICE_ROLE_KEY: SERVICE, TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: '1', RESEND_API_KEY: 'r', MAIL_FROM: 'BalkanCZ <test@example.test>', DEMO_PAYMENTS: '1', VERCEL_ENV: 'preview' }, envOverrides);
   for (const key of Object.keys(require.cache)) if (key.includes('/api/')) delete require.cache[key];
-  return { submit: require('../api/submit'), orders: require('../api/orders'), pay: require('../api/order-pay'), config: require('../api/config'), myCases: require('../api/my-cases') };
+  return { submit: require('../api/submit'), orders: require('../api/orders'), pay: require('../api/order-pay'), config: require('../api/config'), myCases: require('../api/my-cases'), admin: require('../api/admin') };
 }
 
 const PDF = `data:application/pdf;base64,${Buffer.from('%PDF-1.4 synthetic test document').toString('base64')}`;
@@ -132,4 +132,66 @@ test('orders before the migration report unavailable', async () => {
   const api = loadApi();
   assert.equal((await call(api.orders, { token: 'tokA', body: { order_id: '99999999-9999-4999-8999-999999999999', service: 'contract', consent: true, document: { filename: 'x.pdf', data_url: PDF } } })).body.code, 'orders_unavailable');
   assert.equal((await call(api.orders, { method: 'GET', token: 'tokA' })).body.available, false);
+});
+
+test('admin: only confirmed e-mails from ADMIN_EMAILS get access', async () => {
+  reset(true);
+  const { admin } = loadApi({ ADMIN_EMAILS: 'vlasnik@example.test, drugi@example.test' });
+  assert.equal((await call(admin, { body: { action: 'overview' } })).status, 401);
+  assert.equal((await call(admin, { token: 'tokA', body: { action: 'overview' } })).status, 403);
+  assert.deepEqual((await call(admin, { token: 'tokA', body: { action: 'me' } })).body.admin, false);
+  const me = await call(admin, { token: 'tokAdmin', body: { action: 'me' } });
+  assert.equal(me.body.admin, true);
+  const { admin: adminNoList } = loadApi({ ADMIN_EMAILS: '' });
+  assert.equal((await call(adminNoList, { token: 'tokAdmin', body: { action: 'overview' } })).status, 403);
+  const { admin: adminUnconfirmed } = loadApi({ ADMIN_EMAILS: 'nepotvrden@example.test' });
+  assert.equal((await call(adminUnconfirmed, { token: 'tokUnconfirmed', body: { action: 'overview' } })).status, 403);
+});
+
+test('admin: overview, signed document link, case status and notes', async () => {
+  reset(true);
+  const { submit, admin } = loadApi({ ADMIN_EMAILS: 'vlasnik@example.test' });
+  const id = '33333333-3333-4333-8333-333333333333';
+  assert.equal((await call(submit, { token: 'tokA', body: caseBody(id, { document: { filename: 'dopis.pdf', data_url: PDF } }) })).status, 200);
+  const list = await call(admin, { token: 'tokAdmin', body: { action: 'overview' } });
+  assert.equal(list.status, 200);
+  assert.equal(list.body.cases.length, 1);
+  assert.equal(list.body.cases[0].owner, 'ana@example.test');
+  assert.equal(list.body.cases[0].has_document, true);
+  const doc = await call(admin, { token: 'tokAdmin', body: { action: 'document', kind: 'case', id } });
+  assert.equal(doc.status, 200);
+  assert.match(doc.body.url, /^https:\/\/fake\.supabase\.co\/storage\/v1\/object\/sign\/documents\/users\//);
+  assert.equal((await call(admin, { token: 'tokA', body: { action: 'document', kind: 'case', id } })).status, 403);
+  assert.equal((await call(admin, { token: 'tokAdmin', body: { action: 'case', id, status: 'placeno' } })).status, 400);
+  assert.equal((await call(admin, { token: 'tokAdmin', body: { action: 'case', id, status: 'u_obradi', notes: 'Nazvati klijenta.' } })).status, 200);
+  assert.equal(state.cases[0].status, 'u_obradi');
+  assert.equal(state.cases[0].notes, 'Nazvati klijenta.');
+  assert.equal((await call(admin, { token: 'tokAdmin', body: { action: 'case', id: 'nije-uuid', status: 'novo' } })).status, 400);
+});
+
+test('admin: delivery only after payment, then the customer is notified', async () => {
+  reset(true);
+  const { orders, pay, admin } = loadApi({ ADMIN_EMAILS: 'vlasnik@example.test' });
+  const created = await call(orders, { token: 'tokA', body: { order_id: '44444444-4444-4444-8444-444444444444', service: 'payslip', language: 'ro', consent: true, document: { filename: 'vyplatnice.pdf', data_url: PDF } } });
+  assert.equal(created.status, 200, JSON.stringify(created.body));
+  const id = '44444444-4444-4444-8444-444444444444';
+  const early = await call(admin, { token: 'tokAdmin', body: { action: 'order', op: 'deliver', id, explanation: 'Objašnjenje.' } });
+  assert.equal(early.status, 409);
+  assert.equal(early.body.code, 'not_paid');
+  assert.equal((await call(pay, { token: 'tokA', body: { order_id: id } })).status, 200);
+  assert.equal((await call(admin, { token: 'tokAdmin', body: { action: 'order', op: 'status', id, status: 'placeno' } })).status, 400);
+  assert.equal((await call(admin, { token: 'tokAdmin', body: { action: 'order', op: 'status', id, status: 'u_obradi' } })).status, 200);
+  assert.equal((await call(admin, { token: 'tokAdmin', body: { action: 'order', op: 'deliver', id, explanation: '' } })).body.code, 'explanation_required');
+  const mailsBefore = state.mails.length;
+  const delivered = await call(admin, { token: 'tokAdmin', body: { action: 'order', op: 'deliver', id, explanation: 'Na platnoj listi je ...' } });
+  assert.equal(delivered.status, 200);
+  assert.equal(delivered.body.emailSent, true);
+  const order = state.orders.find(row => row.id === id);
+  assert.equal(order.status, 'isporuceno');
+  assert.ok(order.delivered_at);
+  const mail = state.mails[mailsBefore];
+  assert.deepEqual(mail.to, ['ana@example.test']);
+  assert.match(mail.subject, /explicația/);
+  assert.doesNotMatch(mail.text, /Na platnoj listi/);
+  assert.equal((await call(admin, { token: 'tokAdmin', body: { action: 'order', op: 'status', id, status: 'otkazano' } })).body.code, 'already_delivered');
 });

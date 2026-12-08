@@ -1,6 +1,6 @@
 # BalkanCZ – stanje rada i kako nastaviti
 
-Zadnje ažuriranje: 4. 12. 2026.
+Zadnje ažuriranje: 8. 12. 2026.
 
 ## Gdje je što
 - Kod: GitHub `smrzlicigor5-art/balkancz-demo`, grana `redizajn`. Grana `main` (produkcija) nije dirana.
@@ -17,6 +17,7 @@ Zadnje ažuriranje: 4. 12. 2026.
 | `DEMO_PAYMENTS=1` | postavljena (samo Preview); testna uplata radi samo uz `VERCEL_ENV=preview` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | nisu postavljene, obavijesti se preskaču |
 | `RESEND_API_KEY`, `MAIL_FROM` | nisu postavljene, e-mail se ne šalje i korisniku se ne spominje |
+| `ADMIN_EMAILS` | treba postaviti (e-mail vlasnika) da bi administracija radila |
 
 ## Što radi i provjereno je
 - Početna stranica s 9 opcija, obrasci (15 provjerenih poveznica), privatnost i uvjeti (nacrti), HR/BS/SR i RO.
@@ -32,7 +33,7 @@ Zadnje ažuriranje: 4. 12. 2026.
 2. SMTP za e-mailove prijave (ugrađeni Supabase šalje najviše 2 na sat).
 3. Uključiti zaštitu od procurjelih lozinki (Supabase Auth).
 4. Odluka o starim upitima bez vlasnika (7 upita, vidljivi samo u dashboardu).
-5. Admin panel za isporuku objašnjenja (prijedlog u README-u); dotad isporuka ide ručno kroz dashboard.
+5. Admin panel je napravljen (`?view=admin`, vidi README); treba postaviti `ADMIN_EMAILS` i registrirati/potvrditi taj e-mail.
 6. Stvarna naplata: čeka potvrdu cijena, poslovnih podataka, opsega usluge i pružatelja plaćanja.
 7. Podaci o pružatelju usluge i partnerima u `site.config.js` (prazna polja se ne prikazuju).
 8. Prijelaz na Vite: zasebna faza, tek na uputu.

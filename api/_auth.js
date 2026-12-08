@@ -18,7 +18,7 @@ async function getUser(req) {
     });
     if (!response.ok) return null;
     const user = await response.json();
-    return user?.id ? { id: user.id, email: user.email || '', token } : null;
+    return user?.id ? { id: user.id, email: user.email || '', confirmed: Boolean(user.email_confirmed_at || user.confirmed_at), token } : null;
   } catch {
     return null;
   }

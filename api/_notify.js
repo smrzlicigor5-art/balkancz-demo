@@ -20,6 +20,16 @@ const TEXT = {
       subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – comanda ${ref} este confirmată`,
       text: `Bună ziua,\n\ncomanda ta cu numărul ${ref} este confirmată${demo ? ' (mod demo, nu s-a încasat nimic)' : ''}. Explicația o vei găsi în contul tău BalkanCZ când este gata.\n\nBalkanCZ`
     })
+  },
+  delivered: {
+    exyu: (ref, demo) => ({
+      subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – objašnjenje za narudžbu ${ref} je spremno`,
+      text: `Pozdrav,\n\nobjašnjenje za tvoju narudžbu ${ref} je spremno. Pronaći ćeš ga u svom računu na BalkanCZ-u (Moj račun → Moje narudžbe).\n\nBalkanCZ`
+    }),
+    ro: (ref, demo) => ({
+      subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – explicația pentru comanda ${ref} este gata`,
+      text: `Bună ziua,\n\nexplicația pentru comanda ta ${ref} este gata. O găsești în contul tău BalkanCZ (Contul meu → Comenzile mele).\n\nBalkanCZ`
+    })
   }
 };
 

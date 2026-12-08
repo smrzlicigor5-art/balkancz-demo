@@ -104,17 +104,22 @@ bez zabilježene uplate ni isporuku objašnjenja prije uplate.
 ostaju nevidljivi svim korisnicima i dostupni samo u Supabase dashboardu. Datoteka na dnu sadrži i SQL za povratak.
 Primijenjena je uz odobrenje vlasnika; svi postojeći upiti, dokumenti i računi su očuvani.
 
-## Isporuka objašnjenja (privremeno bez administracije)
+## Administracija (`?view=admin`)
 
-Na stranici nema administracije. Dok se ne napravi, vlasnik radi u Supabase dashboardu (Table editor → `orders`):
-1. dokument preuzme iz Storage → `documents/users/<user_id>/orders/<order_id>/`,
-2. postavi `status = u_obradi`,
-3. upiše tekst u `explanation`, postavi `delivered_at = now()` i `status = isporuceno`.
-Korisnik objašnjenje vidi u „Moj račun → Moje narudžbe”.
+Stranica `/?view=admin` (i gumb „Administracija" u „Moj račun") služi vlasniku usluge. Pristup ima samo prijavljeni
+korisnik s **potvrđenim** e-mailom koji je naveden u env varijabli `ADMIN_EMAILS` (više adresa odvoji zarezom).
+Provjera je na poslužitelju (`/api/admin`); bez `SUPABASE_SERVICE_ROLE_KEY` panel javlja da nije podešen.
 
-Najmanji prijedlog administracije (nije napravljena): stranica `?view=admin` dostupna samo e-mailovima iz env `ADMIN_EMAILS`,
-s API-jem koji provjerava admina na poslužitelju i koristi service role za: popis plaćenih narudžbi, privremenu poveznicu na dokument
-(signed URL, 10 min), promjenu statusa i upis objašnjenja, te slanje e-mail obavijesti o isporuci.
+Što panel radi:
+- **Upiti:** popis (otvoreni ili svi), kontakt, opis, dokument (poveznica vrijedi 10 minuta), status
+  `novo / u_obradi / zatvoreno` i interne bilješke (korisnik ih ne vidi).
+- **Narudžbe:** usluga, cijena (oznaka za fiktivnu cijenu i DEMO), e-mail kupca, napomena, dokument, interne bilješke,
+  „U obradi", „Otkaži" i **isporuka objašnjenja**. Isporuka je moguća tek nakon potvrđene uplate i traži potvrdu drugim klikom.
+  Nakon isporuke korisnik objašnjenje vidi u „Moj račun → Moje narudžbe" i, ako je Resend podešen, dobiva e-mail
+  (samo broj narudžbe, bez sadržaja).
+- Status „plaćeno" se nikad ne postavlja ručno; dolazi samo iz potvrde plaćanja.
+
+Panel je samo na hrvatskom jer je namijenjen vlasniku.
 
 ## Testovi
 
@@ -126,7 +131,7 @@ node --test tests/api.test.js
 node tests/ui-check.js
 ```
 
-`api.test.js` provjerava API s lažnim Supabaseom (vlasništvo, dvostruko slanje, greške, obavijesti, demo narudžba, izolacija korisnika).
+`api.test.js` provjerava API s lažnim Supabaseom (vlasništvo, dvostruko slanje, greške, obavijesti, demo narudžba, izolacija korisnika, administracija: pristup, dokumenti, statusi, isporuka tek nakon uplate).
 `ui-check.js` pokreće stranicu lokalno (`tests/dev-server.js`) i u Chromiumu prolazi tijek na 375 px i 1280 px, na HR i RO.
 `preview-orders.js` prolazi stvarnu narudžbu i testnu uplatu na previewu (stvara testne narudžbe):
 

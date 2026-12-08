@@ -1,6 +1,6 @@
 // In-memory fake of Supabase (Auth user lookup, REST cases/orders, Storage), Resend and Telegram.
 // Mirrors the RLS rules of the proposed migration (`migrated: true`) and of the current database (`false`).
-const USERS = { tokA: { id: 'aaaaaaaa-0000-4000-8000-000000000001', email: 'ana@example.test' }, tokB: { id: 'bbbbbbbb-0000-4000-8000-000000000002', email: 'bob@example.test' } };
+const USERS = { tokA: { id: 'aaaaaaaa-0000-4000-8000-000000000001', email: 'ana@example.test', email_confirmed_at: '2026-12-01T00:00:00Z' }, tokB: { id: 'bbbbbbbb-0000-4000-8000-000000000002', email: 'bob@example.test', email_confirmed_at: '2026-12-01T00:00:00Z' }, tokAdmin: { id: 'cccccccc-0000-4000-8000-000000000003', email: 'Vlasnik@Example.test', email_confirmed_at: '2026-12-01T00:00:00Z' }, tokUnconfirmed: { id: 'dddddddd-0000-4000-8000-000000000004', email: 'nepotvrden@example.test' } };
 const SERVICE = 'service-key';
 
 function freshState(migrated) {
@@ -35,6 +35,14 @@ const fakeFetch = async (input, init = {}) => {
   if (url.hostname === 'api.resend.com') { if (holder.state.failMail) return respond(500, {}); holder.state.mails.push(JSON.parse(init.body)); return respond(200, { id: 'm1' }); }
 
   if (url.pathname === '/auth/v1/user') return actor.role === 'user' ? respond(200, actor.user) : respond(401, {});
+  if (url.pathname === '/auth/v1/admin/users') return actor.role === 'service' ? respond(200, { users: Object.values(USERS) }) : respond(401, {});
+
+  if (url.pathname.startsWith('/storage/v1/object/sign/documents/')) {
+    if (actor.role !== 'service') return respond(400, { message: 'not allowed' });
+    const path = decodeURIComponent(url.pathname.replace('/storage/v1/object/sign/documents/', ''));
+    if (!holder.state.files.has(path)) return respond(400, { message: 'Object not found' });
+    return respond(200, { signedURL: `/object/sign/documents/${path}?token=signed` });
+  }
 
   if (url.pathname.startsWith('/storage/v1/object/documents/')) {
     const path = decodeURIComponent(url.pathname.replace('/storage/v1/object/documents/', ''));
@@ -52,6 +60,7 @@ const fakeFetch = async (input, init = {}) => {
   if (table === 'cases') {
     if (method === 'GET') {
       if (!holder.state.migrated && (q.select || '').includes('user_id')) return respond(400, { code: '42703', message: 'column cases.user_id does not exist' });
+      if (actor.role === 'service') return respond(200, holder.state.cases.filter(row => !eq(q.id) || row.id === eq(q.id)));
       if (actor.role !== 'user') return respond(200, []);
       return respond(200, holder.state.cases.filter(row => row.user_id === actor.user.id && (!eq(q.id) || row.id === eq(q.id))).map(row => ({ id: row.id })));
     }
@@ -62,6 +71,12 @@ const fakeFetch = async (input, init = {}) => {
       if (holder.state.cases.some(existing => existing.id === row.id)) return respond(409, { code: '23505' });
       holder.state.cases.push(row);
       return respond(201);
+    }
+    if (method === 'PATCH') {
+      if (actor.role !== 'service') return respond(401, { code: '42501' });
+      const rows = holder.state.cases.filter(row => !eq(q.id) || row.id === eq(q.id));
+      rows.forEach(row => Object.assign(row, JSON.parse(init.body)));
+      return respond(200, rows);
     }
   }
   if (table === 'orders') {
