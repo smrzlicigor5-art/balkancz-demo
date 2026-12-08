@@ -342,3 +342,19 @@ test('P2.3b: TOTP enrollment and existing factor challenge promote admin session
   await flow.verify(mfa,'factor','123456');
   assert.equal(calls.length,2);
 });
+
+test('P2.6: preview security headers and pinned CDN scripts', () => {
+  const fs=require('node:fs');const path=require('node:path');
+  const root=path.join(__dirname,'..');
+  const config=JSON.parse(fs.readFileSync(path.join(root,'vercel.json'),'utf8'));
+  const all=Object.fromEntries(config.headers.find(r=>r.source==='/(.*)').headers.map(h=>[h.key,h.value]));
+  assert.equal(all['X-Content-Type-Options'],'nosniff');
+  assert.equal(all['Referrer-Policy'],'strict-origin-when-cross-origin');
+  assert.equal(all['X-Frame-Options'],'DENY');
+  assert.equal(all['Permissions-Policy'],'camera=(), microphone=(), geolocation=()');
+  assert.equal(all['X-Robots-Tag'],'noindex, nofollow');
+  assert.match(fs.readFileSync(path.join(root,'robots.txt'),'utf8'),/User-agent: \*\s+Disallow: \//);
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.doesNotMatch(html,/@latest|react\.development\.js|react-dom\.development\.js/);
+  for(const url of ['cdn.tailwindcss.com/3.4.17','react@18.3.1/umd/react.production.min.js','react-dom@18.3.1/umd/react-dom.production.min.js','@babel/standalone@7.26.10/','lucide@0.468.0/','@supabase/supabase-js@2.49.4/']) assert.ok(html.includes(url),url);
+});

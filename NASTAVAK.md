@@ -97,3 +97,6 @@ PREVIEW_URL='https://...?_vercel_share=...' TEST_A_PASSWORD='...' TEST_B_PASSWOR
 ### P2.3b
 - Minimalni TOTP enrollment i challenge/verify u admin prikazu koriste postojeći Supabase SDK; tajni ključ samo u React stanju, ne u storage/logovima. SDK po verify osvježava sesiju, nakon promjene tokena me se ponovno poziva. Backend aal2/ADMIN_REQUIRE_MFA netaknuti.
 - Dodan test s fake MFA SDK-om i stvarnim admin handlerom. NIJE pokrenut u ovom okruženju. Stvarni TOTP i browser nisu provjereni. Ponavljanje prekinutog enrollmenta može zahtijevati čišćenje neprovjerenih faktora u Authu.
+
+### P2.6
+- Dodano pet sigurnosnih zaglavlja i robots.txt; noindex ukloniti tek pri lansiranju. Zakucane CDN verzije, React production build. SRI nije dodan jer nisu dohvaćene i provjerene stvarne datoteke; CSP odgođen zbog runtime Babel/Tailwind i inline skripti. Test konfiguracije dodan, NIJE pokrenut. CDN kompatibilnost, browser i Preview zaglavlja nisu provjereni. P3 nije započet.
