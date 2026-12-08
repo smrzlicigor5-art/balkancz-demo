@@ -24,6 +24,8 @@ module.exports = async function handler(req, res) {
   const user = await getUser(req);
   if (!user) return fail(res, 401, 'auth_required');
 
+  if (!user.confirmed) return fail(res, 403, 'email_unconfirmed');
+
   let payload = req.body;
   if (typeof payload === 'string') {
     try { payload = JSON.parse(payload); } catch { return fail(res, 400, 'bad_request'); }

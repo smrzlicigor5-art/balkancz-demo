@@ -36,6 +36,8 @@ module.exports = async function handler(req, res) {
   const user = await getUser(req);
   if (!user) return fail(res, 401, 'auth_required', 'Potrebna je prijava.');
 
+  if (!user.confirmed) return fail(res, 403, 'email_unconfirmed', 'Potvrdi e-mail računa.');
+
   let payload = req.body;
   if (typeof payload === 'string') {
     try { payload = JSON.parse(payload); } catch { return fail(res, 400, 'bad_request', 'Neispravan zahtjev.'); }
@@ -105,6 +107,6 @@ module.exports = async function handler(req, res) {
   // Team notification with the minimum needed; details are read in the dashboard.
   await notifyTelegram(`Novi BalkanCZ upit ${reference(caseId)}\nVrsta: ${record.problem || '-'}\nJezik: ${record.language.toUpperCase()}\nDokument: ${record.document_path ? 'da' : 'ne'}`);
 
-  const emailSent = await sendMail(record.email, 'case', reference(caseId), record.language);
+  const emailSent = await sendMail(user.email, 'case', reference(caseId), record.language);
   return sendJson(res, 200, { ok: true, reference: reference(caseId), emailSent });
 };

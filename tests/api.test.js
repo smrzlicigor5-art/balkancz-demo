@@ -266,3 +266,17 @@ test('case reply: legacy ownerless case saved without mail', async () => {
   assert.equal(state.cases[0].status,'novo');
   assert.equal(state.mails.length,0);
 });
+
+test('P2.1: submit mail only to confirmed account, not contact address', async () => {
+  reset(true);
+  const {submit, orders, pay} = loadApi();
+  const id='12345678-3333-4333-8333-333333333333';
+  const body=caseBody(id,{client:{email:'other@example.test'}});
+  assert.equal((await call(submit,{token:'tokUnconfirmed',body})).body.code,'email_unconfirmed');
+  assert.equal(state.cases.length,0);
+  assert.equal((await call(orders,{token:'tokUnconfirmed',body:{}})).body.code,'email_unconfirmed');
+  assert.equal((await call(pay,{token:'tokUnconfirmed',body:{}})).body.code,'email_unconfirmed');
+  assert.equal((await call(submit,{token:'tokA',body})).status,200);
+  assert.equal(state.cases[0].email,'other@example.test');
+  assert.deepEqual(state.mails.map(m=>m.to),[[USERS.tokA.email]]);
+});

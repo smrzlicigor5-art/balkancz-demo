@@ -99,6 +99,7 @@ module.exports = async function handler(req, res) {
   if (!env().url || !env().anon) return fail(res, 503, 'not_configured');
   const user = await getUser(req);
   if (!user) return fail(res, 401, 'auth_required');
+  if (req.method === 'POST' && !user.confirmed) return fail(res, 403, 'email_unconfirmed');
   try {
     return req.method === 'GET' ? await list(req, res, user) : await create(req, res, user);
   } catch (error) {

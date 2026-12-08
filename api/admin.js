@@ -171,8 +171,13 @@ module.exports = async function handler(req, res) {
         if (order.status === 'otkazano') return sendJson(res, 409, { ok: false, code: 'cancelled' });
         const result = await rest(`orders?id=eq.${id}`, { as: 'service', method: 'PATCH', body: { explanation, delivered_at: new Date().toISOString(), status: 'isporuceno' }, prefer: 'return=representation' });
         if (!result.ok) return sendJson(res, 502, { ok: false, code: 'database' });
-        const emails = await userEmails();
-        const emailSent = await sendMail(emails[order.user_id], 'delivered', reference(id), order.language, order.payment_mode === 'demo');
+        let emailSent = false;
+        try {
+          const { url, service } = env();
+          const response = await fetch(`${url}/auth/v1/admin/users/${encodeURIComponent(order.user_id)}`, { headers: { apikey: service, Authorization: `Bearer ${service}` } });
+          const owner = response.ok ? await response.json() : null;
+          if (owner?.id === order.user_id && owner.email_confirmed_at && owner.email) emailSent = await sendMail(owner.email, 'delivered', reference(id), order.language, order.payment_mode === 'demo');
+        } catch { /* Delivery remains saved. */ }
         return sendJson(res, 200, { ok: true, emailSent });
       }
     }

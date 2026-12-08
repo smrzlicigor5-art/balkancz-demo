@@ -78,3 +78,6 @@ PREVIEW_URL='https://...?_vercel_share=...' TEST_A_PASSWORD='...' TEST_B_PASSWOR
 - Status odgovora je opcionalan u API-ju (validacija CASE_STATUSES), sprema se atomarno s odgovorom; admin bira status, zadano zatvoreno.
 - Dodan mobilni P1 UI scenarij admin → korisnik i konfiguracija lokalnog testnog admina. UI test NIJE pokrenuto (CDN/browser nije dostupan). API test nakon novih izmjena NIJE pokrenut u ovom okruženju.
 - P2 blokiran do odobrenja i primjene migracije te neovisne potvrde testova.
+
+### P2.1
+- Potvrde idu na potvrđeni račun; nepotvrđeni korisnik dobiva 403 email_unconfirmed za submit/order/payment. Admin isporuka provjerava vlasnika iz Autha. Dodan API test; NIJE pokrenut u ovom okruženju. Baza nije mijenjana.
