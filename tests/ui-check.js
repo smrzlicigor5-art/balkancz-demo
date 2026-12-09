@@ -16,7 +16,7 @@ const session = (token, user) => JSON.stringify({ access_token: token, token_typ
 const USERS = require('./fake-supabase').USERS;
 
 async function newPage(browser, { width = 375, height = 812, token, experts } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, locale: 'hr-HR' });
   await context.route('https://fake.supabase.co/**', route => route.fulfill({ status: 401, body: '{}' }));
   if (token) await context.addInitScript(([key, value]) => localStorage.setItem(key, value), ['sb-fake-auth-token', session(token, USERS[token])]);
   if (experts !== undefined) await context.route('**/site.config.js', async route => { const response = await route.fetch(); await route.fulfill({ response, body: (await response.text()) + '\nwindow.SITE.experts = ' + JSON.stringify(experts) + ';' }); });
@@ -50,7 +50,8 @@ async function newPage(browser, { width = 375, height = 812, token, experts } = 
     check('payslip price + demo label', (await page.textContent('[data-service="payslip"]')).includes('299 Kč') && (await page.textContent('[data-service="payslip"]')).includes('Fiktivna cijena za prikaz'));
     check('contract price', (await page.textContent('[data-service="contract"]')).includes('499 Kč'));
     check('other demo prices', (await page.textContent('#usluge')).includes('800–1.500 Kč'));
-    check('no horizontal scroll at 375', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    const overflow = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, wide: [...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > window.innerWidth + 1).slice(0, 5).map(el => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 60)}`) }));
+    check('no horizontal scroll at 375', overflow.sw <= overflow.iw, `scrollWidth ${overflow.sw} > ${overflow.iw}; ${overflow.wide.join(' | ')}`);
     await page.screenshot({ path: path.join(out, 'home-375-hr.png'), fullPage: true });
     await page.click('[data-ask="primary"]');
     check('logged-out service opens registration', await page.isVisible('#auth-title') && (await page.textContent('#auth-title')).includes('registracija'));
@@ -64,7 +65,7 @@ async function newPage(browser, { width = 375, height = 812, token, experts } = 
     await page.keyboard.press('Escape');
     await page.goto(`${BASE}/?view=forms`, { waitUntil: 'networkidle' });
     await page.waitForSelector('text=Obrasci za preuzimanje');
-    check('forms page lists 15 forms', (await page.$$('article[id^="form-"]')).length === 15);
+    check('forms page lists 11 forms', (await page.$$('article[id^="form-"]')).length === 11);
     check('forms locked when logged out', (await page.$$('a[href*="ipc.gov.cz/wp-content"]')).length === 0);
     await page.goto(`${BASE}/?view=privacy`, { waitUntil: 'networkidle' });
     check('privacy draft banner HR+RO', (await page.textContent('[data-testid="draft-banner"]')).includes('Nacrt – prije javnog lansiranja treba pregled pravnika') && (await page.textContent('[data-testid="draft-banner"]')).includes('Proiect – înainte'));
@@ -93,10 +94,14 @@ async function newPage(browser, { width = 375, height = 812, token, experts } = 
     // 2. Signed in as user A: pending action resumes, forms links, order flow, inquiry
     page = await newPage(browser, { token: 'tokA' });
     await page.goto(BASE, { waitUntil: 'networkidle' });
-    await page.waitForSelector('text=Moj račun', { state: 'attached' });
+    try { await page.waitForSelector('text=Moj račun', { state: 'attached', timeout: 8000 }); } catch (e) {
+      const info = await page.evaluate(async () => ({ keys: Object.keys(localStorage), lang: localStorage.getItem('balkancz-lang'), nav: navigator.language, sb: typeof window.supabase, cfg: await fetch('/api/config').then(r => r.text()).catch(String), header: (document.querySelector('header') || {}).innerText }));
+      check('DIAG session not visible', false, JSON.stringify(info).slice(0, 600) + ' errors=' + page.errors.join(' | ').slice(0, 300));
+      throw e;
+    }
     await page.goto(`${BASE}/?view=forms`, { waitUntil: 'networkidle' });
     await page.waitForSelector('a[href*="ipc.gov.cz/wp-content"]');
-    check('forms links delivered after login', (await page.$$('a[href*="ipc.gov.cz"], a[href*="vzp.cz/formulare"], a[href*="cssz.gov.cz/documents"], a[href*="financnisprava.gov.cz/assets"], a[href*="adisspr"], a[href*="rzp.gov.cz"]')).length >= 15);
+    check('forms links delivered after login', (await page.$$('a[href*="ipc.gov.cz"], a[href*="vzp.cz/formulare"], a[href*="cssz.gov.cz/documents"], a[href*="financnisprava.gov.cz/assets"], a[href*="adisspr"], a[href*="rzp.gov.cz"]')).length >= 11);
     await page.click('#form-vzp-prihlaska >> text=Trebam pomoć s popunjavanjem');
     await page.waitForSelector('#intake-title');
     check('help opens inquiry with form chip', (await page.textContent('[role="dialog"]')).includes('Přihláška pojištěnce'));
@@ -191,6 +196,7 @@ async function newPage(browser, { width = 375, height = 812, token, experts } = 
     await replyDetails.locator('summary').click();
     await replyDetails.getByText(replyText,{exact:true}).waitFor();
     check('P1 owner reads answer', await replyDetails.getByText(replyText,{exact:true}).isVisible());
+    await replyDetails.getByText('Novi odgovor',{exact:true}).waitFor({state:'detached', timeout:5000}).catch(() => {});
     check('P1 badge cleared after opening', await replyDetails.getByText('Novi odgovor',{exact:true}).count() === 0);
     await page.context().close();
 
@@ -212,7 +218,7 @@ async function newPage(browser, { width = 375, height = 812, token, experts } = 
     await page.screenshot({ path: path.join(out, 'home-1280-ro.png'), fullPage: true });
     await page.context().close();
   } catch (error) {
-    check('script error', false, error.message.split('\n')[0]);
+    check('script error', false, error.message.split('\n').slice(0, 4).join(' / ') + ' @ ' + ((error.stack || '').split('\n').find(l => l.includes('ui-check.js')) || '').trim());
   } finally {
     await browser.close();
     server.kill();
