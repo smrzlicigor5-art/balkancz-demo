@@ -73,6 +73,24 @@ async function newPage(browser, { width = 375, height = 812, token, experts } = 
     await page.goto(`${BASE}/?view=terms`, { waitUntil: 'networkidle' });
     check('terms draft banner', (await page.textContent('[data-testid="draft-banner"]')).includes('Nacrt'));
     check('terms mention demo billing', (await page.textContent('main')).includes('naplata nije uključena'));
+    await page.goto(`${BASE}/?view=visas`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[data-testid="visas-page"]');
+    check('visas: title and highlighted personal assistance', (await page.textContent('[data-testid="visas-title"]')).includes('Vize, boravak i OAMP') && (await page.textContent('[data-testid="assistance-highlight"]')).includes('od 1.500'));
+    check('visas: 10 categories incl. B2B (9 accordions + B2B section)', (await page.$$('[data-testid="catalog-category"]')).length === 9 && (await page.$$('[data-testid="b2b-section"]')).length === 1);
+    check('visas: 15 B2B rows with business-quote button', (await page.$$('[data-testid="b2b-section"] [data-testid="service-row"]')).length === 15 && (await page.textContent('[data-testid="b2b-section"]')).includes('Zatražite poslovnu ponudu'));
+    await page.click('[data-testid="catalog-category"] >> nth=0 >> button');
+    check('visas: first category opens with 12 services, all with "od"', (await page.$$('#cat-c1 [data-testid="service-row"]')).length === 12 && (await page.$$eval('#cat-c1 [data-testid="service-price"]', els => els.every(el => el.textContent.startsWith('od ')))));
+    check('visas: general terms shown (8)', (await page.$$('[data-testid="visas-terms"] li')).length === 8);
+    check('visas: nav item sits before Obrasci', await page.evaluate(() => { const names = [...document.querySelectorAll('nav[aria-label="Main navigation"] button')].map(b => b.textContent.trim()); return names.indexOf('Vize i boravak') === names.indexOf('Obrasci') - 1 && names.indexOf('Obrasci') > 0; }));
+    await page.click('[data-testid="visas-cta-free"]');
+    check('visas: apply while logged out opens registration (existing flow)', await page.waitForSelector('#auth-title', { timeout: 5000 }).then(() => true, () => false));
+    await page.keyboard.press('Escape');
+    for (const lang of ['sr', 'bs', 'mk', 'ro', 'uk', 'en']) {
+      await page.evaluate(code => localStorage.setItem('balkancz-lang', code), lang);
+      await page.goto(`${BASE}/?view=visas`, { waitUntil: 'networkidle' });
+      check(`visas: renders in ${lang}`, (await page.textContent('[data-testid="visas-title"]')).length > 20 && (await page.$$('[data-testid="b2b-section"] [data-testid="service-row"]')).length === 15);
+    }
+    await page.evaluate(() => localStorage.setItem('balkancz-lang', 'hr'));
     check('no page errors (logged out)', page.errors.filter(e => !/favicon|401/.test(e)).length === 0, page.errors.join(' | ').slice(0, 300));
     await page.context().close();
 
