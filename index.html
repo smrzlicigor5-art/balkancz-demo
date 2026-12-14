@@ -822,7 +822,7 @@
         busy.current = true;
         try {
           const result = await caseRequest({ action: 'status', case_id: item.id, status: to, note: draft(item.id, 'note') });
-          if (result.ok) { say(item.id, true, `Faza promijenjena: ${LIFECYCLE[to]}.`); setDrafts(previous => { const next = { ...previous }; delete next[item.id]; return next; }); setHistory(previous => { const next = { ...previous }; delete next[item.id]; return next; }); await load(); }
+          if (result.ok) { setDrafts(previous => { const next = { ...previous }; delete next[item.id]; return next; }); const fresh = await caseRequest({ action: 'history', case_id: item.id }); if (fresh.ok) setHistory(previous => ({ ...previous, [item.id]: fresh.history || [] })); await load(); say(item.id, true, `Faza je promijenjena u: ${LIFECYCLE[to]}. Zapisano u povijest.`); }
           else say(item.id, false, ADMIN_ERRORS[result.code] || ADMIN_ERRORS.database);
         } finally { busy.current = false; }
       };
@@ -848,6 +848,35 @@
           {notice[item.id] && <p role={notice[item.id].ok ? 'status' : 'alert'} className={cx('mt-3 rounded-[12px] px-3 py-2 text-sm', notice[item.id].ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800')}>{notice[item.id].text}</p>}
         </article>)}</div>}
       </div></section>;
+    }
+    function AdminAudit({ auditRequest }) {
+      const [state, setState] = useState({ status: 'loading', entries: [], error: '' });
+      const [check, setCheck] = useState(null);
+      const [checking, setChecking] = useState(false);
+      const load = async () => {
+        const result = await auditRequest('GET');
+        if (result.ok) setState({ status: 'ready', entries: result.entries || [], error: '' });
+        else setState({ status: 'error', entries: [], error: ADMIN_ERRORS[result.code] || ADMIN_ERRORS.database });
+      };
+      useEffect(() => { load(); }, []);
+      const verify = async () => {
+        if (checking) return;
+        setChecking(true);
+        try {
+          const result = await auditRequest('POST', { action: 'verify' });
+          setCheck(result.ok ? { ok: true, intact: result.intact, count: result.count, brokenAt: result.broken_at } : { ok: false, text: ADMIN_ERRORS[result.code] || ADMIN_ERRORS.database });
+          if (result.ok) await load();
+        } finally { setChecking(false); }
+      };
+      return <div className="mt-6" data-testid="admin-audit">
+        <div className="flex flex-wrap items-center gap-3"><button type="button" onClick={verify} disabled={checking} className="h-10 rounded-full border border-ink px-5 text-sm font-medium text-ink hover:bg-ink hover:text-white disabled:opacity-40">{checking ? 'Provjeravam…' : 'Provjeri lanac'}</button><button type="button" onClick={load} className="text-sm text-ink-soft underline">Osvježi</button><span className="text-sm text-ink-faint">Zadnjih 100 zapisa. Zapisi se ne mogu mijenjati ni brisati.</span></div>
+        {check && check.ok && check.intact && <p role="status" className="mt-3 rounded-[14px] bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Lanac je neprekinut: provjereno {check.count} zapisa, nijedan nije mijenjan ni uklonjen.</p>}
+        {check && check.ok && !check.intact && <p role="alert" className="mt-3 rounded-[14px] bg-red-50 px-4 py-3 text-sm text-red-800">Lanac je prekinut kod zapisa broj {check.brokenAt}. Netko je zapis mijenjao ili uklonio. Ne briši ništa i javi se tehničkoj osobi.</p>}
+        {check && !check.ok && <p role="alert" className="mt-3 rounded-[14px] bg-red-50 px-4 py-3 text-sm text-red-800">{check.text}</p>}
+        {state.status === 'loading' && <p className="mt-4 text-sm text-ink-faint">Učitavam…</p>}
+        {state.status === 'error' && <p role="alert" className="mt-4 rounded-[14px] bg-red-50 px-4 py-3 text-sm text-red-800">{state.error}</p>}
+        {state.status === 'ready' && <div className="mt-4 overflow-x-auto rounded-[16px] border border-line"><table className="w-full min-w-[640px] text-left text-[13px]"><thead className="bg-paper text-ink-soft"><tr><th className="px-3 py-2 font-medium">#</th><th className="px-3 py-2 font-medium">Vrijeme</th><th className="px-3 py-2 font-medium">Tko</th><th className="px-3 py-2 font-medium">Radnja</th><th className="px-3 py-2 font-medium">Cilj</th><th className="px-3 py-2 font-medium">Detalji</th></tr></thead><tbody>{state.entries.map(row => <tr key={row.id} className="border-t border-line align-top"><td className="px-3 py-2 text-ink-faint">{row.id}</td><td className="whitespace-nowrap px-3 py-2">{adminDate(row.created_at)}</td><td className="px-3 py-2">{row.actor_email || '–'}</td><td className="px-3 py-2 font-mono text-[12px]">{row.action}</td><td className="px-3 py-2 font-mono text-[12px]">{row.target_type ? `${row.target_type}${row.target_id ? ':' + String(row.target_id).slice(0, 8) : ''}` : '–'}</td><td className="px-3 py-2 font-mono text-[12px] text-ink-soft">{row.details && Object.keys(row.details).length ? JSON.stringify(row.details) : '–'}</td></tr>)}</tbody></table></div>}
+      </div>;
     }
     function AdminRoles({ rolesRequest }) {
       const [state, setState] = useState({ status: 'loading', roles: [], users: [], bootstrap: [], me: '' });
@@ -894,7 +923,7 @@
             {confirmRevoke === key ? <span className="flex gap-2"><button type="button" onClick={() => run({ action: 'revoke', user_id: row.user_id, role: row.role }, 'Uloga je opozvana.')} className="h-9 rounded-full bg-red-700 px-4 text-sm font-medium text-white">Potvrdi opoziv</button><button type="button" onClick={() => setConfirmRevoke('')} className="h-9 rounded-full border border-line px-4 text-sm">Odustani</button></span> : <button type="button" onClick={() => setConfirmRevoke(key)} className="h-9 rounded-full border border-line px-4 text-sm font-medium text-ink hover:border-ink">Opozovi</button>}</li>; })}</ul></div>
       </div>;
     }
-    function AdminPanel({ request, caseRequest, rolesRequest }) {
+    function AdminPanel({ request, caseRequest, rolesRequest, auditRequest }) {
       const [data, setData] = useState({ state: 'loading', cases: [], orders: [], ordersAvailable: true, error: '' });
       const [tab, setTab] = useState('cases');
       const [filter, setFilter] = useState('open');
@@ -956,11 +985,12 @@
 
       return <section className="bg-white"><div className="mx-auto max-w-[1100px] px-5 pb-24 pt-10 sm:px-8 sm:pt-14">
         <div className="flex flex-wrap items-end justify-between gap-4"><div><h1 className="font-display text-4xl font-semibold text-ink">Administracija</h1><p className="mt-2 text-sm text-ink-faint">Dokumenti se otvaraju preko poveznice koja vrijedi 10 minuta.</p></div><button type="button" onClick={load} className="inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-ink hover:border-ink"><Icon name="RefreshCw" className="h-4 w-4" />Osvježi</button></div>
-        <div className="mt-6 flex flex-wrap items-center gap-2">{[['cases', `Upiti (${data.cases.filter(openCase).length} otvorenih)`], ['orders', `Narudžbe (${data.orders.filter(openOrder).length} otvorenih)`], ['data', 'Podaci (GDPR)'], ['roles', 'Uloge']].map(([key, label]) => <button key={key} type="button" onClick={() => setTab(key)} className={cx('rounded-full px-4 py-2 text-sm font-medium', tab === key ? 'bg-ink text-white' : 'border border-line text-ink hover:border-ink')}>{label}</button>)}<span className="mx-1 hidden h-5 w-px bg-line sm:block" /><label className="flex items-center gap-2 text-sm text-ink-soft"><input type="checkbox" checked={filter === 'all'} onChange={event => setFilter(event.target.checked ? 'all' : 'open')} className="h-4 w-4 accent-[#0E0F12]" />Prikaži i zatvorene</label></div>
+        <div className="mt-6 flex flex-wrap items-center gap-2">{[['cases', `Upiti (${data.cases.filter(openCase).length} otvorenih)`], ['orders', `Narudžbe (${data.orders.filter(openOrder).length} otvorenih)`], ['data', 'Podaci (GDPR)'], ['roles', 'Uloge'], ['audit', 'Dnevnik']].map(([key, label]) => <button key={key} type="button" onClick={() => setTab(key)} className={cx('rounded-full px-4 py-2 text-sm font-medium', tab === key ? 'bg-ink text-white' : 'border border-line text-ink hover:border-ink')}>{label}</button>)}<span className="mx-1 hidden h-5 w-px bg-line sm:block" /><label className="flex items-center gap-2 text-sm text-ink-soft"><input type="checkbox" checked={filter === 'all'} onChange={event => setFilter(event.target.checked ? 'all' : 'open')} className="h-4 w-4 accent-[#0E0F12]" />Prikaži i zatvorene</label></div>
         {data.state === 'loading' && <p className="mt-8 text-sm text-ink-faint">Učitavam…</p>}
         {data.state === 'error' && <p role="alert" className="mt-8 rounded-[14px] bg-red-50 px-4 py-3 text-sm text-red-800">{data.error}</p>}
         {tab === 'data' && <AdminData request={request} />}
         {tab === 'roles' && <AdminRoles rolesRequest={rolesRequest} />}
+        {tab === 'audit' && <AdminAudit auditRequest={auditRequest} />}
         {data.state === 'ready' && tab === 'cases' && <div className="mt-6 grid gap-3" data-testid="admin-cases">{cases.length === 0 && <p className="text-sm text-ink-soft">Nema upita.</p>}{cases.map(item => <article key={item.id} className="rounded-[20px] border border-line p-5">
           <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-mono text-[16px] font-semibold text-ink">{item.reference}</p><p className="text-[13px] text-ink-faint">{adminDate(item.created_at)} · {(LANGS.find(entry => entry.code === item.language)?.label) || 'HR/BS/SR'}{item.owner ? ` · račun: ${item.owner}` : ' · stari upit bez računa'}</p></div><span className="rounded-full bg-paper px-3 py-1 text-[12px] font-medium text-ink">{ADMIN_CASE_STATUS[item.status] || item.status}</span></div>
           <p className="mt-3 text-[15px] font-medium text-ink">{item.problem || '–'}</p>
@@ -1160,6 +1190,7 @@
       const openModalRaw = (problemId = '', expertId = '', formId = '', serviceId = '') => { const chosenForm = formsCatalog.find(item => item.id === formId); const chosenService = serviceId && window.SERVICE_CATALOG ? window.SERVICE_CATALOG.find(serviceId) : null; const serviceLine = chosenService ? `${window.SERVICE_CATALOG.text('applyPrefix', lang)}: ${window.SERVICE_CATALOG.name(chosenService, lang)} [${chosenService.id}] – ${window.SERVICE_CATALOG.priceText(chosenService.price, lang)}\n` : ''; setSelectedFormId(chosenForm ? chosenForm.id : ''); setForm(previous => ({ ...previous, problem: problemId || previous.problem, expert: expertId || previous.expert, description: serviceLine || (chosenForm ? `${c.forms.helpPrefix}: ${chosenForm.cz}\n` : previous.description) })); setSubmission({ state: 'idle', message: '' }); if (!submissionId.current) submissionId.current = newSubmissionId(); setChatOpen(false); setArticle(null); setModalOpen(true); };
       const authHeaders = (extra = {}) => ({ ...extra, ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) });
       const caseRequest = async body => { try { const response = await fetch('/api/case-status', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(body) }); const result = await response.json().catch(() => ({})); return { status: response.status, ...result, ok: response.ok && result.ok !== false }; } catch { return { ok: false, code: 'database' }; } };
+      const auditRequest = async (method, body) => { try { const response = await fetch('/api/audit', { method, headers: authHeaders({ 'Content-Type': 'application/json' }), body: method === 'POST' ? JSON.stringify(body) : undefined }); const result = await response.json().catch(() => ({})); return { status: response.status, ...result, ok: response.ok && result.ok !== false }; } catch { return { ok: false, code: 'database' }; } };
       const rolesRequest = async (method, body) => { try { const response = await fetch('/api/roles', { method, headers: authHeaders({ 'Content-Type': 'application/json' }), body: method === 'POST' ? JSON.stringify(body) : undefined }); const result = await response.json().catch(() => ({})); return { status: response.status, ...result, ok: response.ok && result.ok !== false }; } catch { return { ok: false, code: 'database' }; } };
       const workRequest = async () => { try { const response = await fetch('/api/work', { headers: authHeaders() }); const result = await response.json().catch(() => ({})); return { status: response.status, ...result, ok: response.ok && result.ok !== false }; } catch { return { ok: false, code: 'database' }; } };
       const adminRequest = async body => { try { const response = await fetch('/api/admin', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(body) }); const result = await response.json().catch(() => ({})); return { status: response.status, ...result, ok: response.ok && result.ok !== false }; } catch { return { ok: false, code: 'database' }; } };
@@ -1420,7 +1451,7 @@
             </article>; })}</div>
             <p className="mt-8 max-w-2xl text-[13px] leading-6 text-ink-faint">{c.forms.note}</p>
           </div></section>
-        </main> : view === 'admin' ? <main>{!session ? <section className="mx-auto max-w-[760px] px-5 py-16 sm:px-8"><h1 className="font-display text-3xl font-semibold text-ink">Administracija</h1><button type="button" onClick={() => openAuth('login')} className="mt-6 h-12 rounded-full bg-ink px-6 text-sm font-medium text-white">{c.auth.loginButton}</button></section> : !isAdmin && adminAccessCode === 'mfa_required' && sb.current ? <AdminMfa key={session.user?.id} client={sb.current} onSession={setSession} /> : !isAdmin ? <section className="mx-auto max-w-[760px] px-5 py-16 sm:px-8"><h1 className="font-display text-3xl font-semibold text-ink">Administracija</h1><p className="mt-4 text-[15px] text-ink-soft">{adminAccessCode === 'mfa_required' ? 'Potreban je MFA (aal2).' : 'Ovaj račun nema administratorski pristup.'}</p></section> : <AdminPanel request={adminRequest} caseRequest={caseRequest} rolesRequest={rolesRequest} />}
+        </main> : view === 'admin' ? <main>{!session ? <section className="mx-auto max-w-[760px] px-5 py-16 sm:px-8"><h1 className="font-display text-3xl font-semibold text-ink">Administracija</h1><button type="button" onClick={() => openAuth('login')} className="mt-6 h-12 rounded-full bg-ink px-6 text-sm font-medium text-white">{c.auth.loginButton}</button></section> : !isAdmin && adminAccessCode === 'mfa_required' && sb.current ? <AdminMfa key={session.user?.id} client={sb.current} onSession={setSession} /> : !isAdmin ? <section className="mx-auto max-w-[760px] px-5 py-16 sm:px-8"><h1 className="font-display text-3xl font-semibold text-ink">Administracija</h1><p className="mt-4 text-[15px] text-ink-soft">{adminAccessCode === 'mfa_required' ? 'Potreban je MFA (aal2).' : 'Ovaj račun nema administratorski pristup.'}</p></section> : <AdminPanel request={adminRequest} caseRequest={caseRequest} rolesRequest={rolesRequest} auditRequest={auditRequest} />}
         </main> : view === 'work' ? <main>{!session ? <section className="mx-auto max-w-[760px] px-5 py-16 sm:px-8"><h1 className="font-display text-3xl font-semibold text-ink">Moj rad</h1><button type="button" onClick={() => openAuth('login')} className="mt-6 h-12 rounded-full bg-ink px-6 text-sm font-medium text-white">{c.auth.loginButton}</button></section> : <WorkPanel key={session.user?.id} workRequest={workRequest} caseRequest={caseRequest} />}
         </main> : view === 'account' ? <main>
           <section className="bg-white"><div className="mx-auto max-w-[760px] px-5 pb-24 pt-12 sm:px-8 sm:pt-16">
