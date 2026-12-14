@@ -39,6 +39,7 @@ function matches(row, q) {
     else if (raw === 'is.null') { if (value != null) return false; }
     else if (raw === 'not.is.null') { if (value == null) return false; }
     else if (raw.startsWith('lt.')) { if (!(value != null && String(value) < raw.slice(3))) return false; }
+    else if (raw.startsWith('gt.')) { if (!(Number(value) > Number(raw.slice(3)))) return false; }
     else if (raw.startsWith('in.(')) { if (!raw.slice(4, -1).split(',').includes(String(value))) return false; }
   }
   return true;
@@ -130,6 +131,13 @@ const fakeFetch = async (input, init = {}) => {
   if(table==='user_roles'||table==='audit_log'){
     if(actor.role!=='service')return respond(actor.role==='user'?403:401,{});
     if(table==='audit_log'){
+      if(method==='GET'){
+        const all=holder.state.audit.map((row,index)=>({id:index+1,created_at:new Date(1797000000000+index*1000).toISOString(),prev_hash:null,row_hash:null,...row}));
+        const found=all.filter(row=>matches(row,q));
+        if(q.order==='id.desc')found.reverse();
+        const cols=q.select?q.select.split(','):null;
+        return respond(200,page(found,q).map(row=>cols?Object.fromEntries(cols.map(c=>[c,row[c]])):row));
+      }
       if(method!=='POST')return respond(405,{});
       if(holder.state.failAudit)return respond(500,{});
       holder.state.audit.push(JSON.parse(init.body));return respond(201);
