@@ -218,8 +218,9 @@ test('languages: exact code stored, unknown falls back to hr, e-mail in that lan
   assert.match(state.mails[0].subject, /го примивме барањето/);
   assert.match(state.mails[1].subject, /zaprimili smo upit/);
   const { normalizeLanguage, LANGUAGES } = require('../api/_lang');
-  assert.deepEqual(LANGUAGES, ['sr', 'bs', 'hr', 'mk', 'ro', 'uk', 'en']);
+  assert.deepEqual(LANGUAGES, ['sr', 'bs', 'hr', 'mk', 'ro', 'uk', 'cs', 'en']);
   assert.equal(normalizeLanguage('UK'), 'uk');
+  assert.equal(normalizeLanguage('CS'), 'cs');
 });
 
 test('case reply: admin only, single delivery, private and no notes', async () => {

@@ -31,7 +31,7 @@ test('catalog: services in several categories are one record; every category id 
 });
 
 test('catalog: paid prices start with "from" in every language, free assessment has none', () => {
-  const fromWord = { hr: 'od', sr: 'od', bs: 'od', mk: 'од', ro: 'de la', uk: 'від', en: 'from' };
+  const fromWord = { hr: 'od', sr: 'od', bs: 'od', mk: 'од', ro: 'de la', uk: 'від', cs: 'od', en: 'from' };
   for (const s of K.services) {
     for (const l of K.languages) {
       const text = K.priceText(s.price, l);

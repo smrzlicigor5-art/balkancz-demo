@@ -3,7 +3,7 @@
 // Ništa se ne sprema: podaci postoje samo u pregledniku dok je obrazac otvoren.
 // Pravni okvir: zákon č. 89/2012 Sb., občanský zákoník (kupní smlouva § 2079 a násl., zastoupení § 441 a násl.).
 (function (root) {
-  const LANGS = ['sr', 'bs', 'hr', 'mk', 'ro', 'uk', 'en'];
+  const LANGS = ['sr', 'bs', 'hr', 'mk', 'ro', 'uk', 'cs', 'en'];
   const t = (sr, bs, hr, mk, ro, uk, en) => ({ sr, bs, hr, mk, ro, uk, en });
 
   const ui = {
@@ -250,6 +250,99 @@
   }
 
   const todayCz = () => { const d = new Date(); return `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}`; };
+
+// BalkanCZ – české texty rozhraní šablon (dokument sám je vždy česky).
+  const CS_TEXT = {
+    'ui.title': 'Šablony k vytištění a vyplnění',
+    'ui.intro': 'Neoficiální šablony v češtině: čestná prohlášení, kupní smlouvy a plné moci. Vytiskněte prázdný formulář, nebo jej vyplňte zde a uložte jako PDF. To, co napíšete, zůstává jen ve vašem prohlížeči a neukládáme to.',
+    'ui.warning': 'Nejde o oficiální formuláře žádné instituce. Před podpisem si ověřte, zda úřad nevyžaduje vlastní formulář nebo úředně ověřený podpis.',
+    'ui.badge': 'Neoficiální šablona',
+    'ui.all': 'Vše',
+    'ui.printBlank': 'Vytisknout prázdný',
+    'ui.fill': 'Vyplnit',
+    'ui.printFilled': 'Vytisknout nebo uložit jako PDF',
+    'ui.pdfHint': 'V okně tisku zvolte „Uložit jako PDF“, pokud chcete soubor.',
+    'ui.preview': 'Náhled dokumentu (česky)',
+    'ui.close': 'Zavřít',
+    'ui.clear': 'Vymazat zadané',
+    'ui.inputHint': 'Údaje zadejte tak, jak jsou ve vašich dokladech. Dokument se vytvoří v češtině; prázdná pole zůstanou vytečkovaná pro ruční vyplnění.',
+    'ui.officialTitle': 'Oficiální formuláře institucí',
+    'ui.note': 'Poznámka',
+    'groups.declaration': 'Čestná prohlášení',
+    'groups.sale': 'Kupní smlouvy',
+    'groups.poa': 'Plné moci',
+    'roles.declarant': 'Prohlašující',
+    'roles.seller': 'Prodávající',
+    'roles.buyer': 'Kupující',
+    'roles.principal': 'Zmocnitel (uděluje plnou moc)',
+    'roles.agent': 'Zmocněnec (přijímá plnou moc)',
+    'roles.details': 'Podrobnosti',
+    'roles.vehicle': 'Vozidlo',
+    'roles.signing': 'Podpis',
+    'fields.p1_name.label': 'Jméno a příjmení',
+    'fields.p1_birth.label': 'Datum narození',
+    'fields.p1_address.label': 'Adresa bydliště',
+    'fields.p1_doc.label': 'Číslo dokladu totožnosti (pas nebo pobytová karta)',
+    'fields.statement.label': 'Text prohlášení (česky)',
+    'fields.stay_address.label': 'Adresa, na které skutečně bydlíte',
+    'fields.stay_since.label': 'Od kdy (datum)',
+    'fields.household_address.label': 'Adresa společné domácnosti',
+    'fields.household_members.label': 'Osoby v domácnosti (jméno, datum narození, vztah)',
+    'fields.matter.label': 'Čeho se týká (žádost, řízení nebo úkon)',
+    'fields.authority.label': 'Instituce nebo úřad',
+    'fields.docs_what.label': 'Co zmocněnec přebírá (dokumenty, zásilky)',
+    'fields.valid_until.label': 'Plná moc platí do (nepovinné)',
+    'fields.item_desc.label': 'Předmět prodeje (popis, výrobní číslo)',
+    'fields.price.label': 'Kupní cena (Kč)',
+    'fields.payment_note.label': 'Způsob platby (např. v hotovosti při podpisu)',
+    'fields.handover_date.label': 'Datum předání',
+    'fields.defects.label': 'Známé vady (pokud žádné nejsou, nechte prázdné)',
+    'fields.veh_make.label': 'Značka a model',
+    'fields.veh_vin.label': 'VIN',
+    'fields.veh_plate.label': 'Registrační značka',
+    'fields.veh_year.label': 'Rok výroby',
+    'fields.veh_km.label': 'Stav tachometru (km)',
+    'fields.veh_tp.label': 'Číslo osvědčení o registraci (ORV) nebo technického průkazu',
+    'fields.place.label': 'Místo podpisu',
+    'fields.date.label': 'Datum podpisu',
+    'items.0.text.title': 'Obecné čestné prohlášení',
+    'items.0.text.desc': 'Pro prohlášení, které si sami formulujete, např. když úřad žádá „čestné prohlášení“.',
+    'items.1.text.title': 'Čestné prohlášení o místě pobytu',
+    'items.1.text.desc': 'Potvrzujete adresu, na které skutečně bydlíte, a od kdy.',
+    'items.2.text.title': 'Čestné prohlášení o společné domácnosti',
+    'items.2.text.desc': 'Uvádíte, s kým žijete ve společné domácnosti, např. kvůli dávkám nebo pobytu rodinného příslušníka.',
+    'items.3.text.title': 'Čestné prohlášení o pravdivosti údajů',
+    'items.3.text.desc': 'Potvrzujete, že údaje v žádosti nebo formuláři jsou pravdivé a úplné.',
+    'items.4.text.title': 'Obecná kupní smlouva',
+    'items.4.text.desc': 'Pro prodej věci mezi dvěma soukromými osobami.',
+    'items.5.note': 'Změnu vlastníka je nutné nahlásit na registru vozidel (obecní úřad obce s rozšířenou působností) do 10 pracovních dnů.',
+    'items.5.text.title': 'Kupní smlouva na automobil',
+    'items.5.text.desc': 'S údaji o vozidle (VIN, registrační značka, stav tachometru).',
+    'items.6.text.title': 'Kupní smlouva na motocykl',
+    'items.6.text.desc': 'Stejně jako u automobilu, s údaji o motocyklu.',
+    'items.7.text.title': 'Kupní smlouva na ojetou věc',
+    'items.7.text.desc': 'Pro ojetý telefon, nábytek, nářadí apod.; uvádí stav a vady.',
+    'items.8.text.title': 'Obecná plná moc',
+    'items.8.text.desc': 'Zmocňujete jinou osobu, aby za vás jednala ve věcech, které uvedete.',
+    'items.9.text.title': 'Plná moc pro jednání před úřady',
+    'items.9.text.desc': 'Pro zastoupení u konkrétního úřadu v jedné věci, např. OAMP nebo finanční úřad.',
+    'items.10.note': 'Pro registr vozidel musí být podpis na plné moci úředně ověřen (např. na Czech POINTu nebo u notáře).',
+    'items.10.text.title': 'Plná moc k převodu vozidla',
+    'items.10.text.desc': 'Zmocněnec za vás nahlásí změnu vlastníka na registru vozidel.',
+    'items.11.text.title': 'Plná moc k převzetí dokumentů',
+    'items.11.text.desc': 'Jiná osoba za vás převezme dokumenty nebo zásilky.',
+    'items.12.text.title': 'Plná moc pro jeden úkon',
+    'items.12.text.desc': 'Pro jeden konkrétní administrativní úkon, např. podání žádosti.'
+  };
+  (function applyCs() {
+    const roots = { ui, groups, roles, fields, items };
+    for (const [path, text] of Object.entries(CS_TEXT)) {
+      const parts = path.split('.');
+      let node = roots[parts[0]];
+      for (const part of parts.slice(1)) node = node && node[part];
+      if (node && typeof node === 'object') node.cs = text;
+    }
+  })();
 
   const api = { LANGS, ui, groups, roles, fields, items, renderHtml, documentHtml, print, todayCz, PRINT_CSS };
   if (typeof module === 'object' && module.exports) module.exports = api;

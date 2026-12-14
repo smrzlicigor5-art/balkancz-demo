@@ -12,6 +12,7 @@
       "mk",
       "ro",
       "uk",
+      "cs",
       "en"
     ],
     "note": "Source: owner price list 2026-12-09. All paid prices are starting prices (\"from\"). A service listed in several categories is ONE record with several category ids. Data only: no payment, ready to be moved to a CMS later.",
@@ -27,6 +28,7 @@
           "mk": "Краткорочни визи – Шенген",
           "ro": "Vize pe termen scurt – Schengen",
           "uk": "Короткострокові візи – Шенген",
+          "cs": "Krátkodobá víza – Schengen",
           "en": "Short-stay visas – Schengen"
         }
       },
@@ -41,6 +43,7 @@
           "mk": "Долгорочни визи – Dlouhodobá víza",
           "ro": "Vize de lungă ședere – Dlouhodobá víza",
           "uk": "Довгострокові візи – Dlouhodobá víza",
+          "cs": "Dlouhodobá víza – Dlouhodobá víza",
           "en": "Long-stay visas – Dlouhodobá víza"
         }
       },
@@ -55,6 +58,7 @@
           "mk": "Долгорочни боравишни дозволи",
           "ro": "Permise de ședere pe termen lung",
           "uk": "Довгострокові дозволи на проживання",
+          "cs": "Dlouhodobé pobyty",
           "en": "Long-term residence permits"
         }
       },
@@ -69,6 +73,7 @@
           "mk": "Престој на државјани на ЕУ и членови на нивните семејства",
           "ro": "Șederea cetățenilor UE și a membrilor familiilor lor",
           "uk": "Проживання громадян ЄС та членів їхніх сімей",
+          "cs": "Pobyt občanů EU a jejich rodinných příslušníků",
           "en": "Residence of EU citizens and their family members"
         }
       },
@@ -83,6 +88,7 @@
           "mk": "Траен престој – Trvalý pobyt",
           "ro": "Ședere permanentă – Trvalý pobyt",
           "uk": "Постійне проживання – Trvalý pobyt",
+          "cs": "Trvalý pobyt – Trvalý pobyt",
           "en": "Permanent residence – Trvalý pobyt"
         }
       },
@@ -97,6 +103,7 @@
           "mk": "Промени и пријави во OAMP",
           "ro": "Modificări și notificări la OAMP",
           "uk": "Зміни та повідомлення в OAMP",
+          "cs": "Změny a oznámení na OAMP",
           "en": "Changes and notifications at OAMP"
         }
       },
@@ -111,6 +118,7 @@
           "mk": "Потврди, документи и комуникација со OAMP",
           "ro": "Adeverințe, documente și comunicarea cu OAMP",
           "uk": "Довідки, документи та комунікація з OAMP",
+          "cs": "Potvrzení, dokumenty a komunikace s OAMP",
           "en": "Certificates, documents and communication with OAMP"
         }
       },
@@ -125,6 +133,7 @@
           "mk": "Информативни и административни консултации",
           "ro": "Consultații informative și administrative",
           "uk": "Інформаційні та адміністративні консультації",
+          "cs": "Informační a administrativní konzultace",
           "en": "Informational and administrative consultations"
         }
       },
@@ -139,6 +148,7 @@
           "mk": "Друга дополнителна помош",
           "ro": "Alt ajutor suplimentar",
           "uk": "Інша додаткова допомога",
+          "cs": "Další pomoc",
           "en": "Other additional help"
         }
       },
@@ -153,6 +163,7 @@
           "mk": "Услуги за фирми, работодавачи и агенции (B2B)",
           "ro": "Servicii pentru firme, angajatori și agenții (B2B)",
           "uk": "Послуги для компаній, роботодавців та агенцій (B2B)",
+          "cs": "Služby pro firmy, zaměstnavatele a agentury (B2B)",
           "en": "Services for companies, employers and agencies (B2B)"
         }
       }
@@ -175,6 +186,7 @@
           "mk": "Туристичка виза",
           "ro": "Viză turistică",
           "uk": "Туристична віза",
+          "cs": "Turistické vízum",
           "en": "Tourist visa"
         }
       },
@@ -195,6 +207,7 @@
           "mk": "Виза за посета на семејство",
           "ro": "Viză pentru vizită la familie",
           "uk": "Віза для відвідування родини",
+          "cs": "Vízum za účelem návštěvy rodiny",
           "en": "Visa for visiting family"
         }
       },
@@ -215,6 +228,7 @@
           "mk": "Виза за посета на пријатели",
           "ro": "Viză pentru vizită la prieteni",
           "uk": "Віза для відвідування друзів",
+          "cs": "Vízum za účelem návštěvy přátel",
           "en": "Visa for visiting friends"
         }
       },
@@ -235,6 +249,7 @@
           "mk": "Деловна виза",
           "ro": "Viză de afaceri",
           "uk": "Бізнес-віза",
+          "cs": "Obchodní vízum",
           "en": "Business visa"
         }
       },
@@ -255,6 +270,7 @@
           "mk": "Виза за краткорочно вработување",
           "ro": "Viză pentru angajare pe termen scurt",
           "uk": "Віза для короткострокової роботи",
+          "cs": "Vízum pro krátkodobé zaměstnání",
           "en": "Short-term employment visa"
         }
       },
@@ -275,6 +291,7 @@
           "mk": "Виза за лекување",
           "ro": "Viză pentru tratament medical",
           "uk": "Віза для лікування",
+          "cs": "Vízum za účelem léčby",
           "en": "Visa for medical treatment"
         }
       },
@@ -295,6 +312,7 @@
           "mk": "Виза за спортски настани",
           "ro": "Viză pentru evenimente sportive",
           "uk": "Віза для спортивних заходів",
+          "cs": "Vízum pro sportovní akce",
           "en": "Visa for sporting events"
         }
       },
@@ -315,6 +333,7 @@
           "mk": "Виза за културни настани",
           "ro": "Viză pentru evenimente culturale",
           "uk": "Віза для культурних заходів",
+          "cs": "Vízum pro kulturní akce",
           "en": "Visa for cultural events"
         }
       },
@@ -335,6 +354,7 @@
           "mk": "Виза за краткорочно образование",
           "ro": "Viză pentru studii pe termen scurt",
           "uk": "Віза для короткострокового навчання",
+          "cs": "Vízum pro krátkodobé studium",
           "en": "Short-term study visa"
         }
       },
@@ -355,6 +375,7 @@
           "mk": "Аеродромска транзитна виза",
           "ro": "Viză de tranzit aeroportuar",
           "uk": "Аеропортна транзитна віза",
+          "cs": "Letištní tranzitní vízum",
           "en": "Airport transit visa"
         }
       },
@@ -375,6 +396,7 @@
           "mk": "Административна помош за виза за повеќекратно влегување",
           "ro": "Ajutor administrativ pentru viză cu intrări multiple",
           "uk": "Адміністративна допомога щодо візи для багаторазового в'їзду",
+          "cs": "Administrativní pomoc s vízem pro více vstupů",
           "en": "Administrative help for a multiple-entry visa"
         }
       },
@@ -395,6 +417,7 @@
           "mk": "Подготовка на документација за покана на странец",
           "ro": "Pregătirea documentelor pentru invitarea unui străin",
           "uk": "Підготовка документів для запрошення іноземця",
+          "cs": "Příprava dokumentů k pozvání cizince",
           "en": "Preparing documents to invite a foreigner"
         }
       },
@@ -415,6 +438,7 @@
           "mk": "Семејна виза",
           "ro": "Viză de familie",
           "uk": "Сімейна віза",
+          "cs": "Rodinné vízum",
           "en": "Family visa"
         }
       },
@@ -435,6 +459,7 @@
           "mk": "Деловна виза за претприемачи",
           "ro": "Viză de afaceri pentru antreprenori",
           "uk": "Бізнес-віза для підприємців",
+          "cs": "Vízum pro podnikatele",
           "en": "Business visa for entrepreneurs"
         }
       },
@@ -455,6 +480,7 @@
           "mk": "Студентска виза",
           "ro": "Viză de student",
           "uk": "Студентська віза",
+          "cs": "Studentské vízum",
           "en": "Student visa"
         }
       },
@@ -475,6 +501,7 @@
           "mk": "Виза за сезонска работа",
           "ro": "Viză pentru muncă sezonieră",
           "uk": "Віза для сезонної роботи",
+          "cs": "Vízum pro sezónní práci",
           "en": "Seasonal work visa"
         }
       },
@@ -495,6 +522,7 @@
           "mk": "Виза за стручна обука",
           "ro": "Viză pentru formare profesională",
           "uk": "Віза для професійного навчання",
+          "cs": "Vízum pro odbornou přípravu",
           "en": "Visa for professional training"
         }
       },
@@ -515,6 +543,7 @@
           "mk": "Виза за културни активности",
           "ro": "Viză pentru activități culturale",
           "uk": "Віза для культурної діяльності",
+          "cs": "Vízum pro kulturní aktivity",
           "en": "Visa for cultural activities"
         }
       },
@@ -535,6 +564,7 @@
           "mk": "Виза за спортски активности",
           "ro": "Viză pentru activități sportive",
           "uk": "Віза для спортивної діяльності",
+          "cs": "Vízum pro sportovní aktivity",
           "en": "Visa for sports activities"
         }
       },
@@ -555,6 +585,7 @@
           "mk": "Виза за лекување",
           "ro": "Viză pentru tratament medical",
           "uk": "Віза для лікування",
+          "cs": "Vízum za účelem léčby",
           "en": "Visa for medical treatment"
         }
       },
@@ -575,6 +606,7 @@
           "mk": "Working Holiday виза",
           "ro": "Viză Working Holiday",
           "uk": "Віза Working Holiday",
+          "cs": "Vízum Working Holiday",
           "en": "Working Holiday visa"
         }
       },
@@ -595,6 +627,7 @@
           "mk": "Виза за дополнително образование",
           "ro": "Viză pentru educație suplimentară",
           "uk": "Віза для додаткової освіти",
+          "cs": "Vízum pro doplňkové vzdělávání",
           "en": "Visa for additional education"
         }
       },
@@ -615,6 +648,7 @@
           "mk": "Вонредна работна виза",
           "ro": "Viză de muncă extraordinară",
           "uk": "Надзвичайна робоча віза",
+          "cs": "Vízum pro mimořádnou práci",
           "en": "Extraordinary work visa"
         }
       },
@@ -635,6 +669,7 @@
           "mk": "Продолжување на долгорочна виза",
           "ro": "Prelungirea vizei de lungă ședere",
           "uk": "Продовження довгострокової візи",
+          "cs": "Prodloužení dlouhodobého víza",
           "en": "Extension of a long-term visa"
         }
       },
@@ -655,6 +690,7 @@
           "mk": "Картичка за вработен (Zaměstnanecká karta)",
           "ro": "Card de angajat (Zaměstnanecká karta)",
           "uk": "Картка працівника (Zaměstnanecká karta)",
+          "cs": "Zaměstnanecká karta",
           "en": "Employee card (Zaměstnanecká karta)"
         }
       },
@@ -675,6 +711,7 @@
           "mk": "Сина карта (Modrá karta)",
           "ro": "Cartea albastră (Modrá karta)",
           "uk": "Блакитна карта (Modrá karta)",
+          "cs": "Modrá karta",
           "en": "Blue Card (Modrá karta)"
         }
       },
@@ -695,6 +732,7 @@
           "mk": "Спојување на семејство (sloučení rodiny)",
           "ro": "Reîntregirea familiei (sloučení rodiny)",
           "uk": "Возз'єднання сім'ї (sloučení rodiny)",
+          "cs": "Sloučení rodiny",
           "en": "Family reunification (sloučení rodiny)"
         }
       },
@@ -715,6 +753,7 @@
           "mk": "Престој од семејни причини",
           "ro": "Ședere în scop familial",
           "uk": "Проживання з сімейною метою",
+          "cs": "Pobyt za účelem rodinným",
           "en": "Residence for family purposes"
         }
       },
@@ -735,6 +774,7 @@
           "mk": "Престој заради студирање",
           "ro": "Ședere în scop de studii",
           "uk": "Проживання з метою навчання",
+          "cs": "Pobyt za účelem studia",
           "en": "Residence for study"
         }
       },
@@ -755,6 +795,7 @@
           "mk": "Престој заради претприемништво",
           "ro": "Ședere în scop antreprenorial",
           "uk": "Проживання з метою підприємництва",
+          "cs": "Pobyt za účelem podnikání",
           "en": "Residence for business activity"
         }
       },
@@ -775,6 +816,7 @@
           "mk": "Престој заради барање работа по студиите",
           "ro": "Ședere pentru căutarea unui loc de muncă după studii",
           "uk": "Проживання для пошуку роботи після навчання",
+          "cs": "Pobyt za účelem hledání zaměstnání po studiu",
           "en": "Residence to look for a job after studies"
         }
       },
@@ -795,6 +837,7 @@
           "mk": "Престој заради започнување бизнис по студии или истражување",
           "ro": "Ședere pentru începerea unei activități după studii sau cercetare",
           "uk": "Проживання для започаткування бізнесу після навчання чи досліджень",
+          "cs": "Pobyt za účelem zahájení podnikání po studiu nebo výzkumu",
           "en": "Residence to start a business after studies or research"
         }
       },
@@ -815,6 +858,7 @@
           "mk": "Престој на резидент од друга земја членка на ЕУ",
           "ro": "Ședere pentru rezidenți ai altui stat membru UE",
           "uk": "Проживання резидента іншої держави ЄС",
+          "cs": "Pobyt dlouhodobě pobývajícího rezidenta jiného státu EU",
           "en": "Residence of a long-term resident of another EU state"
         }
       },
@@ -835,6 +879,7 @@
           "mk": "Престој заради научно истражување",
           "ro": "Ședere pentru cercetare științifică",
           "uk": "Проживання з метою наукових досліджень",
+          "cs": "Pobyt za účelem vědeckého výzkumu",
           "en": "Residence for scientific research"
         }
       },
@@ -855,6 +900,7 @@
           "mk": "Престој заради инвестирање",
           "ro": "Ședere în scop de investiții",
           "uk": "Проживання з метою інвестування",
+          "cs": "Pobyt za účelem investování",
           "en": "Residence for investment"
         }
       },
@@ -875,6 +921,7 @@
           "mk": "Престој заради спорт",
           "ro": "Ședere în scop sportiv",
           "uk": "Проживання з метою заняття спортом",
+          "cs": "Pobyt za účelem sportu",
           "en": "Residence for sport"
         }
       },
@@ -895,6 +942,7 @@
           "mk": "Престој заради култура",
           "ro": "Ședere în scop cultural",
           "uk": "Проживання з культурною метою",
+          "cs": "Pobyt za účelem kultury",
           "en": "Residence for culture"
         }
       },
@@ -915,6 +963,7 @@
           "mk": "Престој заради лекување",
           "ro": "Ședere pentru tratament medical",
           "uk": "Проживання з метою лікування",
+          "cs": "Pobyt za účelem léčby",
           "en": "Residence for medical treatment"
         }
       },
@@ -935,6 +984,7 @@
           "mk": "ICT картичка – префрлање на вработен во рамки на компанија",
           "ro": "Card ICT – transfer intra-corporativ",
           "uk": "Картка ICT – переведення працівника всередині компанії",
+          "cs": "Karta ICT – převedení zaměstnance v rámci společnosti",
           "en": "ICT card – intra-company transfer"
         }
       },
@@ -955,6 +1005,7 @@
           "mk": "ICT картичка за носител од друга земја на ЕУ",
           "ro": "Card ICT pentru titular dintr-un alt stat UE",
           "uk": "Картка ICT для власника з іншої країни ЄС",
+          "cs": "Karta ICT pro držitele z jiného státu EU",
           "en": "ICT card for a holder from another EU state"
         }
       },
@@ -975,6 +1026,7 @@
           "mk": "Престој заради дополнително образование",
           "ro": "Ședere pentru educație suplimentară",
           "uk": "Проживання для додаткової освіти",
+          "cs": "Pobyt za účelem doplňkového vzdělávání",
           "en": "Residence for additional education"
         }
       },
@@ -995,6 +1047,7 @@
           "mk": "Регистрација на државјанин на ЕУ (Osvědčení o registraci)",
           "ro": "Înregistrarea cetățeanului UE (Osvědčení o registraci)",
           "uk": "Реєстрація громадянина ЄС (Osvědčení o registraci)",
+          "cs": "Registrace občana EU (Osvědčení o registraci)",
           "en": "EU citizen registration (Osvědčení o registraci)"
         }
       },
@@ -1015,6 +1068,7 @@
           "mk": "Привремен престој на член на семејство на државјанин на ЕУ",
           "ro": "Ședere temporară a unui membru de familie al cetățeanului UE",
           "uk": "Тимчасове проживання члена сім'ї громадянина ЄС",
+          "cs": "Přechodný pobyt rodinného příslušníka občana EU",
           "en": "Temporary residence of an EU citizen's family member"
         }
       },
@@ -1035,6 +1089,7 @@
           "mk": "Траен престој на државјанин на ЕУ",
           "ro": "Ședere permanentă pentru cetățeanul UE",
           "uk": "Постійне проживання громадянина ЄС",
+          "cs": "Trvalý pobyt občana EU",
           "en": "Permanent residence for an EU citizen"
         }
       },
@@ -1055,6 +1110,7 @@
           "mk": "Траен престој на член на семејство на државјанин на ЕУ",
           "ro": "Ședere permanentă a unui membru de familie al cetățeanului UE",
           "uk": "Постійне проживання члена сім'ї громадянина ЄС",
+          "cs": "Trvalý pobyt rodinného příslušníka občana EU",
           "en": "Permanent residence of an EU citizen's family member"
         }
       },
@@ -1075,6 +1131,7 @@
           "mk": "Продолжување на боравишна картичка",
           "ro": "Prelungirea cardului de ședere",
           "uk": "Продовження посвідки на проживання",
+          "cs": "Prodloužení pobytové karty",
           "en": "Extension of a residence card"
         }
       },
@@ -1095,6 +1152,7 @@
           "mk": "Замена на стара боравишна картичка",
           "ro": "Înlocuirea unui card de ședere vechi",
           "uk": "Заміна старої посвідки на проживання",
+          "cs": "Výměna staré pobytové karty",
           "en": "Replacing an old residence card"
         }
       },
@@ -1115,6 +1173,7 @@
           "mk": "Регистрација на престој на новороденче",
           "ro": "Înregistrarea șederii unui copil nou-născut",
           "uk": "Реєстрація проживання новонародженої дитини",
+          "cs": "Registrace pobytu novorozeného dítěte",
           "en": "Registering the residence of a newborn child"
         }
       },
@@ -1135,6 +1194,7 @@
           "mk": "Пријава на престој по доаѓање во Чешка",
           "ro": "Declararea șederii după sosirea în Cehia",
           "uk": "Повідомлення про проживання після прибуття до Чехії",
+          "cs": "Registrace pobytu po příjezdu do Česka",
           "en": "Registering residence after arrival in Czechia"
         }
       },
@@ -1155,6 +1215,7 @@
           "mk": "Траен престој по пет години",
           "ro": "Ședere permanentă după cinci ani",
           "uk": "Постійне проживання після п'яти років",
+          "cs": "Trvalý pobyt po pěti letech",
           "en": "Permanent residence after five years"
         }
       },
@@ -1175,6 +1236,7 @@
           "mk": "Траен престој на близок член на семејство на државјанин на ЕУ по две години",
           "ro": "Ședere permanentă a unui membru apropiat al familiei cetățeanului UE după doi ani",
           "uk": "Постійне проживання близького члена сім'ї громадянина ЄС через два роки",
+          "cs": "Trvalý pobyt blízkého rodinného příslušníka občana EU po dvou letech",
           "en": "Permanent residence of a close EU citizen's family member after two years"
         }
       },
@@ -1195,6 +1257,7 @@
           "mk": "Траен престој на малолетно дете",
           "ro": "Ședere permanentă pentru copil minor",
           "uk": "Постійне проживання неповнолітньої дитини",
+          "cs": "Trvalý pobyt nezletilého dítěte",
           "en": "Permanent residence for a minor child"
         }
       },
@@ -1215,6 +1278,7 @@
           "mk": "Траен престој на новороденче",
           "ro": "Ședere permanentă pentru copil nou-născut",
           "uk": "Постійне проживання новонародженої дитини",
+          "cs": "Trvalý pobyt novorozeného dítěte",
           "en": "Permanent residence for a newborn child"
         }
       },
@@ -1235,6 +1299,7 @@
           "mk": "Документација за статус на долгорочен резидент на ЕУ",
           "ro": "Documente pentru statutul de rezident pe termen lung UE",
           "uk": "Документи для статусу довгострокового резидента ЄС",
+          "cs": "Dokumenty pro status dlouhodobě pobývajícího rezidenta EU",
           "en": "Documents for EU long-term resident status"
         }
       },
@@ -1255,6 +1320,7 @@
           "mk": "Организација на докази за претходен престој",
           "ro": "Organizarea dovezilor privind șederea anterioară",
           "uk": "Організація підтверджень попереднього проживання",
+          "cs": "Příprava dokladů o předchozím pobytu",
           "en": "Organising proof of previous residence"
         }
       },
@@ -1275,6 +1341,7 @@
           "mk": "Помош при пријавување за испит по чешки јазик",
           "ro": "Ajutor la înscrierea la examenul de limba cehă",
           "uk": "Допомога з реєстрацією на іспит з чеської мови",
+          "cs": "Pomoc s přihlášením ke zkoušce z českého jazyka",
           "en": "Help registering for the Czech language exam"
         }
       },
@@ -1295,6 +1362,7 @@
           "mk": "Продолжување на важноста на боравишна картичка",
           "ro": "Prelungirea valabilității cardului de ședere",
           "uk": "Продовження терміну дії посвідки на проживання",
+          "cs": "Prodloužení platnosti pobytové karty",
           "en": "Extending the validity of a residence card"
         }
       },
@@ -1315,6 +1383,7 @@
           "mk": "Промена на адреса на престој",
           "ro": "Schimbarea adresei de ședere",
           "uk": "Зміна адреси проживання",
+          "cs": "Změna adresy pobytu",
           "en": "Change of residence address"
         }
       },
@@ -1335,6 +1404,7 @@
           "mk": "Пријава на склучување брак до OAMP",
           "ro": "Notificarea căsătoriei către OAMP",
           "uk": "Повідомлення OAMP про одруження",
+          "cs": "Oznámení uzavření manželství na OAMP",
           "en": "Reporting a marriage to OAMP"
         }
       },
@@ -1355,6 +1425,7 @@
           "mk": "Пријава на развод до OAMP",
           "ro": "Notificarea divorțului către OAMP",
           "uk": "Повідомлення OAMP про розлучення",
+          "cs": "Oznámení rozvodu na OAMP",
           "en": "Reporting a divorce to OAMP"
         }
       },
@@ -1375,6 +1446,7 @@
           "mk": "Пријава на загубена боравишна картичка",
           "ro": "Raportarea pierderii cardului de ședere",
           "uk": "Повідомлення про втрату посвідки на проживання",
+          "cs": "Oznámení ztráty pobytové karty",
           "en": "Reporting a lost residence card"
         }
       },
@@ -1395,6 +1467,7 @@
           "mk": "Пријава на кражба на боравишна картичка",
           "ro": "Raportarea furtului cardului de ședere",
           "uk": "Повідомлення про крадіжку посвідки на проживання",
+          "cs": "Oznámení krádeže pobytové karty",
           "en": "Reporting a stolen residence card"
         }
       },
@@ -1415,6 +1488,7 @@
           "mk": "Замена на оштетена боравишна картичка",
           "ro": "Înlocuirea unui card de ședere deteriorat",
           "uk": "Заміна пошкодженої посвідки на проживання",
+          "cs": "Výměna poškozené pobytové karty",
           "en": "Replacing a damaged residence card"
         }
       },
@@ -1435,6 +1509,7 @@
           "mk": "Промена на работодавач",
           "ro": "Schimbarea angajatorului",
           "uk": "Зміна роботодавця",
+          "cs": "Změna zaměstnavatele",
           "en": "Change of employer"
         }
       },
@@ -1455,6 +1530,7 @@
           "mk": "Промена на работна позиција",
           "ro": "Schimbarea funcției",
           "uk": "Зміна посади",
+          "cs": "Změna pracovní pozice",
           "en": "Change of job position"
         }
       },
@@ -1475,6 +1551,7 @@
           "mk": "Пријава на дополнително вработување",
           "ro": "Declararea unui loc de muncă suplimentar",
           "uk": "Повідомлення про додаткове працевлаштування",
+          "cs": "Oznámení dalšího zaměstnání",
           "en": "Reporting additional employment"
         }
       },
@@ -1495,6 +1572,7 @@
           "mk": "Пријава на престанок на вработување за носители на сина карта",
           "ro": "Notificarea încetării angajării pentru titularii Cardului albastru",
           "uk": "Повідомлення про припинення роботи для власників Блакитної карти",
+          "cs": "Oznámení ukončení zaměstnání držitelů modré karty",
           "en": "Reporting end of employment for Blue Card holders"
         }
       },
@@ -1515,6 +1593,7 @@
           "mk": "Документација за промена на целта на престојот",
           "ro": "Documente pentru schimbarea scopului șederii",
           "uk": "Документи для зміни мети проживання",
+          "cs": "Dokumenty pro změnu účelu pobytu",
           "en": "Documents for a change of residence purpose"
         }
       },
@@ -1535,6 +1614,7 @@
           "mk": "Продолжување на картичката за вработен",
           "ro": "Prelungirea cardului de angajat",
           "uk": "Продовження картки працівника",
+          "cs": "Prodloužení zaměstnanecké karty",
           "en": "Extension of the employee card"
         }
       },
@@ -1555,6 +1635,7 @@
           "mk": "Продолжување на сината карта",
           "ro": "Prelungirea Cardului albastru",
           "uk": "Продовження Блакитної карти",
+          "cs": "Prodloužení modré karty",
           "en": "Extension of the Blue Card"
         }
       },
@@ -1575,6 +1656,7 @@
           "mk": "Продолжување на долгорочен престој",
           "ro": "Prelungirea șederii pe termen lung",
           "uk": "Продовження довгострокового проживання",
+          "cs": "Prodloužení dlouhodobého pobytu",
           "en": "Extension of long-term residence"
         }
       },
@@ -1595,6 +1677,7 @@
           "mk": "Пријава на престанок на престој во Чешка",
           "ro": "Notificarea încetării șederii în Cehia",
           "uk": "Повідомлення про припинення проживання в Чехії",
+          "cs": "Oznámení ukončení pobytu v Česku",
           "en": "Reporting the end of residence in Czechia"
         }
       },
@@ -1616,6 +1699,7 @@
           "mk": "Закажување термин во OAMP",
           "ro": "Programarea la OAMP",
           "uk": "Запис на прийом в OAMP",
+          "cs": "Rezervace termínu na OAMP",
           "en": "Booking an appointment at OAMP"
         }
       },
@@ -1637,6 +1721,7 @@
           "mk": "Промена на закажан термин",
           "ro": "Modificarea unei programări",
           "uk": "Зміна запису на прийом",
+          "cs": "Změna rezervovaného termínu",
           "en": "Changing a booked appointment"
         }
       },
@@ -1657,6 +1742,7 @@
           "mk": "Барање за потврда за тековен престој",
           "ro": "Cerere de adeverință privind șederea actuală",
           "uk": "Запит на довідку про поточне проживання",
+          "cs": "Žádost o potvrzení o současném pobytu",
           "en": "Request for a certificate of current residence"
         }
       },
@@ -1677,6 +1763,7 @@
           "mk": "Барање за преглед на претходни периоди на престој",
           "ro": "Cerere pentru situația perioadelor anterioare de ședere",
           "uk": "Запит на огляд попередніх періодів проживання",
+          "cs": "Žádost o přehled předchozích období pobytu",
           "en": "Request for an overview of previous residence periods"
         }
       },
@@ -1697,6 +1784,7 @@
           "mk": "Помош при барање на број на предмет",
           "ro": "Ajutor pentru aflarea numărului dosarului",
           "uk": "Допомога у з'ясуванні номера справи",
+          "cs": "Pomoc s vyhledáním čísla jednacího",
           "en": "Help finding a case number"
         }
       },
@@ -1718,6 +1806,7 @@
           "mk": "Проверка на статусот на барањето",
           "ro": "Verificarea stadiului cererii",
           "uk": "Перевірка статусу заяви",
+          "cs": "Kontrola stavu žádosti",
           "en": "Checking the status of an application"
         }
       },
@@ -1738,6 +1827,7 @@
           "mk": "Административна помош за преодна налепница (překlenovací štítek)",
           "ro": "Ajutor administrativ pentru eticheta de tranziție (překlenovací štítek)",
           "uk": "Адміністративна допомога щодо перехідної наліпки (překlenovací štítek)",
+          "cs": "Administrativní pomoc s překlenovacím štítkem",
           "en": "Administrative help for the bridging label (překlenovací štítek)"
         }
       },
@@ -1758,6 +1848,7 @@
           "mk": "Организација на термин за биометрија",
           "ro": "Organizarea programării pentru date biometrice",
           "uk": "Організація запису на біометрію",
+          "cs": "Zajištění termínu pro biometrické údaje",
           "en": "Arranging a biometrics appointment"
         }
       },
@@ -1778,6 +1869,7 @@
           "mk": "Организација на термин за подигање на боравишна картичка",
           "ro": "Organizarea programării pentru ridicarea cardului de ședere",
           "uk": "Організація запису на отримання посвідки на проживання",
+          "cs": "Zajištění termínu pro převzetí pobytové karty",
           "en": "Arranging an appointment to collect the residence card"
         }
       },
@@ -1798,6 +1890,7 @@
           "mk": "Подготовка на фактичка дополна на документацијата",
           "ro": "Pregătirea unei completări factuale a documentației",
           "uk": "Підготовка фактичного доповнення до документації",
+          "cs": "Příprava věcného doplnění dokumentů",
           "en": "Preparing a factual supplement to the documents"
         }
       },
@@ -1819,6 +1912,7 @@
           "mk": "Скенирање и дигитализација на документација",
           "ro": "Scanarea și digitalizarea documentelor",
           "uk": "Сканування та оцифрування документів",
+          "cs": "Skenování a digitalizace dokumentů",
           "en": "Scanning and digitising documents"
         }
       },
@@ -1840,6 +1934,7 @@
           "mk": "Пополнување на службен образец",
           "ro": "Completarea unui formular oficial",
           "uk": "Заповнення офіційної форми",
+          "cs": "Vyplnění úředního formuláře",
           "en": "Filling in an official form"
         }
       },
@@ -1861,6 +1956,7 @@
           "mk": "Проверка на комплетноста на документацијата",
           "ro": "Verificarea completitudinii documentației",
           "uk": "Перевірка повноти документації",
+          "cs": "Kontrola úplnosti dokumentů",
           "en": "Checking that documents are complete"
         }
       },
@@ -1882,6 +1978,7 @@
           "mk": "Техничка помош при испраќање преку податочно сандаче (datová schránka)",
           "ro": "Ajutor tehnic la trimiterea prin căsuța de date (datová schránka)",
           "uk": "Технічна допомога з відправленням через дата-скриньку (datová schránka)",
+          "cs": "Technická pomoc s odesláním přes datovou schránku",
           "en": "Technical help sending via a data box (datová schránka)"
         }
       },
@@ -1904,6 +2001,7 @@
           "mk": "Организација на заверен превод",
           "ro": "Organizarea unei traduceri autorizate",
           "uk": "Організація завіреного перекладу",
+          "cs": "Zajištění úředního překladu",
           "en": "Arranging a certified translation"
         }
       },
@@ -1926,6 +2024,7 @@
           "mk": "Организација на заверка на документи",
           "ro": "Organizarea legalizării documentelor",
           "uk": "Організація засвідчення документів",
+          "cs": "Zajištění ověření dokumentů",
           "en": "Arranging document certification"
         }
       },
@@ -1948,6 +2047,7 @@
           "mk": "Организација на апостил или суперлегализација",
           "ro": "Organizarea apostilei sau a supralegalizării",
           "uk": "Організація апостиля або суперлегалізації",
+          "cs": "Zajištění apostilly nebo superlegalizace",
           "en": "Arranging an apostille or super-legalisation"
         }
       },
@@ -1968,6 +2068,7 @@
           "mk": "Помош при пријавување на интеграциски курс",
           "ro": "Ajutor la înscrierea la cursul de integrare",
           "uk": "Допомога з реєстрацією на інтеграційний курс",
+          "cs": "Pomoc s registrací na adaptačně-integrační kurz",
           "en": "Help registering for the integration course"
         }
       },
@@ -1990,6 +2091,7 @@
           "mk": "Придружба на клиентот во OAMP, без правно застапување",
           "ro": "Însoțirea clientului la OAMP, fără reprezentare juridică",
           "uk": "Супровід клієнта в OAMP без юридичного представництва",
+          "cs": "Doprovod klienta na OAMP, bez právního zastoupení",
           "en": "Accompanying the client to OAMP, without legal representation"
         }
       },
@@ -2009,6 +2111,7 @@
           "mk": "Прва информативна проценка",
           "ro": "Prima evaluare informativă",
           "uk": "Перша інформаційна оцінка",
+          "cs": "První informativní posouzení",
           "en": "First informational assessment"
         }
       },
@@ -2029,6 +2132,7 @@
           "mk": "Консултација пред доаѓање во Чешка",
           "ro": "Consultație înainte de sosirea în Cehia",
           "uk": "Консультація перед прибуттям до Чехії",
+          "cs": "Konzultace před příjezdem do Česka",
           "en": "Consultation before arriving in Czechia"
         }
       },
@@ -2049,6 +2153,7 @@
           "mk": "Информации за видовите визи",
           "ro": "Informații despre tipurile de vize",
           "uk": "Інформація про види віз",
+          "cs": "Informace o druzích víz",
           "en": "Information about visa types"
         }
       },
@@ -2069,6 +2174,7 @@
           "mk": "Информации за боравишните дозволи",
           "ro": "Informații despre permisele de ședere",
           "uk": "Інформація про дозволи на проживання",
+          "cs": "Informace o povoleních k pobytu",
           "en": "Information about residence permits"
         }
       },
@@ -2089,6 +2195,7 @@
           "mk": "Информации за вработување на странци",
           "ro": "Informații despre angajarea străinilor",
           "uk": "Інформація про працевлаштування іноземців",
+          "cs": "Informace o zaměstnávání cizinců",
           "en": "Information about employing foreigners"
         }
       },
@@ -2109,6 +2216,7 @@
           "mk": "Информации за постапката за промена на работодавач",
           "ro": "Informații despre procedura de schimbare a angajatorului",
           "uk": "Інформація про процедуру зміни роботодавця",
+          "cs": "Informace o postupu při změně zaměstnavatele",
           "en": "Information about the employer change procedure"
         }
       },
@@ -2129,6 +2237,7 @@
           "mk": "Информации за постапката за спојување на семејство",
           "ro": "Informații despre procedura de reîntregire a familiei",
           "uk": "Інформація про процедуру возз'єднання сім'ї",
+          "cs": "Informace o postupu při sloučení rodiny",
           "en": "Information about the family reunification procedure"
         }
       },
@@ -2149,6 +2258,7 @@
           "mk": "Информации за постапката за добивање траен престој",
           "ro": "Informații despre procedura de obținere a șederii permanente",
           "uk": "Інформація про процедуру отримання постійного проживання",
+          "cs": "Informace o získání trvalého pobytu",
           "en": "Information about obtaining permanent residence"
         }
       },
@@ -2169,6 +2279,7 @@
           "mk": "Изработка на административен список на потребни документи",
           "ro": "Întocmirea listei administrative a documentelor necesare",
           "uk": "Складання адміністративного переліку необхідних документів",
+          "cs": "Sestavení administrativního seznamu potřebných dokumentů",
           "en": "Preparing an administrative list of required documents"
         }
       },
@@ -2189,6 +2300,7 @@
           "mk": "Организација на рокови според официјалните упатства",
           "ro": "Organizarea termenelor conform instrucțiunilor oficiale",
           "uk": "Організація термінів згідно з офіційними вказівками",
+          "cs": "Uspořádání lhůt podle oficiálních pokynů",
           "en": "Organising deadlines according to official guidance"
         }
       },
@@ -2209,6 +2321,7 @@
           "mk": "Објаснување на административната содржина на допис од OAMP",
           "ro": "Explicarea conținutului administrativ al unei scrisori de la OAMP",
           "uk": "Пояснення адміністративного змісту листа від OAMP",
+          "cs": "Vysvětlení administrativního obsahu dopisu z OAMP",
           "en": "Explaining the administrative content of an OAMP letter"
         }
       },
@@ -2229,6 +2342,7 @@
           "mk": "Онлајн информативна консултација – 60 минути",
           "ro": "Consultație informativă online – 60 de minute",
           "uk": "Онлайн-консультація – 60 хвилин",
+          "cs": "Online informační konzultace – 60 minut",
           "en": "Online informational consultation – 60 minutes"
         }
       },
@@ -2250,6 +2364,7 @@
           "mk": "Лична асистенција во OAMP во цела Чешка",
           "ro": "Asistență personală la OAMP în toată Cehia",
           "uk": "Особистий супровід в OAMP на території всієї Чехії",
+          "cs": "Osobní asistence na OAMP v celém Česku",
           "en": "Personal assistance at OAMP across the whole of Czechia"
         }
       },
@@ -2270,6 +2385,7 @@
           "mk": "Друга индивидуална административна помош",
           "ro": "Alt ajutor administrativ individual",
           "uk": "Інша індивідуальна адміністративна допомога",
+          "cs": "Další individuální administrativní pomoc",
           "en": "Other individual administrative help"
         }
       },
@@ -2291,6 +2407,7 @@
           "mk": "Административна евиденција на странски вработени",
           "ro": "Evidența administrativă a angajaților străini",
           "uk": "Адміністративний облік іноземних працівників",
+          "cs": "Administrativní evidence zahraničních zaměstnanců",
           "en": "Administrative records of foreign employees"
         }
       },
@@ -2312,6 +2429,7 @@
           "mk": "Следење на истекување на боравишни дозволи",
           "ro": "Monitorizarea expirării permiselor de ședere",
           "uk": "Відстеження закінчення дозволів на проживання",
+          "cs": "Sledování konce platnosti povolení k pobytu",
           "en": "Tracking residence permit expiry dates"
         }
       },
@@ -2332,6 +2450,7 @@
           "mk": "Организација на документација на нов вработен",
           "ro": "Organizarea documentației noului angajat",
           "uk": "Організація документів нового працівника",
+          "cs": "Uspořádání dokumentů nového zaměstnance",
           "en": "Organising a new employee's documents"
         }
       },
@@ -2352,6 +2471,7 @@
           "mk": "Административна подготовка на картичка за вработен",
           "ro": "Pregătirea administrativă a cardului de angajat",
           "uk": "Адміністративна підготовка картки працівника",
+          "cs": "Administrativní příprava zaměstnanecké karty",
           "en": "Administrative preparation of an employee card"
         }
       },
@@ -2372,6 +2492,7 @@
           "mk": "Организација на продолжување на боравишни дозволи",
           "ro": "Organizarea prelungirii permiselor de ședere",
           "uk": "Організація продовження дозволів на проживання",
+          "cs": "Organizace prodloužení povolení k pobytu",
           "en": "Organising residence permit extensions"
         }
       },
@@ -2392,6 +2513,7 @@
           "mk": "Административна координација на доаѓање на странци",
           "ro": "Coordonarea administrativă a sosirii străinilor",
           "uk": "Адміністративна координація прибуття іноземців",
+          "cs": "Administrativní koordinace příjezdu cizinců",
           "en": "Administrative coordination of foreigners' arrival"
         }
       },
@@ -2413,6 +2535,7 @@
           "mk": "Повеќејазична комуникација со вработени",
           "ro": "Comunicare multilingvă cu angajații",
           "uk": "Багатомовна комунікація з працівниками",
+          "cs": "Vícejazyčná komunikace se zaměstnanci",
           "en": "Multilingual communication with employees"
         }
       },
@@ -2434,6 +2557,7 @@
           "mk": "Надворешна административна поддршка за HR одделение",
           "ro": "Suport administrativ extern pentru departamentul HR",
           "uk": "Зовнішня адміністративна підтримка HR-відділу",
+          "cs": "Externí administrativní podpora HR oddělení",
           "en": "External administrative support for the HR department"
         }
       },
@@ -2455,6 +2579,7 @@
           "mk": "Административна помош при воведување на странски вработени",
           "ro": "Ajutor administrativ la integrarea angajaților străini",
           "uk": "Адміністративна допомога з онбордингу іноземних працівників",
+          "cs": "Administrativní pomoc při nástupu zahraničních zaměstnanců",
           "en": "Administrative help with onboarding foreign employees"
         }
       },
@@ -2475,6 +2600,7 @@
           "mk": "Организација на термини во OAMP за вработени",
           "ro": "Organizarea programărilor la OAMP pentru angajați",
           "uk": "Організація записів в OAMP для працівників",
+          "cs": "Zajištění termínů na OAMP pro zaměstnance",
           "en": "Arranging OAMP appointments for employees"
         }
       },
@@ -2496,6 +2622,7 @@
           "mk": "Теренска асистенција низ цела Чешка",
           "ro": "Asistență la fața locului în toată Cehia",
           "uk": "Виїзний супровід по всій Чехії",
+          "cs": "Terénní asistence v celém Česku",
           "en": "Field assistance across Czechia"
         }
       },
@@ -2516,6 +2643,7 @@
           "mk": "Проверка на комплетноста на документацијата за вработување",
           "ro": "Verificarea completitudinii documentelor de angajare",
           "uk": "Перевірка повноти документів для працевлаштування",
+          "cs": "Kontrola úplnosti pracovních dokumentů",
           "en": "Checking that employment documents are complete"
         }
       },
@@ -2537,6 +2665,7 @@
           "mk": "Административна координација на странски вработени",
           "ro": "Coordonarea administrativă a angajaților străini",
           "uk": "Адміністративна координація іноземних працівників",
+          "cs": "Administrativní koordinace zahraničních zaměstnanců",
           "en": "Administrative coordination of foreign employees"
         }
       },
@@ -2557,6 +2686,7 @@
           "mk": "Групна административна обработка на барања",
           "ro": "Procesarea administrativă în grup a cererilor",
           "uk": "Групова адміністративна обробка заяв",
+          "cs": "Hromadné zpracování žádostí",
           "en": "Group processing of applications"
         }
       },
@@ -2577,6 +2707,7 @@
           "mk": "Долгорочна соработка со работодавачи",
           "ro": "Colaborare pe termen lung cu angajatorii",
           "uk": "Довгострокова співпраця з роботодавцями",
+          "cs": "Dlouhodobá spolupráce se zaměstnavateli",
           "en": "Long-term cooperation with employers"
         }
       }
@@ -2589,6 +2720,7 @@
         "mk": "од",
         "ro": "de la",
         "uk": "від",
+        "cs": "od",
         "en": "from"
       },
       "free": {
@@ -2598,6 +2730,7 @@
         "mk": "Бесплатно",
         "ro": "Gratuit",
         "uk": "Безкоштовно",
+        "cs": "Zdarma",
         "en": "Free"
       },
       "quote": {
@@ -2608,6 +2741,7 @@
           "mk": "Според договор",
           "ro": "Conform înțelegerii",
           "uk": "За домовленістю",
+          "cs": "Dohodou",
           "en": "By arrangement"
         },
         "offer": {
@@ -2617,6 +2751,7 @@
           "mk": "Индивидуална понуда",
           "ro": "Ofertă individuală",
           "uk": "Індивідуальна пропозиція",
+          "cs": "Individuální nabídka",
           "en": "Individual quote"
         }
       },
@@ -2628,6 +2763,7 @@
           "mk": "/час",
           "ro": "/oră",
           "uk": "/год.",
+          "cs": "/hodinu",
           "en": "/hour"
         },
         "employee_month": {
@@ -2637,6 +2773,7 @@
           "mk": "/вработен месечно",
           "ro": "/angajat pe lună",
           "uk": "/працівник на місяць",
+          "cs": "/zaměstnanec měsíčně",
           "en": "/employee per month"
         },
         "month": {
@@ -2646,6 +2783,7 @@
           "mk": "/месечно",
           "ro": "/lună",
           "uk": "/місяць",
+          "cs": "/měsíčně",
           "en": "/month"
         },
         "employee": {
@@ -2655,6 +2793,7 @@
           "mk": "/вработен",
           "ro": "/angajat",
           "uk": "/працівник",
+          "cs": "/zaměstnanec",
           "en": "/employee"
         }
       },
@@ -2666,6 +2805,7 @@
           "mk": "+ превод",
           "ro": "+ traducere",
           "uk": "+ переклад",
+          "cs": "+ překlad",
           "en": "+ translation"
         },
         "notarization": {
@@ -2675,6 +2815,7 @@
           "mk": "+ заверка",
           "ro": "+ legalizare",
           "uk": "+ засвідчення",
+          "cs": "+ ověření",
           "en": "+ certification"
         },
         "fees": {
@@ -2684,6 +2825,7 @@
           "mk": "+ такси",
           "ro": "+ taxe",
           "uk": "+ збори",
+          "cs": "+ poplatky",
           "en": "+ fees"
         },
         "travel": {
@@ -2693,6 +2835,7 @@
           "mk": "+ патни трошоци",
           "ro": "+ costuri de transport",
           "uk": "+ транспортні витрати",
+          "cs": "+ cestovní náklady",
           "en": "+ travel costs"
         }
       },
@@ -2703,6 +2846,7 @@
         "mk": ".",
         "ro": ".",
         "uk": " ",
+        "cs": " ",
         "en": ","
       }
     },
@@ -2714,6 +2858,7 @@
         "mk": "Визи и престој",
         "ro": "Vize și ședere",
         "uk": "Візи та проживання",
+        "cs": "Víza a pobyt",
         "en": "Visas & residence"
       },
       "title": {
@@ -2723,6 +2868,7 @@
         "mk": "Визи, престој и OAMP – со вас низ цела Чешка Република",
         "ro": "Vize, ședere și OAMP – alături de voi în toată Republica Cehă",
         "uk": "Візи, проживання та OAMP – поруч з вами по всій Чеській Республіці",
+        "cs": "Víza, pobyt a OAMP – s vámi v celé České republice",
         "en": "Visas, residence and OAMP – with you across the whole Czech Republic"
       },
       "lead": {
@@ -2732,6 +2878,7 @@
         "mk": "Обезбедуваме професионална административна и информативна помош за поединци, семејства, работодавачи и агенции, независно од местото на живеење или работење во Чешка.",
         "ro": "Oferim ajutor administrativ și informativ profesionist persoanelor, familiilor, angajatorilor și agențiilor, indiferent de locul în care locuiți sau activați în Cehia.",
         "uk": "Ми надаємо професійну адміністративну та інформаційну допомогу особам, сім'ям, роботодавцям і агенціям незалежно від місця проживання чи діяльності в Чехії.",
+        "cs": "Poskytujeme profesionální administrativní a informační pomoc jednotlivcům, rodinám, zaměstnavatelům a agenturám, ať žijete nebo podnikáte kdekoli v Česku.",
         "en": "We provide professional administrative and informational help to individuals, families, employers and agencies, wherever you live or operate in Czechia."
       },
       "bullets": [
@@ -2742,6 +2889,7 @@
           "mk": "Административна подготовка на барања за визи и боравишни дозволи.",
           "ro": "Pregătirea administrativă a cererilor de viză și de permis de ședere.",
           "uk": "Адміністративна підготовка заяв на візи та дозволи на проживання.",
+          "cs": "Administrativní příprava žádostí o víza a povolení k pobytu.",
           "en": "Administrative preparation of visa and residence permit applications."
         },
         {
@@ -2751,6 +2899,7 @@
           "mk": "Лична асистенција и придружба во OAMP.",
           "ro": "Asistență personală și însoțire la OAMP.",
           "uk": "Особистий супровід і допомога в OAMP.",
+          "cs": "Osobní asistence a doprovod na OAMP.",
           "en": "Personal assistance and accompaniment at OAMP."
         },
         {
@@ -2760,6 +2909,7 @@
           "mk": "Помош при подготовка и организација на документација.",
           "ro": "Ajutor la pregătirea și organizarea documentației.",
           "uk": "Допомога з підготовкою та організацією документів.",
+          "cs": "Pomoc s přípravou a uspořádáním dokumentů.",
           "en": "Help preparing and organising documents."
         },
         {
@@ -2769,6 +2919,7 @@
           "mk": "Повеќејазична административна поддршка.",
           "ro": "Suport administrativ multilingv.",
           "uk": "Багатомовна адміністративна підтримка.",
+          "cs": "Vícejazyčná administrativní podpora.",
           "en": "Multilingual administrative support."
         },
         {
@@ -2778,6 +2929,7 @@
           "mk": "Поддршка за работодавачи и агенции.",
           "ro": "Suport pentru angajatori și agenții.",
           "uk": "Підтримка роботодавців та агенцій.",
+          "cs": "Podpora pro zaměstnavatele a agentury.",
           "en": "Support for employers and agencies."
         },
         {
@@ -2787,6 +2939,7 @@
           "mk": "Бесплатна прва информативна проценка.",
           "ro": "Prima evaluare informativă este gratuită.",
           "uk": "Безкоштовна перша інформаційна оцінка.",
+          "cs": "První informativní posouzení zdarma.",
           "en": "Free first informational assessment."
         }
       ],
@@ -2797,6 +2950,7 @@
         "mk": "Лична асистенција во OAMP низ цела Чешка",
         "ro": "Asistență personală la OAMP în toată Cehia",
         "uk": "Особистий супровід в OAMP по всій Чехії",
+        "cs": "Osobní asistence na OAMP v celém Česku",
         "en": "Personal assistance at OAMP across Czechia"
       },
       "assistText": {
@@ -2806,6 +2960,7 @@
         "mk": "Личната асистенција е достапна на територијата на цела Чешка Република, по претходен договор.",
         "ro": "Asistența personală este disponibilă pe teritoriul întregii Republici Cehe, cu programare prealabilă.",
         "uk": "Особистий супровід доступний на території всієї Чеської Республіки за попередньою домовленістю.",
+        "cs": "Osobní asistence je dostupná v celé České republice po předchozí domluvě.",
         "en": "Personal assistance is available across the whole Czech Republic, by prior arrangement."
       },
       "ctaFree": {
@@ -2815,6 +2970,7 @@
         "mk": "Побарајте бесплатна проценка",
         "ro": "Solicitați o evaluare gratuită",
         "uk": "Замовте безкоштовну оцінку",
+        "cs": "Požádat o bezplatné posouzení",
         "en": "Request a free assessment"
       },
       "ctaBrowse": {
@@ -2824,6 +2980,7 @@
         "mk": "Погледнете ги услугите и цените",
         "ro": "Vedeți serviciile și prețurile",
         "uk": "Переглянути послуги та ціни",
+        "cs": "Prohlédnout služby a ceny",
         "en": "Browse services and prices"
       },
       "catalogTitle": {
@@ -2833,6 +2990,7 @@
         "mk": "Каталог на услуги и ценовник",
         "ro": "Catalog de servicii și listă de prețuri",
         "uk": "Каталог послуг і прайс-лист",
+        "cs": "Katalog služeb a ceník",
         "en": "Service catalogue and price list"
       },
       "categories": {
@@ -2842,6 +3000,7 @@
         "mk": "Категории",
         "ro": "Categorii",
         "uk": "Категорії",
+        "cs": "Kategorie",
         "en": "Categories"
       },
       "servicesCount": {
@@ -2851,6 +3010,7 @@
         "mk": "услуги",
         "ro": "servicii",
         "uk": "послуг",
+        "cs": "služeb",
         "en": "services"
       },
       "apply": {
@@ -2860,6 +3020,7 @@
         "mk": "Пријава за услуга",
         "ro": "Cerere pentru serviciu",
         "uk": "Подати заявку на послугу",
+        "cs": "Přihlásit se na službu",
         "en": "Apply for this service"
       },
       "applyB2B": {
@@ -2869,6 +3030,7 @@
         "mk": "Побарајте деловна понуда",
         "ro": "Solicitați o ofertă de afaceri",
         "uk": "Замовте ділову пропозицію",
+        "cs": "Požádat o firemní nabídku",
         "en": "Request a business quote"
       },
       "applyPrefix": {
@@ -2878,6 +3040,7 @@
         "mk": "Пријава за услуга",
         "ro": "Cerere pentru serviciu",
         "uk": "Заявка на послугу",
+        "cs": "Přihláška na službu",
         "en": "Service application"
       },
       "b2bTitle": {
@@ -2887,6 +3050,7 @@
         "mk": "Услуги за фирми, работодавачи и агенции",
         "ro": "Servicii pentru firme, angajatori și agenții",
         "uk": "Послуги для компаній, роботодавців та агенцій",
+        "cs": "Služby pro firmy, zaměstnavatele a agentury",
         "en": "Services for companies, employers and agencies"
       },
       "b2bLead": {
@@ -2896,6 +3060,7 @@
         "mk": "Професионална административна поддршка за вашето работење.",
         "ro": "Suport administrativ profesionist pentru afacerea dumneavoastră.",
         "uk": "Професійна адміністративна підтримка вашого бізнесу.",
+        "cs": "Profesionální administrativní podpora pro vaše podnikání.",
         "en": "Professional administrative support for your business."
       },
       "b2bText": {
@@ -2905,6 +3070,7 @@
         "mk": "Обезбедуваме повеќејазична административна поддршка за работодавачи, агенции за вработување и HR одделенија што работат со странски вработени на територијата на цела Чешка Република.",
         "ro": "Oferim suport administrativ multilingv angajatorilor, agențiilor de recrutare și departamentelor HR care lucrează cu angajați străini pe teritoriul întregii Republici Cehe.",
         "uk": "Ми надаємо багатомовну адміністративну підтримку роботодавцям, агенціям з працевлаштування та HR-відділам, які працюють з іноземними працівниками на території всієї Чеської Республіки.",
+        "cs": "Poskytujeme vícejazyčnou administrativní podporu zaměstnavatelům, personálním agenturám a HR oddělením, která pracují se zahraničními zaměstnanci v celé České republice.",
         "en": "We provide multilingual administrative support to employers, recruitment agencies and HR departments working with foreign employees across the whole Czech Republic."
       },
       "b2bNote": {
@@ -2914,6 +3080,7 @@
         "mk": "За поголем број вработени, редовна административна поддршка и долгорочна соработка изготвуваме индивидуални деловни понуди.",
         "ro": "Pentru un număr mai mare de angajați, suport administrativ regulat și colaborare pe termen lung pregătim oferte de afaceri individuale.",
         "uk": "Для більшої кількості працівників, регулярної адміністративної підтримки та довгострокової співпраці ми готуємо індивідуальні ділові пропозиції.",
+        "cs": "Pro větší počet zaměstnanců, pravidelnou administrativní podporu a dlouhodobou spolupráci připravujeme individuální firemní nabídky.",
         "en": "For larger numbers of employees, regular administrative support and long-term cooperation we prepare individual business quotes."
       },
       "b2bDisclaimer": {
@@ -2923,6 +3090,7 @@
         "mk": "Услугите не вклучуваат посредување при вработување, отстапување на работници или регулирано правно застапување.",
         "ro": "Serviciile nu includ intermedierea angajării, punerea la dispoziție de personal sau reprezentarea juridică reglementată.",
         "uk": "Послуги не включають посередництво у працевлаштуванні, надання працівників в оренду чи регульоване юридичне представництво.",
+        "cs": "Služby nezahrnují zprostředkování zaměstnání, agenturní zaměstnávání (pronájem pracovníků) ani regulované právní zastoupení.",
         "en": "The services do not include employment intermediation, agency work (hiring out workers) or regulated legal representation."
       },
       "termsTitle": {
@@ -2932,6 +3100,7 @@
         "mk": "Општи услови на ценовникот",
         "ro": "Condiții generale ale listei de prețuri",
         "uk": "Загальні умови прайс-листа",
+        "cs": "Obecné podmínky ceníku",
         "en": "General price list terms"
       },
       "terms": [
@@ -2942,6 +3111,7 @@
           "mk": "Сите наведени цени се почетни цени на административните услуги.",
           "ro": "Toate prețurile indicate sunt prețuri de pornire pentru servicii administrative.",
           "uk": "Усі зазначені ціни є початковими цінами адміністративних послуг.",
+          "cs": "Všechny uvedené ceny jsou výchozí ceny administrativních služeb.",
           "en": "All prices shown are starting prices for administrative services."
         },
         {
@@ -2951,6 +3121,7 @@
           "mk": "Првата информативна проценка е бесплатна.",
           "ro": "Prima evaluare informativă este gratuită.",
           "uk": "Перша інформаційна оцінка безкоштовна.",
+          "cs": "První informativní posouzení je zdarma.",
           "en": "The first informational assessment is free."
         },
         {
@@ -2960,6 +3131,7 @@
           "mk": "Конечната цена зависи од сложеноста на случајот, обемот на работа и потребната документација.",
           "ro": "Prețul final depinde de complexitatea cazului, de volumul de muncă și de documentele necesare.",
           "uk": "Остаточна ціна залежить від складності випадку, обсягу роботи та потрібних документів.",
+          "cs": "Konečná cena závisí na složitosti případu, rozsahu práce a potřebných dokumentech.",
           "en": "The final price depends on the complexity of the case, the scope of work and the documents required."
         },
         {
@@ -2969,6 +3141,7 @@
           "mk": "Државните такси, патните трошоци, заверените преводи, заверките и услугите на надворешни стручњаци не се вклучени, освен ако не е изрично наведено.",
           "ro": "Taxele de stat, costurile de transport, traducerile autorizate, legalizările și serviciile experților externi nu sunt incluse, cu excepția cazurilor menționate explicit.",
           "uk": "Державні збори, транспортні витрати, завірені переклади, засвідчення та послуги зовнішніх фахівців не включені, якщо прямо не зазначено інше.",
+          "cs": "Správní poplatky, cestovní náklady, úřední překlady, ověření a služby externích odborníků nejsou zahrnuty, pokud není výslovně uvedeno jinak.",
           "en": "State fees, travel costs, certified translations, certifications and external experts' services are not included unless stated explicitly."
         },
         {
@@ -2978,6 +3151,7 @@
           "mk": "Конечната понуда се договора пред почетокот на давањето на услугата што се наплатува.",
           "ro": "Oferta finală se stabilește înainte de începerea prestării serviciului contra cost.",
           "uk": "Остаточну пропозицію узгоджують до початку надання платної послуги.",
+          "cs": "Konečná nabídka se dohodne před zahájením placené služby.",
           "en": "The final quote is agreed before a paid service begins."
         },
         {
@@ -2987,6 +3161,7 @@
           "mk": "Официјалните државни обрасци се достапни бесплатно. Се наплатува административната работа, а не пристапот до обрасците или државните термини.",
           "ro": "Formularele oficiale de stat sunt disponibile gratuit. Se taxează munca administrativă, nu accesul la formulare sau la programările oficiale.",
           "uk": "Офіційні державні форми доступні безкоштовно. Ми беремо плату за адміністративну роботу, а не за доступ до форм чи державних записів.",
+          "cs": "Oficiální státní formuláře jsou dostupné zdarma. Účtujeme administrativní práci, nikoli přístup k formulářům nebo státním termínům.",
           "en": "Official state forms are available free of charge. We charge for administrative work, not for access to forms or state appointments."
         },
         {
@@ -2996,6 +3171,7 @@
           "mk": "BalkanCZ не издава визи и боравишни дозволи ниту гарантира позитивен исход на постапката.",
           "ro": "BalkanCZ nu eliberează vize sau permise de ședere și nu garantează un rezultat pozitiv al procedurii.",
           "uk": "BalkanCZ не видає візи й дозволи на проживання та не гарантує позитивного результату процедури.",
+          "cs": "BalkanCZ nevydává víza ani povolení k pobytu a nezaručuje kladný výsledek žádného řízení.",
           "en": "BalkanCZ does not issue visas or residence permits and does not guarantee a positive outcome of any procedure."
         },
         {
@@ -3005,6 +3181,7 @@
           "mk": "Регулираното правно советување и застапување им се препушта на овластени адвокати.",
           "ro": "Consultanța și reprezentarea juridică reglementată sunt lăsate avocaților autorizați.",
           "uk": "Регульоване юридичне консультування та представництво залишається за уповноваженими адвокатами.",
+          "cs": "Regulované právní poradenství a zastupování ponecháváme oprávněným advokátům.",
           "en": "Regulated legal advice and representation is left to authorised lawyers."
         }
       ],
@@ -3015,10 +3192,11 @@
         "mk": "Нацрт – пред јавното лансирање потребна е правна проверка на понудените услуги.",
         "ro": "Proiect – serviciile oferite necesită verificare juridică înainte de lansarea publică.",
         "uk": "Чернетка – перед публічним запуском потрібна юридична перевірка запропонованих послуг.",
+        "cs": "Návrh – před veřejným spuštěním je nutná právní kontrola nabízených služeb.",
         "en": "Draft – the services offered need a legal review before public launch."
       }
     }
-  };
+  }
 
   // Helpers shared by the page and the tests.
   const C = catalog;

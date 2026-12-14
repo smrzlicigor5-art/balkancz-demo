@@ -48,10 +48,10 @@
 
     // Fiktivni iznosi ostalih usluga, samo za test prikaza. Nisu cjenik ni ponuda.
     demoPrices: [
-      { id: 'reply', exyu: 'Priprema odgovora na češkom', sr: 'Priprema odgovora na češkom', bs: 'Priprema odgovora na češkom', mk: 'Подготовка на одговор на чешки', ro: 'Pregătirea unui răspuns în cehă', uk: 'Підготовка відповіді чеською', en: 'Preparing a reply in Czech', price: '250–400 Kč' },
-      { id: 'translation', exyu: 'Neovjereni prijevod', sr: 'Neovereni prevod', bs: 'Neovjereni prijevod', mk: 'Незаверен превод', ro: 'Traducere neautorizată', uk: 'Незавірений переклад', en: 'Uncertified translation', price: '250–600 Kč' },
-      { id: 'admin', exyu: 'Administrativna pomoć', sr: 'Administrativna pomoć', bs: 'Administrativna pomoć', mk: 'Административна помош', ro: 'Ajutor administrativ', uk: 'Адміністративна допомога', en: 'Administrative help', price: '400–800 Kč' },
-      { id: 'osvc', exyu: 'Pomoć pri pokretanju OSVČ', sr: 'Pomoć pri pokretanju OSVČ', bs: 'Pomoć pri pokretanju OSVČ', mk: 'Помош при започнување OSVČ', ro: 'Ajutor la începerea activității OSVČ', uk: 'Допомога з початком OSVČ', en: 'Help starting as OSVČ', price: '800–1.500 Kč' }
+      { id: 'reply', exyu: 'Priprema odgovora na češkom', sr: 'Priprema odgovora na češkom', bs: 'Priprema odgovora na češkom', mk: 'Подготовка на одговор на чешки', ro: 'Pregătirea unui răspuns în cehă', uk: 'Підготовка відповіді чеською', cs: 'Příprava odpovědi v češtině', en: 'Preparing a reply in Czech', price: '250–400 Kč' },
+      { id: 'translation', exyu: 'Neovjereni prijevod', sr: 'Neovereni prevod', bs: 'Neovjereni prijevod', mk: 'Незаверен превод', ro: 'Traducere neautorizată', uk: 'Незавірений переклад', cs: 'Neověřený překlad', en: 'Uncertified translation', price: '250–600 Kč' },
+      { id: 'admin', exyu: 'Administrativna pomoć', sr: 'Administrativna pomoć', bs: 'Administrativna pomoć', mk: 'Административна помош', ro: 'Ajutor administrativ', uk: 'Адміністративна допомога', cs: 'Administrativní pomoc', en: 'Administrative help', price: '400–800 Kč' },
+      { id: 'osvc', exyu: 'Pomoć pri pokretanju OSVČ', sr: 'Pomoć pri pokretanju OSVČ', bs: 'Pomoć pri pokretanju OSVČ', mk: 'Помош при започнување OSVČ', ro: 'Ajutor la începerea activității OSVČ', uk: 'Допомога з початком OSVČ', cs: 'Pomoc se zahájením OSVČ', en: 'Help starting as OSVČ', price: '800–1.500 Kč' }
     ],
 
     // Stvarne cijene ostalih usluga (nakon potvrde). Kad ih ima, zamjenjuju demoPrices.
