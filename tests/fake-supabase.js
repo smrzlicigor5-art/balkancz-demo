@@ -4,7 +4,7 @@ const USERS = { tokA: { id: 'aaaaaaaa-0000-4000-8000-000000000001', email: 'ana@
 const SERVICE = 'service-key';
 
 function freshState(migrated) {
-  return { migrated, gdprMigrated: migrated, deletedUsers: new Set(), dataRequests: [], extraTables: false, extra: { gdpr_requests: [], consents: [], notification_log: [] }, cases: [], orders: [], files: new Set(), mails: [], telegram: [], failTelegram: false, failMail: false };
+  return { migrated, gdprMigrated: migrated, deletedUsers: new Set(), dataRequests: [], userRoles: [], audit: [], history: [], failAudit: false, extraTables: false, extra: { gdpr_requests: [], consents: [], notification_log: [] }, cases: [], orders: [], files: new Set(), mails: [], telegram: [], failTelegram: false, failMail: false };
 }
 const holder = { state: freshState(false) };
 
@@ -120,6 +120,27 @@ const fakeFetch = async (input, init = {}) => {
     const rows=holder.state.extra[table];
     if(method==='GET')return respond(200,page(rows.filter(row=>matches(row,q)),q));
     if(method==='DELETE')return respond(200,removeRows(rows,q));
+  }
+  if(table==='case_status_history'){
+    if(actor.role!=='service')return respond(403,{});
+    if(method==='POST'){holder.state.history.push(JSON.parse(init.body));return respond(201);}
+    return respond(405,{});
+  }
+  if(table==='user_roles'||table==='audit_log'){
+    if(actor.role!=='service')return respond(actor.role==='user'?403:401,{});
+    if(table==='audit_log'){
+      if(method!=='POST')return respond(405,{});
+      if(holder.state.failAudit)return respond(500,{});
+      holder.state.audit.push(JSON.parse(init.body));return respond(201);
+    }
+    const rows=holder.state.userRoles;
+    if(method==='GET')return respond(200,page(rows.filter(row=>matches(row,q)),q));
+    if(method==='POST'){
+      const row={id:require('node:crypto').randomUUID(),granted_at:new Date().toISOString(),revoked_at:null,...JSON.parse(init.body)};
+      if(rows.some(r=>r.user_id===row.user_id&&r.role===row.role&&!r.revoked_at))return respond(409,{code:'23505'});
+      rows.push(row);return respond(201);
+    }
+    if(method==='PATCH'){const found=rows.filter(row=>matches(row,q));found.forEach(row=>Object.assign(row,JSON.parse(init.body)));return respond(200,found);}
   }
   if(table==='data_requests'){
     if(!holder.state.gdprMigrated)return respond(404,{code:'PGRST205'});
