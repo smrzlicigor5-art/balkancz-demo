@@ -3,11 +3,20 @@ const { rest } = require('./_db');
 
 const FORBIDDEN_KEYS = /pass|token|secret|key|authorization|cookie|document|body|message/i;
 
+// Hash-chain safety: Postgres jsonb keeps number text such as 1.50 while JavaScript prints 1.5, so the two sides could
+// disagree. Details therefore hold only strings, integers, booleans, null, arrays and objects; other numbers become text.
+function plainValue(value) {
+  if (typeof value === 'string') return value.slice(0, 200);
+  if (typeof value === 'number') return Number.isSafeInteger(value) ? value : String(value);
+  if (Array.isArray(value)) return value.map(plainValue);
+  if (value && typeof value === 'object') return safeDetails(value);
+  return value === undefined ? null : value;
+}
 function safeDetails(details) {
   const out = {};
   for (const [key, value] of Object.entries(details || {})) {
     if (FORBIDDEN_KEYS.test(key)) continue;
-    out[key] = typeof value === 'string' ? value.slice(0, 200) : value;
+    out[key] = plainValue(value);
   }
   return out;
 }

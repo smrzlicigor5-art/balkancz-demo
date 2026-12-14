@@ -134,3 +134,12 @@ test('audit: migrations forbid update, delete and truncate and are not applied a
   assert.match(sql, /before truncate on public\.audit_log/);
   assert.match(sql, /NIJE PRIMIJENJENO/);
 });
+
+test('audit details: non-integer numbers become text so SQL and JS hashes agree', () => {
+  const { safeDetails, chainHash } = require('../api/_audit.js');
+  const clean = safeDetails({ amount: 1.5, count: 3, nested: { rate: 0.25, list: [1, 2.5, 'x'] }, ok: true, none: null });
+  assert.deepEqual(clean, { amount: '1.5', count: 3, nested: { rate: '0.25', list: [1, '2.5', 'x'] }, ok: true, none: null });
+  // Value verified against real Postgres (sha256 over the same text, jsonb::text formatting).
+  const hash = chainHash('GENESIS', { created_at: '2026-12-14T12:34:56.789987+00:00', actor_id: 'u1', action: 'case.status', target_type: 'case', target_id: '42', details: { b: 1, a: [1, 2, { zz: 'x y', k: null }], ccc: 'č ž', dd: true, e: 1 } });
+  assert.equal(hash, '1085eaa50fae3b6b16df3261367e4df5593584312f9ea6605cabef5876f6d374');
+});

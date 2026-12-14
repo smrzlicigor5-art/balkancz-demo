@@ -28,14 +28,18 @@ create index if not exists case_status_history_case_idx on public.case_status_hi
 alter table public.case_status_history enable row level security;
 revoke all on public.case_status_history from anon, authenticated;
 
+-- Povijest se ne smije mijenjati ni brisati ručno. Jedini dopušteni slučaj brisanja: roditeljski predmet je već obrisan
+-- (GDPR brisanje računa briše predmet, a povijest ide kaskadno). Tada u istoj transakciji predmeta više nema.
 create or replace function public.history_append_only() returns trigger language plpgsql as $$
 begin
+  if tg_op = 'DELETE' and not exists (select 1 from public.cases where id = old.case_id) then
+    return old;
+  end if;
   raise exception 'case_status_history is append-only';
 end $$;
 drop trigger if exists case_status_history_guard on public.case_status_history;
 create trigger case_status_history_guard before update or delete on public.case_status_history for each row execute function public.history_append_only();
--- Napomena: brisanje predmeta (GDPR) briše povijest kaskadno; okidač se tada ne smije aktivirati, pa se brisanje provodi funkcijom
--- koja privremeno koristi session_replication_role ili zasebnom politikom – to se definira u fazi GDPR integracije prije primjene.
+-- Napomena u povijesti (note) ne smije sadržavati osobne podatke; ime i kontakt klijenta ostaju samo u predmetu.
 
 -- Klijent smije čitati samo vlastite predmete (postojeća politika) – nove stupce ne mijenja; pisanje lifecycle_status/payment_status
 -- iz preglednika nije moguće jer klijent nema INSERT/UPDATE pravo na cases (migracija server_only_writes).
