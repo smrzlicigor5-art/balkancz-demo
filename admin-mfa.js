@@ -8,7 +8,14 @@
     return null;
   }
   async function enroll(mfa) {
-    const {data,error}=await mfa.enroll({factorType:'totp'});
+    // Leftover unverified factors (e.g. an earlier attempt with a wrong phone clock) block a new enrolment with a name
+    // conflict, so they are removed first. Verified factors are never touched here.
+    const listed=await mfa.listFactors();
+    const stale=(listed?.data?.all || []).filter(f=>f.factor_type==='totp' && f.status==='unverified');
+    for(const f of stale) { if(typeof mfa.unenroll==='function') await mfa.unenroll({factorId:f.id}); }
+    // Unique friendly name: the same name twice is refused by Supabase.
+    const friendlyName='bcz-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const {data,error}=await mfa.enroll({factorType:'totp',friendlyName});
     if(error || !data?.id || !data.totp) throw new Error('mfa_enroll');
     return {id:data.id, secret:data.totp.secret, qr:data.totp.qr_code};
   }

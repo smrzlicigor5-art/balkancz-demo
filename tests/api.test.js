@@ -345,6 +345,20 @@ test('P2.3b: TOTP enrollment and existing factor challenge promote admin session
   assert.equal(calls.length,2);
 });
 
+test('MFA: stale unverified factors are removed and every enrolment gets a unique name', async () => {
+  const flow=require('../admin-mfa');
+  const removed=[], names=[];
+  const mfa={
+    listFactors:async()=>({data:{totp:[{id:'ok',status:'verified'}],all:[{id:'old',factor_type:'totp',status:'unverified'},{id:'ok',factor_type:'totp',status:'verified'}]}}),
+    unenroll:async p=>{removed.push(p.factorId);return {data:{}};},
+    enroll:async p=>{names.push(p.friendlyName);return {data:{id:'new',totp:{secret:'s',qr_code:'q'}}};}
+  };
+  await flow.enroll(mfa); await flow.enroll(mfa);
+  assert.deepEqual(removed,['old','old']);
+  assert.equal(new Set(names).size,2);
+  assert.ok(names.every(n=>/^bcz-/.test(n)));
+});
+
 test('P2.6: preview security headers and pinned CDN scripts', () => {
   const fs=require('node:fs');const path=require('node:path');
   const root=path.join(__dirname,'..');
