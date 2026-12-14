@@ -23,6 +23,8 @@ async function otherActiveSuperAdmins(targetId) {
 }
 
 module.exports = async function handler(req, res) {
+  // The audit log view shares this function (function count limit): /api/roles?view=audit
+  try { if (new URL(req.url || '/', 'http://x').searchParams.get('view') === 'audit' || req.query?.view === 'audit') return require('./_audit_view')(req, res); } catch { /* fall through to roles */ }
   if (!['GET', 'POST'].includes(req.method)) return fail(res, 405, 'method');
   if (!env().url || !env().service) return fail(res, 503, 'not_configured');
   const user = await getUser(req);

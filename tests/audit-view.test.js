@@ -10,9 +10,9 @@ function setup(env = {}) {
   Object.assign(process.env, { SUPABASE_URL: 'https://fake.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'anon-key', SUPABASE_SERVICE_ROLE_KEY: SERVICE, ADMIN_EMAILS: 'vlasnik@example.test', ADMIN_REQUIRE_MFA: '0' }, env);
   delete process.env.VERCEL_ENV;
   for (const key of Object.keys(require.cache)) if (key.includes('/api/')) delete require.cache[key];
-  return { handler: require('../api/audit'), chain: require('../api/_audit') };
+  return { handler: require('../api/roles'), chain: require('../api/_audit') };
 }
-function call(handler, token, method = 'GET', body, url = '/api/audit') {
+function call(handler, token, method = 'GET', body, url = '/api/roles?view=audit') {
   return new Promise(resolve => {
     const res = { statusCode: 200, headers: {}, status(code) { this.statusCode = code; return this; }, setHeader(k, v) { this.headers[k] = v; }, end(text) { resolve({ status: this.statusCode, body: text ? JSON.parse(text) : {} }); } };
     handler({ method, url, query: {}, headers: token ? { authorization: `Bearer ${token}` } : {}, body }, res);
@@ -84,4 +84,10 @@ test('audit view: unknown actions are refused and the page shows the check butto
 test('audit view: MFA is required in production', async () => {
   const { handler } = setup({ ADMIN_EMAILS: USERS.tokA.email, ADMIN_REQUIRE_MFA: '1' });
   assert.equal((await call(handler, 'tokA')).body.code, 'mfa_required');
+});
+
+test('audit view: shares api/roles.js, so the number of serverless functions stays within the Hobby limit', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const files = fs.readdirSync(path.join(__dirname, '..', 'api')).filter(name => name.endsWith('.js') && !name.startsWith('_'));
+  assert.ok(files.length <= 12, `too many functions: ${files.length}`);
 });
