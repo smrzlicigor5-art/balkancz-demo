@@ -1,6 +1,7 @@
 // Audit log view for SUPER_ADMIN (with MFA). Read-only: nothing here can change the log.
-//   GET  /api/audit?limit=100  -> newest entries (no hashes, no secrets: details were cleaned when written)
-//   POST /api/audit { action: 'verify' } -> walks the whole hash chain and reports whether it is intact
+// Served through api/roles.js (Vercel Hobby allows 12 functions only): add ?view=audit.
+//   GET  /api/roles?view=audit&limit=100  -> newest entries (no hashes, no secrets: details were cleaned when written)
+//   POST /api/roles?view=audit { action: 'verify' } -> walks the whole hash chain and reports whether it is intact
 const { getUser, sendJson } = require('./_auth');
 const { env, rest } = require('./_db');
 const { rolesOf, mfaOk } = require('./_rbac');
