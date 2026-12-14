@@ -26,4 +26,30 @@ async function audit(actor, action, targetType, targetId, details) {
   }
 }
 
-module.exports = { audit, safeDetails };
+// Hash chain (mirrors the trigger in supabase/migrations/20261214101000_audit_immutable.sql).
+// Used to verify an exported audit log: any edited or removed row breaks the chain.
+const crypto = require('crypto');
+// Text form of a jsonb value as PostgreSQL prints it: keys ordered by length then bytes, ": " and ", " separators.
+function jsonbText(value) {
+  if (Array.isArray(value)) return '[' + value.map(jsonbText).join(', ') + ']';
+  if (value && typeof value === 'object') {
+    const keys = Object.keys(value).sort((a, b) => (a.length - b.length) || (Buffer.compare(Buffer.from(a), Buffer.from(b))));
+    return '{' + keys.map(key => `${JSON.stringify(key)}: ${jsonbText(value[key])}`).join(', ') + '}';
+  }
+  return JSON.stringify(value);
+}
+function chainHash(prev, row) {
+  const created = new Date(row.created_at).toISOString();
+  const details = row.details == null ? '' : jsonbText(row.details);
+  return crypto.createHash('sha256').update([prev, created, row.actor_id || '', row.action, row.target_type || '', row.target_id || '', details].join('|')).digest('hex');
+}
+function verifyChain(rows) {
+  let prev = 'GENESIS';
+  for (const row of rows) {
+    if (row.prev_hash !== prev || row.row_hash !== chainHash(prev, row)) return { ok: false, brokenAt: row.id };
+    prev = row.row_hash;
+  }
+  return { ok: true };
+}
+
+module.exports = { audit, safeDetails, chainHash, verifyChain, jsonbText };
