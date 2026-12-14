@@ -5,6 +5,7 @@
 (function (root) {
   const SITE = {
     brand: 'BalkanCZ',
+    brandMark: ['Balkan', 'CZ'], // logo u zaglavlju i podnožju: [obični dio, istaknuti dio]. Za jednodijelno ime: ['NovoIme', ''].
 
     // Uključivanje i isključivanje dijelova stranice.
     // chat: AI chat (ikona, prozor, poveznice i /api/chat). Isključen dok se ne odluči drukčije.
