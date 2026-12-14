@@ -37,7 +37,18 @@ module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     const result = await rest('user_roles?select=id,user_id,role,granted_by,granted_at,expires_at&revoked_at=is.null&order=granted_at.desc&limit=500', { as: 'service' });
     if (!result.ok) return fail(res, 502, 'database');
-    return sendJson(res, 200, { ok: true, roles: (result.data || []).filter(row => activeRoles([row]).length) });
+    // Account directory so the screen can pick people by e-mail. Only confirmed accounts can be given a role.
+    let users = [];
+    try {
+      const { url, service } = env();
+      const response = await fetch(`${url}/auth/v1/admin/users?per_page=1000`, { headers: { apikey: service, Authorization: `Bearer ${service}` } });
+      if (response.ok) {
+        const data = await response.json();
+        users = (Array.isArray(data?.users) ? data.users : []).filter(item => item.email && item.email_confirmed_at).map(item => ({ id: item.id, email: item.email }));
+      }
+    } catch { users = []; }
+    const bootstrap = String(process.env.ADMIN_EMAILS || '').split(',').map(item => item.trim().toLowerCase()).filter(Boolean);
+    return sendJson(res, 200, { ok: true, roles: (result.data || []).filter(row => activeRoles([row]).length), users, bootstrap, me: user.id });
   }
 
   if (!rateLimit(res, user.id, 'roles')) return fail(res, 429, 'rate');
