@@ -124,6 +124,7 @@ const fakeFetch = async (input, init = {}) => {
   if(table==='case_status_history'){
     if(actor.role!=='service')return respond(403,{});
     if(method==='POST'){holder.state.history.push(JSON.parse(init.body));return respond(201);}
+    if(method==='GET')return respond(200,page(holder.state.history.filter(row=>matches(row,q)),q));
     return respond(405,{});
   }
   if(table==='user_roles'||table==='audit_log'){

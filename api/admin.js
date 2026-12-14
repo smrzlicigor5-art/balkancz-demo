@@ -63,7 +63,7 @@ async function signedUrl(path) {
 
 async function overview() {
   const [cases, orders, emails] = await Promise.all([
-    rest('cases?select=id,created_at,status,language,name,email,phone,problem,problem_id,description,document_path,document_name,notes,user_id,reply,replied_at&order=created_at.desc&limit=200', { as: 'service' }),
+    rest('cases?select=id,created_at,status,language,name,email,phone,problem,problem_id,description,document_path,document_name,notes,user_id,reply,replied_at,lifecycle_status,payment_status,assigned_to,due_at&order=created_at.desc&limit=200', { as: 'service' }),
     rest('orders?select=*&order=created_at.desc&limit=200', { as: 'service' }),
     userEmails()
   ]);
@@ -73,7 +73,8 @@ async function overview() {
       id: row.id, reference: reference(row.id), created_at: row.created_at, status: row.status, language: row.language,
       name: row.name, email: row.email, phone: row.phone, problem: row.problem, problem_id: row.problem_id,
       description: row.description, document_name: row.document_name, has_document: Boolean(row.document_path),
-      notes: row.notes, reply: row.replied_at ? row.reply : null, replied_at: row.replied_at, owner: row.user_id ? (emails[row.user_id] || 'račun') : null
+      notes: row.notes, reply: row.replied_at ? row.reply : null, replied_at: row.replied_at,
+      lifecycle_status: row.lifecycle_status, payment_status: row.payment_status, assigned_to: row.assigned_to, due_at: row.due_at, owner: row.user_id ? (emails[row.user_id] || 'račun') : null
     })),
     orders: (orders.ok ? orders.data || [] : []).map(row => ({
       id: row.id, reference: reference(row.id), created_at: row.created_at, status: row.status, service: row.service,
