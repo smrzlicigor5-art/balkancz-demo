@@ -18,6 +18,9 @@ Legenda: ✅ gotovo i testirano · 🟡 postoji djelomično · ⬜ nije započet
 | 9 – AI Auditor | ⬜ | Ne postoji. |
 | 10 – Dokumenti i pravila | 🟡 | `MASTER_PLAN.md`, `PERMISSIONS_MATRIX.md`, ovaj dokument napisani (prijedlog). |
 
+### Faza 4b – plaćanje bankovnim QR-om (grana `faza4b-qr-placanje`)
+Odluka vlasnika: prvo QR (bez pružatelja i provizije), kartice kasnije. Gotovo i testirano (5 testova): `api/_qr.js` – provjera IBAN-a, SPD tekst za QR (iznos iz cijelih brojeva), varijabilni simbol, čitanje izvoda (CSV, stupci po imenu, čita se samo datum, iznos, valuta i VS – imena i računa protustranke se ne zadržavaju), uparivanje uplata (potvrđuje se samo točan iznos, valuta i simbol; ostalo ide na provjeru), migracija `20261214130000_qr_payments.sql` (samo datoteka). **Nije gotovo:** endpoint za učitavanje izvoda (samo super admin + MFA, preko postojećeg motora plaćanja), prikaz QR koda u sučelju, format stvarnog izvoda Raiffeisenbank (treba primjer s prekrivenim podacima), račun/IBAN u varijabli okoline postavlja vlasnik sam. **Uvjet za stvarnu naplatu:** poslovni račun i registrirana djelatnost (IČO); privatni račun samo za testne uplate vlastitih malih iznosa.
+
 ## Testovi (osnova)
 
 - `node --test tests/*.test.js`: sve prolazi (API, predlošci, katalog, brend, RBAC).
