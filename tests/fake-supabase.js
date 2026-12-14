@@ -4,7 +4,7 @@ const USERS = { tokA: { id: 'aaaaaaaa-0000-4000-8000-000000000001', email: 'ana@
 const SERVICE = 'service-key';
 
 function freshState(migrated) {
-  return { migrated, gdprMigrated: migrated, deletedUsers: new Set(), dataRequests: [], userRoles: [], audit: [], history: [], failAudit: false, extraTables: false, extra: { gdpr_requests: [], consents: [], notification_log: [] }, cases: [], orders: [], files: new Set(), mails: [], telegram: [], failTelegram: false, failMail: false };
+  return { migrated, gdprMigrated: migrated, deletedUsers: new Set(), dataRequests: [], userRoles: [], audit: [], history: [], payments: [], paymentEvents: [], refunds: [], failAudit: false, extraTables: false, extra: { gdpr_requests: [], consents: [], notification_log: [] }, cases: [], orders: [], files: new Set(), mails: [], telegram: [], failTelegram: false, failMail: false };
 }
 const holder = { state: freshState(false) };
 
@@ -120,6 +120,30 @@ const fakeFetch = async (input, init = {}) => {
     const rows=holder.state.extra[table];
     if(method==='GET')return respond(200,page(rows.filter(row=>matches(row,q)),q));
     if(method==='DELETE')return respond(200,removeRows(rows,q));
+  }
+  if(['payments','payment_events','refunds'].includes(table)){
+    if(actor.role!=='service')return respond(403,{});
+    const rows=holder.state[table==='payment_events'?'paymentEvents':table];
+    if(method==='GET')return respond(200,page(rows.filter(row=>matches(row,q)),q));
+    if(method==='DELETE'){if(holder.state.failEventDelete)return respond(500,{});return respond(200,removeRows(rows,q));}
+    if(method==='POST'){
+      const row={id:require('node:crypto').randomUUID(),created_at:new Date().toISOString(),refunded_minor:0,...JSON.parse(init.body)};
+      if(table==='payment_events'&&rows.some(r=>r.provider===row.provider&&r.event_id===row.event_id))return respond(409,{code:'23505'});
+      if(table==='refunds'&&rows.some(r=>r.payment_id===row.payment_id&&r.provider_ref===row.provider_ref))return respond(409,{code:'23505'});
+      if(table==='payments'&&rows.some(r=>r.order_id===row.order_id&&r.status==='pending'))return respond(409,{code:'23505'});
+      rows.push(row);return respond(201,[row]);
+    }
+    if(method==='PATCH'){
+      const body=JSON.parse(init.body);const found=rows.filter(row=>matches(row,q));
+      for(const row of found){
+        if(table==='payments'){
+          for(const key of ['amount_minor','currency','order_id','provider'])if(key in body&&body[key]!==row[key])return respond(400,{message:'locked'});
+          if(body.status==='paid'&&holder.state.payments.some(o=>o!==row&&o.order_id===row.order_id&&['paid','partially_refunded','disputed'].includes(o.status)))return respond(409,{code:'23505'});
+        }
+        Object.assign(row,body);
+      }
+      return respond(200,found);
+    }
   }
   if(table==='case_status_history'){
     if(actor.role!=='service')return respond(403,{});
