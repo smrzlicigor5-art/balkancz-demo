@@ -28,6 +28,23 @@ create or replace function public.audit_log_immutable() returns trigger language
 begin
   raise exception 'audit_log is append-only';
 end $$;
+-- Postojeći zapisi (nastali prije lanca) dobivaju hasheve istim redom, prije nego se uključi zaštita od izmjena.
+do $$
+declare r record; prev text := 'GENESIS'; h text;
+begin
+  for r in select * from public.audit_log order by id loop
+    if r.row_hash is null then
+      h := encode(extensions.digest(
+        prev || '|' || to_char(r.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') || '|' || coalesce(r.actor_id::text,'') || '|' || r.action || '|' ||
+        coalesce(r.target_type,'') || '|' || coalesce(r.target_id,'') || '|' || coalesce(r.details::text,''), 'sha256'), 'hex');
+      update public.audit_log set prev_hash = prev, row_hash = h where id = r.id;
+      prev := h;
+    else
+      prev := r.row_hash;
+    end if;
+  end loop;
+end $$;
+
 drop trigger if exists audit_log_immutable on public.audit_log;
 create trigger audit_log_immutable before update or delete on public.audit_log for each row execute function public.audit_log_immutable();
 drop trigger if exists audit_log_no_truncate on public.audit_log;

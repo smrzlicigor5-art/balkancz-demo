@@ -30,6 +30,8 @@ revoke insert, update, delete on public.user_roles from anon, authenticated;
 create or replace function public.rbac_guard() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if tg_op = 'DELETE' then
+    -- Dopušteno samo kad je korisnik već obrisan (GDPR brisanje računa briše uloge kaskadno).
+    if not exists (select 1 from auth.users where id = old.user_id) then return old; end if;
     raise exception 'user_roles rows cannot be deleted; revoke instead';
   end if;
   if new.user_id <> old.user_id or new.role <> old.role or new.granted_by is distinct from old.granted_by or new.granted_at <> old.granted_at then
