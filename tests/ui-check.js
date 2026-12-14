@@ -42,7 +42,7 @@ async function newPage(browser, { width = 375, height = 812, token, experts } = 
     await page.click('[data-lang="hr"]');
     check('home h1 (HR)', (await page.textContent('h1')).includes('Praktičan portal za ljude s Balkana koji svoj život grade u Češkoj.'));
     check('six quick actions', await page.locator('[data-testid="quick-help"] button').count() === 6);
-    for (const lang of ['sr','bs','hr','mk','ro','uk','en']) {
+    for (const lang of ['sr','bs','hr','mk','ro','uk','cs','en']) {
       await page.click(`[data-lang="${lang}"]`);
       check(`no fictional experts (${lang})`, !/Jelena|Draško|Amira|Verificirani stručnjak|Verifikovani stručnjak|Верифіковани|Верифициран|Верификуван стручњак|Перевірений фахівець|Specialist verificat|Verified expert/i.test(await page.locator('body').innerText()));
     }
@@ -85,7 +85,7 @@ async function newPage(browser, { width = 375, height = 812, token, experts } = 
     await page.click('[data-testid="visas-cta-free"]');
     check('visas: apply while logged out opens registration (existing flow)', await page.waitForSelector('#auth-title', { timeout: 5000 }).then(() => true, () => false));
     await page.keyboard.press('Escape');
-    for (const lang of ['sr', 'bs', 'mk', 'ro', 'uk', 'en']) {
+    for (const lang of ['sr', 'bs', 'mk', 'ro', 'uk', 'cs', 'en']) {
       await page.evaluate(code => localStorage.setItem('balkancz-lang', code), lang);
       await page.goto(`${BASE}/?view=visas`, { waitUntil: 'networkidle' });
       check(`visas: renders in ${lang}`, (await page.textContent('[data-testid="visas-title"]')).length > 20 && (await page.$$('[data-testid="b2b-section"] [data-testid="service-row"]')).length === 15);

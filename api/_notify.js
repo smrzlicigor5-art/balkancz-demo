@@ -11,6 +11,7 @@ const TEXT = {
     mk: ref => ({ subject: `BalkanCZ – Одговор на барањето ${ref}`, text: `BalkanCZ – Одговорот на твоето барање ${ref}.\n\nОдговорот е достапен во твојот BalkanCZ профил. (Мој профил → Мои барања).` }),
     ro: ref => ({ subject: `BalkanCZ – Răspuns la cerere ${ref}`, text: `BalkanCZ – Răspunsul la cererea ta ${ref}.\n\nRăspunsul este disponibil în contul tău BalkanCZ. (Contul meu → Cererile mele).` }),
     uk: ref => ({ subject: `BalkanCZ – Відповідь на запит ${ref}`, text: `BalkanCZ – Відповідь на твій запит ${ref}.\n\nВідповідь доступна у твоєму обліковому записі BalkanCZ. (Мій обліковий запис → Мої запити).` }),
+    cs: ref => ({ subject: `BalkanCZ – Odpověď na dotaz ${ref}`, text: `BalkanCZ – Odpověď na váš dotaz ${ref}.\n\nOdpověď je připravena ve vašem účtu BalkanCZ (Můj účet → Moje dotazy).` }),
     en: ref => ({ subject: `BalkanCZ – Reply to request ${ref}`, text: `BalkanCZ – Reply to your request ${ref}.\n\nYour reply is available in your BalkanCZ account. (My account → My requests).` })
   },
   case: {
@@ -37,6 +38,10 @@ const TEXT = {
     uk: ref => ({
       subject: `BalkanCZ – ми отримали запит ${ref}`,
       text: `Вітаємо,\n\nми отримали твій запит із номером ${ref}. Ми його переглянемо і зв'яжемося з тобою через e-mail або WhatsApp.\n\nПерша оцінка листа від установи безкоштовна. Для додаткової допомоги ти спершу отримаєш обсяг роботи й ціну.\n\nBalkanCZ`
+    }),
+    cs: ref => ({
+      subject: `BalkanCZ – přijali jsme váš dotaz ${ref}`,
+      text: `Dobrý den,\n\npřijali jsme váš dotaz s číslem ${ref}. Posoudíme ho a ozveme se vám e-mailem nebo přes WhatsApp.\n\nPrvní posouzení dopisu od úřadu je zdarma. U další pomoci nejprve dostanete rozsah práce a cenu.\n\nBalkanCZ`
     }),
     en: ref => ({
       subject: `BalkanCZ – we received your request ${ref}`,
@@ -68,6 +73,10 @@ const TEXT = {
       subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – замовлення ${ref} підтверджено`,
       text: `Вітаємо,\n\nтвоє замовлення з номером ${ref} підтверджено${demo ? ' (демо-режим, нічого не стягнуто)' : ''}. Пояснення з'явиться у твоєму обліковому записі BalkanCZ, коли буде готове.\n\nBalkanCZ`
     }),
+    cs: (ref, demo) => ({
+      subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – objednávka ${ref} je potvrzena`,
+      text: `Dobrý den,\n\nvaše objednávka s číslem ${ref} je potvrzena${demo ? ' (ukázkový režim, nic nebylo účtováno)' : ''}. Vysvětlení najdete ve svém účtu BalkanCZ, jakmile bude hotovo.\n\nBalkanCZ`
+    }),
     en: (ref, demo) => ({
       subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – order ${ref} confirmed`,
       text: `Hello,\n\nyour order number ${ref} is confirmed${demo ? ' (demo mode, nothing was charged)' : ''}. You will find the explanation in your BalkanCZ account when it is ready.\n\nBalkanCZ`
@@ -98,6 +107,10 @@ const TEXT = {
       subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – пояснення до замовлення ${ref} готове`,
       text: `Вітаємо,\n\nпояснення до твого замовлення ${ref} готове. Воно у твоєму обліковому записі BalkanCZ (Мій обліковий запис → Мої замовлення).\n\nBalkanCZ`
     }),
+    cs: (ref, demo) => ({
+      subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – vysvětlení k objednávce ${ref} je hotovo`,
+      text: `Dobrý den,\n\nvysvětlení k vaší objednávce ${ref} je hotovo. Najdete ho ve svém účtu BalkanCZ (Můj účet → Moje objednávky).\n\nBalkanCZ`
+    }),
     en: (ref, demo) => ({
       subject: `${demo ? '[DEMO] ' : ''}BalkanCZ – the explanation for order ${ref} is ready`,
       text: `Hello,\n\nthe explanation for your order ${ref} is ready. You will find it in your BalkanCZ account (My account → My orders).\n\nBalkanCZ`
@@ -111,6 +124,7 @@ const TEXT = {
     mk: ref => ({ subject: `BalkanCZ – барање за бришење на сметка ${ref}`, text: `Го примивме барањето за бришење на твојата BalkanCZ сметка (број ${ref}).\n\nБришењето го извршуваме најдоцна во рок од 30 дена. Додека барањето чека, можеш да го откажеш во сметката (Мојата сметка → Моите податоци).\n\nАко барањето не си го испратил/а ти, веднаш смени ја лозинката и откажи го барањето во сметката.` }),
     ro: ref => ({ subject: `BalkanCZ – cerere de ștergere a contului ${ref}`, text: `Am primit cererea de ștergere a contului tău BalkanCZ (număr ${ref}).\n\nȘtergerea se face cel târziu în 30 de zile. Cât timp cererea este în așteptare, o poți anula în cont (Contul meu → Datele mele).\n\nDacă nu ai trimis tu cererea, schimbă imediat parola și anulează cererea în cont.` }),
     uk: ref => ({ subject: `BalkanCZ – запит на видалення облікового запису ${ref}`, text: `Ми отримали запит на видалення твого облікового запису BalkanCZ (номер ${ref}).\n\nВидалення виконуємо не пізніше ніж за 30 днів. Поки запит очікує, ти можеш скасувати його в обліковому записі (Мій обліковий запис → Мої дані).\n\nЯкщо запит надсилав не ти, негайно зміни пароль і скасуй запит в обліковому записі.` }),
+    cs: ref => ({ subject: `BalkanCZ – žádost o smazání účtu ${ref}`, text: `Přijali jsme žádost o smazání vašeho účtu BalkanCZ (číslo ${ref}).\n\nSmazání provedeme nejpozději do 30 dnů. Dokud žádost čeká, můžete ji zrušit ve svém účtu (Můj účet → Moje údaje).\n\nPokud jste žádost neposlali vy, ihned změňte heslo a zrušte žádost v účtu.` }),
     en: ref => ({ subject: `BalkanCZ – account deletion request ${ref}`, text: `We received a request to delete your BalkanCZ account (reference ${ref}).\n\nWe complete deletions within 30 days. While the request is pending you can cancel it in your account (My account → My data).\n\nIf you did not send this request, change your password now and cancel the request in your account.` })
   },
   delete_done: {
@@ -120,6 +134,7 @@ const TEXT = {
     mk: ref => ({ subject: `BalkanCZ – сметката е избришана ${ref}`, text: `Твојата BalkanCZ сметка и поврзаните барања, одговори и документи се избришани (барање ${ref}).\n\nЗаконски задолжителните сметководствени податоци за платените нарачки, ако постојат, ги чуваме во минимален облик без твоите лични податоци.` }),
     ro: ref => ({ subject: `BalkanCZ – contul a fost șters ${ref}`, text: `Contul tău BalkanCZ și cererile, răspunsurile și documentele asociate au fost șterse (cererea ${ref}).\n\nDatele contabile obligatorii legal pentru comenzile plătite, dacă există, le păstrăm în formă minimă, fără datele tale personale.` }),
     uk: ref => ({ subject: `BalkanCZ – обліковий запис видалено ${ref}`, text: `Твій обліковий запис BalkanCZ та пов'язані запити, відповіді й документи видалено (запит ${ref}).\n\nОбов'язкові за законом бухгалтерські дані про оплачені замовлення, якщо вони є, ми зберігаємо в мінімальному вигляді без твоїх персональних даних.` }),
+    cs: ref => ({ subject: `BalkanCZ – účet byl smazán ${ref}`, text: `Váš účet BalkanCZ a související dotazy, odpovědi a dokumenty byly smazány (žádost ${ref}).\n\nÚčetní údaje o placených objednávkách, které ukládá zákon, pokud existují, uchováváme v minimální podobě bez vašich osobních údajů.` }),
     en: ref => ({ subject: `BalkanCZ – account deleted ${ref}`, text: `Your BalkanCZ account and the related requests, replies and documents have been deleted (reference ${ref}).\n\nAccounting records of paid orders that the law requires us to keep, if any, are retained in minimal form without your personal data.` })
   }
 };
