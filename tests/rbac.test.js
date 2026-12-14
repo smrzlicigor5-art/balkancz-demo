@@ -126,3 +126,24 @@ test('roles: a user with a granted role is recognised by the server, expired rol
   assert.deepEqual(await R.rolesOf({ id: OWNER, email: 'Vlasnik@Example.test', confirmed: true }, fetchRows), ['super_admin']);
   assert.deepEqual(await R.rolesOf({ id: OWNER, email: 'Vlasnik@Example.test', confirmed: false }, fetchRows), []);
 });
+
+test('rbac screen: GET returns the confirmed account directory, bootstrap admins and own id (never to non-admins)', async () => {
+  const roles = setup();
+  const listed = await call(roles, { method: 'GET', token: ADMIN_AAL2 });
+  assert.equal(listed.status, 200);
+  const emails = listed.body.users.map(item => item.email.toLowerCase());
+  assert.ok(emails.includes('ana@example.test'));
+  assert.ok(!emails.includes('nepotvrden@example.test'), 'unconfirmed accounts cannot be given a role');
+  assert.deepEqual(listed.body.bootstrap, ['vlasnik@example.test']);
+  assert.equal(listed.body.me, OWNER);
+  assert.equal((await call(roles, { method: 'GET', token: 'tokA' })).status, 403);
+});
+
+test('admin UI: roles tab does not offer super_admin and requires an expiry for external experts', () => {
+  const fs = require('node:fs');
+  const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  const line = html.split('\n').find(l => l.includes('const GRANTABLE_ROLES'));
+  assert.ok(!line.includes('super_admin'));
+  assert.match(html, /required=\{form\.role === 'external_expert'\}/);
+  assert.match(html, /\['roles', 'Uloge'\]/);
+});
