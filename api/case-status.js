@@ -40,6 +40,12 @@ module.exports = async function handler(req, res) {
   if (!visible) { await audit(user, 'case.denied', 'case', caseId, { reason: 'not_found_or_unassigned' }); return fail(res, 404, 'not_found'); }
   const actor = { id: user.id, roles };
 
+  if (body.action === 'history') {
+    const rows = await rest(`case_status_history?select=id,created_at,from_status,to_status,actor_id,note&case_id=eq.${caseId}&order=created_at.asc&limit=100`, { as: 'service' });
+    if (!rows.ok) return fail(res, 502, 'database');
+    return sendJson(res, 200, { ok: true, history: rows.data || [] });
+  }
+
   if (body.action === 'status') {
     const to = String(body.status || '');
     const rule = checkTransition({ actor, kase, to });

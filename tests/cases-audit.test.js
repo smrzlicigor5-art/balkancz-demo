@@ -143,3 +143,30 @@ test('audit details: non-integer numbers become text so SQL and JS hashes agree'
   const hash = chainHash('GENESIS', { created_at: '2026-12-14T12:34:56.789987+00:00', actor_id: 'u1', action: 'case.status', target_type: 'case', target_id: '42', details: { b: 1, a: [1, 2, { zz: 'x y', k: null }], ccc: 'č ž', dd: true, e: 1 } });
   assert.equal(hash, '1085eaa50fae3b6b16df3261367e4df5593584312f9ea6605cabef5876f6d374');
 });
+
+test('cases endpoint: history can be read by staff who can see the case, others get not_found', async () => {
+  const handler = setup();
+  state.cases.push(kase(CASE, { lifecycle_status: 'ASSIGNED', payment_status: 'paid', assigned_to: A }));
+  state.userRoles.push(role(A, 'collaborator'));
+  assert.equal((await call(handler, ADMIN_AAL2, { action: 'status', case_id: CASE, status: 'IN_PROGRESS', note: 'start' })).status, 200);
+  const owner = await call(handler, ADMIN_AAL2, { action: 'history', case_id: CASE });
+  assert.equal(owner.status, 200);
+  assert.deepEqual(owner.body.history.map(row => row.to_status), ['IN_PROGRESS']);
+  state.cases.push(kase(CASE2, { lifecycle_status: 'ASSIGNED', payment_status: 'paid', assigned_to: B }));
+  state.userRoles.push(role(A, 'collaborator'));
+  const other = await call(handler, 'tokA', { action: 'history', case_id: CASE2 });
+  assert.equal(other.status, 404);
+  assert.equal((await call(handler, 'tokA', { action: 'history', case_id: CASE })).status, 200);
+});
+
+test('admin UI: phase choices offered by the page match the server rules (minus payment-managed phases)', () => {
+  const fs = require('node:fs');
+  const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  const line = html.split('\n').find(l => l.includes('const LIFECYCLE_NEXT = '));
+  const next = Function(`return (${line.slice(line.indexOf('{'), line.lastIndexOf('}') + 1)})`)();
+  for (const [from, list] of Object.entries(C.TRANSITIONS)) {
+    const allowed = list.filter(to => !C.PAYMENT_MANAGED.includes(to));
+    assert.deepEqual((next[from] || []).filter(to => !allowed.includes(to)), [], `${from}: page offers a phase the server forbids`);
+  }
+  assert.deepEqual(Object.keys(next).sort(), [...C.STATUSES].sort());
+});
