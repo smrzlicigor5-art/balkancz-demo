@@ -16,7 +16,7 @@ function fail(res, status, code) {
 
 const SERVICE_LABEL = { payslip: 'Objašnjenje platne liste', contract: 'Objašnjenje ugovora o radu' };
 
-module.exports = async function handler(req, res) {
+async function demoPay(req, res) {
   if (req.method !== 'POST') return fail(res, 405, 'method');
   if (paymentsMode() !== 'demo') return fail(res, 403, 'payments_unavailable');
   if (!env().url || !env().service) return fail(res, 503, 'not_configured');
@@ -65,4 +65,35 @@ module.exports = async function handler(req, res) {
     console.error('order-pay: error', error?.name || 'unknown');
     return fail(res, 502, 'database');
   }
+}
+
+// This one function also serves the payment engine (Vercel Hobby allows only 12 functions):
+//   /api/order-pay                  -> demo payment confirmation (above)
+//   /api/payment-create             -> rewritten to ?op=payment-create
+//   /api/payment-webhook            -> rewritten to ?op=payment-webhook (signature is computed over the raw body)
+// The body parser is off for the whole function; the raw text is read here and parsed for everything but the webhook.
+function readBody(req) {
+  return new Promise(resolve => {
+    let data = '';
+    req.on?.('data', chunk => { data += chunk; if (data.length > 200000) { data = null; resolve(null); } });
+    req.on?.('end', () => resolve(data));
+    req.on?.('error', () => resolve(null));
+    if (!req.on) resolve('');
+  });
+}
+module.exports = async function handler(req, res) {
+  let op = req.query?.op;
+  if (!op) { try { op = new URL(req.url || '/', 'http://x').searchParams.get('op'); } catch { op = null; } }
+  if (req.body === undefined && typeof req.rawBody !== 'string') {
+    const raw = await readBody(req);
+    if (raw === null) return fail(res, 413, 'too_large');
+    req.rawBody = raw;
+    try { req.body = raw ? JSON.parse(raw) : {}; } catch { req.body = op === 'payment-webhook' ? undefined : {}; }
+  }
+  if (op === 'payment-create') return require('./_payment_create')(req, res);
+  if (op === 'payment-webhook') return require('./_payment_webhook')(req, res);
+  return demoPay(req, res);
 };
+module.exports.config = { api: { bodyParser: false } };
+module.exports.demoPay = demoPay;
+
