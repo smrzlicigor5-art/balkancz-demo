@@ -57,6 +57,7 @@ Pravilo: naplata, AI asistent i posredovanje pri zapošljavanju ostaju isključe
 | A5.2 | Brisanje probnih računa (`misterflik@…`, `nemamposla+probni1@…`); tuđe račune ne diramo | [T] „ok“ za brisanje | Postoje | ☐ |
 | A5.3 | `node tests/ui-check.js` pokrenuo Igor | [T] | Nije pokrenuto | ☐ |
 | A5.4 | Pravi kontakt za podršku i pregled upita (tko odgovara, koliko brzo) | [T] | Nije definirano | ☐ |
+| A5.5 | **Mapa `docs/` se poslužuje javno** (provjereno 15. 12.: `balkanis.eu/docs/PRAVNIK_UVJETI.md` vraća sadržaj; `.vercelignore` isključuje samo `tests`, `supabase`, `NASTAVAK.md`). Prije spajanja grane odlučiti: dodati `docs` u `.vercelignore` ili pravne dokumente (audit, pravilnik, opseg, dokument za odvjetnika) držati izvan javno dostupne mape. Inače bi interna pravna analiza bila dostupna svakome tko zna adresu | [T] odluka, [C] izmjena | **Otvoreno; nije mijenjano** (zabranjena promjena konfiguracije bez odobrenja) | ☐ |
 
 ## B. Prije aktivacije naplate
 
