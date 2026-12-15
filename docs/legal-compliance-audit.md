@@ -2,22 +2,31 @@
 
 Datum: 15. 12. 2026. · Status: **nacrt za pregled vlasnika i češkog odvjetnika** · Ovo nije pravno mišljenje.
 
-**Dopuna:** nakon 2. faze (`docs/legal-audit-phase2.md`) vrijedi ispravljen popis P1 izmjena po jezicima; posebno su dodani rumunjski Uvjeti (nedostaju točke 11–13) i zamjena riječi „procjena/posouzení“, koje ovaj prvi dokument nije dovoljno isticao.
+> **POVIJESNI DOKUMENT (stanje PRIJE implementacije, 15. 12. 2026.).** Ovo je prvi audit. Brojke, „staro → novo“ tablica i popis prioriteta opisuju stanje **prije** izmjena. Sadašnje stanje je u `docs/legal-audit-phase2.md` (ispravci i provedene izmjene), `docs/legal-service-scopes.md` (opseg 120 usluga), `docs/launch-checklist.md` (obaveze) i `docs/podklad-pro-advokata.cs.md` (pitanja za odvjetnika).
+>
+> | | Prvi audit (prije) | Sadašnje stanje (grana `faza9-pravni-audit`) |
+> |---|---|---|
+> | Klasifikacija 120 usluga | 24 GREEN, 69 YELLOW, 27 ORANGE, 0 RED | 24 GREEN, 89 YELLOW, 7 ORANGE (23, 44, 50, 51, 103, 105, 120), 0 RED; **preliminarno** |
+> | Usluge 5 i 23 | tretirane kao „nejasne“ | postoje na službenim stranicama (MZV; MUP/IPC); br. 5 YELLOW uvjetno, br. 23 ORANGE (vidi phase2, točka 0.1) |
+> | Tekstovi (riječi „procjena/analiza/pregled“) | prijedlog | **provedeno na grani**, ne na produkciji (`main`/balkanis.eu nepromijenjeni) |
+> | Rumunjski Uvjeti | 10 točaka (nedostaju 11–13) | 13 točaka (na grani) |
+> | Opis opsega usluga | ne postoji | `docs/legal-service-scopes.md` (interno) |
+> | Podaci o pružatelju, živnost, obor | nepoznato | **i dalje otvoreno** (obaveza vlasnika) |
 
-U ovoj fazi nije mijenjano ništa na stranici, u cijenama, bazi, prijavi ni poslovnom modelu. Svi prijedlozi izmjena su samo prijedlozi i čekaju tvoje odobrenje.
+U ovoj fazi (prvi audit) nije mijenjano ništa na stranici. Prijedlozi iz točaka 6 i 8 su kasnije provedeni na grani nakon odobrenja vlasnika; tamo gdje se razlikuju od ovog teksta, vrijedi phase2.
 
 ## 0. Sažetak
 
 - Stranica je pravno već dobro postavljena: jasno kaže da nije odvjetnički ured, da ne zastupa, da ne jamči ishod, a AI savjetnik je isključen. Većina rizika nije u strukturi, nego u **nekoliko riječi** i u **nekoliko usluga čiji opseg treba zapisati**.
-- Od 120 usluga: **24 GREEN, 69 YELLOW, 27 ORANGE, 0 RED**. Nijednu uslugu nije trebalo brisati. RED nema po nazivu, ali postaje RED čim se izvede izvan opsega (npr. zastupanje, pisanje argumentacije, procjena uvjeta).
+- Od 120 usluga (**stanje prvog audita, zastarjelo; sadašnje je 24 / 89 / 7 / 0 – vidi tablicu na vrhu**): **24 GREEN, 69 YELLOW, 27 ORANGE, 0 RED**. Nijednu uslugu nije trebalo brisati. RED nema po nazivu, ali postaje RED čim se izvede izvan opsega (npr. zastupanje, pisanje argumentacije, procjena uvjeta).
 - Najvažnije: (1) provjeriti živnost i oboru; (2) zamijeniti nekoliko riječi koje sugeriraju savjet („analiza“, „procjena slučaja“, „pregled ugovora“, „sljedeći korak“, „priprema odgovora“); (3) zapisati opseg usluga u interni pravilnik (`docs/legal-service-boundaries.md`).
 - Izvori koje si naveo **ne znače sve što bi se moglo pročitati**: Pl. ÚS 30/21 se ne odnosi na obor 70, a obor 70 ima uži sadržaj od „administrativne pomoći strancima“. Detalji u točki 2.
 
-## 1. Trenutačno stanje produkcijske stranice
+## 1. Stanje produkcijske stranice prije implementacije
 
 Pregledano: repozitorij (`main`, objavljeno na https://balkanis.eu), hrvatski izvornik svih tekstova, katalog usluga, uvjeti, privatnost, obrazac za upit. Na živoj stranici posebno provjereno: uvjeti i stranica Vize na srpskom, te uvjeti na engleskom. Ostali jezici su prijevodi hrvatskog izvornika; značenje je isto, ali riječ po riječ nisam ih sve ručno prošao (vidi točku 10, „Što nisam provjerio“).
 
-- Katalog „Vize i boravak“: 120 usluga u 10 kategorija s cijenama „od …“. Katalog sadrži samo **nazive i cijene**, nema opisa po usluzi. To znači da opseg svake usluge nigdje nije zapisan.
+- Katalog „Vize i boravak“: 120 usluga u 10 kategorija s cijenama „od …“. Katalog sadrži samo **nazive i cijene**, nema opisa po usluzi. Opseg usluga u to vrijeme nije bio zapisan; sada je zapisan interno u `docs/legal-service-scopes.md` (klijentu nije vidljiv).
 - Besplatno: prvo objašnjenje dopisa ureda; službeni obrasci se samo povezuju.
 - Plaćeno (fiktivne cijene, naplata isključena): objašnjenje platne liste i ugovora o radu; dodatna pomoć.
 - AI savjetnik („Digitalni Znalac“): isključen (`features.chat: false`), tekstovi postoje u kodu ali se ne prikazuju.
@@ -242,9 +251,9 @@ Samo ono što sam stvarno vidio u kodu ili na stranici.
 7. **Suradnici nemaju pisana pravila** što smiju reći klijentu. Rješenje: `docs/legal-service-boundaries.md`.
 8. **B2B usluge obrađuju osobne podatke zaposlenika** (evidencija, praćenje isteka) bez ugovora o obradi podataka (poslodavac–Balkanis). Nije pravno savjetovanje, ali je pravno pitanje.
 
-## 6. Predložene izmjene teksta (staro → novo)
+## 6. Predložene izmjene teksta (staro → novo) – provedene na grani, ne na produkciji
 
-Princip: zadržati prirodan, razumljiv i komercijalno privlačan jezik. Mijenja se samo ono što bi moglo zvučati kao pravna procjena. Hrvatski tekst; svaki prijedlog vrijedi i za druge jezike (traje prijevod).
+Princip: zadržati prirodan, razumljiv i komercijalno privlačan jezik. Mijenja se samo ono što bi moglo zvučati kao pravna procjena. Hrvatski tekst; svaki prijedlog vrijedi i za druge jezike. **Status:** P1 redovi provedeni su u svih 8 jezika na grani `faza9-pravni-audit`; konačni izrazi mogu se razlikovati od ovdje predloženih (npr. „sljedeći korak“ je zadržan uz vezu na dopis/službene upute). Vrijedi stvarni tekst u `index.html`, `i18n/*.js`, `catalog.js`.
 
 | Gdje | Staro | Novo | Prioritet |
 |---|---|---|---|
@@ -266,7 +275,7 @@ Princip: zadržati prirodan, razumljiv i komercijalno privlačan jezik. Mijenja 
 
 Ne mijenja se: dizajn, cijene, kategorije, struktura, naslov Balkanis, ni Uvjeti točke 3, 4, 9, 12 (već su dobre). Riječ „procjena“ ostaje tamo gdje je već opisana kao „informativna procjena“ (naziv usluge u katalogu).
 
-## 7. Pitanja za češkog odvjetnika
+## 7. Pitanja za češkog odvjetnika (prvi popis; mjerodavna je konačna lista od 12 pitanja u `docs/podklad-pro-advokata.cs.md`)
 
 Ne odgovaram na njih; to su pravna pitanja.
 
@@ -285,7 +294,7 @@ Ne odgovaram na njih; to su pravna pitanja.
 
 ## 8. Prioriteti implementacije
 
-**P1 (prije pokretanja 23. 12., nakon tvog odobrenja):**
+**P1 (prije pokretanja 23. 12.) – status: točke 2–5 provedene na grani; točka 1 (podaci pružatelja, živnost, obor) ČEKA vlasnika; spajanje na `main` čeka odobrenje:**
 1. Upisati podatke pružatelja i potvrditi živnost i obor (ti).
 2. Jedna nova rečenica u Općim uvjetima cjenika (točka 6, red „Katalog“).
 3. Zamijeniti „analiza“ i „pregled ugovora“ (točka 6: P1 redovi).
@@ -296,7 +305,7 @@ Ne odgovaram na njih; to su pravna pitanja.
 
 **P3 (po odgovoru odvjetnika):** konačni nazivi i opisi po kategoriji; eventualni kratki opis opsega uz svaku kategoriju u katalogu.
 
-## 9. Datoteke koje bi trebalo mijenjati (kad odobriš)
+## 9. Datoteke koje su trebale biti mijenjane (izmijenjene na grani; popis stvarno izmijenjenih datoteka je u završnom izvješću faze 9)
 
 - `index.html`: hrvatski izvornik i rumunjski tekstovi (naslovna, situacije, Uvjeti točka 5, partneri).
 - `i18n/sr.js`, `bs.js`, `mk.js`, `uk.js`, `cs.js`, `en.js`: prijevodi istih ključeva.
@@ -309,5 +318,5 @@ Ne odgovaram na njih; to su pravna pitanja.
 - Nisam provjerio **ni jednu odredbu osim** onih citiranih u točki 2, i to preko ČAK-a i stručnih izvora, ne preko izvorne zbirke zakona. Nisam provjerio zakon o poreznom savjetovanju, zákon o zaměstnanosti ni zákon o pobytu cizinců.
 - Nisam utvrdio ima li Balkanis **živnostenské oprávnění** i koje.
 - Uvjete i vize sam prošao na živoj stranici na srpskom, uvjete na engleskom. Ostale jezične verzije nisam čitao tekst po tekst; temelje se na hrvatskom izvorniku.
-- Klasifikacija je **moja prosudba na temelju naziva usluge** (katalog nema opisa). Čim se napiše opis, neke usluge se mogu premjestiti u drugu klasu.
+- Klasifikacija je **moja prosudba**. U prvom auditu temeljila se samo na nazivima; u 2. fazi je preispitana prema opisu opsega i službenim stranicama (24 / 89 / 7 / 0) i i dalje je preliminarna.
 - Ovo nije pravno mišljenje i ne zamjenjuje pregled češkog odvjetnika.

@@ -1,8 +1,10 @@
-# Balkanis.eu – pravni audit, 2. faza (provjera prije implementacije)
+# Balkanis.eu – pravni audit, 2. faza (provjera i izvješće o provedenim izmjenama)
 
 Datum: 15. 12. 2026. (ažurirano nakon tvojih korekcija) · Status: **preliminarni nacrt za tvoj pregled i pregled češkog odvjetnika** · Nije pravno mišljenje; klasifikacija je prijedlog, ne konačan pravni stav.
 
 **Ažuriranje (nakon tvojih korekcija):** ispravljene su dvije činjenične pogreške (br. 5 i br. 23 službeno postoje, vidi točku 0.1), odobrene P1 izmjene teksta su **implementirane na grani `faza9-pravni-audit`** u svih 8 jezika (nisu u main ni u produkciji), a opseg svih 120 usluga je u `docs/legal-service-scopes.md`. Cijene, dizajn, funkcije, baza, prijava i sustav upita nisu mijenjani. AI asistent i naplata ostaju isključeni. Nema spajanja grana, pusha ni deploymenta. Dopunjuje `docs/legal-compliance-audit.md` (1. faza).
+
+> **Kako čitati vremenski slijed.** Nalazi u točkama 0–2 i stupci „Postojeće/Staro“ u točkama 3–5 opisuju stanje **prije implementacije** (produkcija i `main`). Retci „Status“, stupci „Novo“ i napomene „implementirano“ opisuju **sadašnje stanje na grani** `faza9-pravni-audit` (nije u `main`, nije objavljeno). Klasifikacija (24 GREEN / 89 YELLOW / 7 ORANGE / 0 RED) je preliminarna. Zbroj ORANGE se razlikuje od prvog audita (27) jer je 20 usluga prešlo u YELLOW nakon definiranja opsega (K1–K4).
 
 ## 0. Sažetak i ispravak prvog audita
 
