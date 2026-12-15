@@ -979,7 +979,7 @@
         },
         "name": {
           "hr": "ICT kartica – premještaj zaposlenika unutar kompanije",
-          "sr": "ICT kartica – premještaj zaposlenika unutar kompanije",
+          "sr": "ICT kartica – premeštaj zaposlenih unutar kompanije",
           "bs": "ICT kartica – premještaj zaposlenika unutar kompanije",
           "mk": "ICT картичка – префрлање на вработен во рамки на компанија",
           "ro": "Card ICT – transfer intra-corporativ",
@@ -2127,7 +2127,7 @@
         },
         "name": {
           "hr": "Konzultacije prije dolaska u Češku",
-          "sr": "Konzultacije prije dolaska u Češku",
+          "sr": "Konsultacije pre dolaska u Češku",
           "bs": "Konzultacije prije dolaska u Češku",
           "mk": "Консултација пред доаѓање во Чешка",
           "ro": "Consultație înainte de sosirea în Cehia",
@@ -2402,7 +2402,7 @@
         },
         "name": {
           "hr": "Administrativna evidencija stranih zaposlenika",
-          "sr": "Administrativna evidencija stranih zaposlenika",
+          "sr": "Administrativna evidencija stranih zaposlenih",
           "bs": "Administrativna evidencija stranih zaposlenika",
           "mk": "Административна евиденција на странски вработени",
           "ro": "Evidența administrativă a angajaților străini",
@@ -2445,7 +2445,7 @@
         },
         "name": {
           "hr": "Organizacija dokumentacije novog zaposlenika",
-          "sr": "Organizacija dokumentacije novog zaposlenika",
+          "sr": "Organizacija dokumentacije novog zaposlenog",
           "bs": "Organizacija dokumentacije novog zaposlenika",
           "mk": "Организација на документација на нов вработен",
           "ro": "Organizarea documentației noului angajat",
@@ -2530,7 +2530,7 @@
         },
         "name": {
           "hr": "Višejezična komunikacija sa zaposlenicima",
-          "sr": "Višejezična komunikacija sa zaposlenicima",
+          "sr": "Višejezična komunikacija sa zaposlenima",
           "bs": "Višejezična komunikacija sa zaposlenicima",
           "mk": "Повеќејазична комуникација со вработени",
           "ro": "Comunicare multilingvă cu angajații",
@@ -2552,7 +2552,7 @@
         },
         "name": {
           "hr": "Vanjska administrativna podrška HR odjelu",
-          "sr": "Spoljna administrativna podrška HR odjelu",
+          "sr": "Spoljna administrativna podrška HR odeljenju",
           "bs": "Vanjska administrativna podrška HR odjelu",
           "mk": "Надворешна административна поддршка за HR одделение",
           "ro": "Suport administrativ extern pentru departamentul HR",
@@ -2574,7 +2574,7 @@
         },
         "name": {
           "hr": "Administrativna pomoć pri onboardingu stranih zaposlenika",
-          "sr": "Administrativna pomoć pri onboardingu stranih zaposlenika",
+          "sr": "Administrativna pomoć pri onboardingu stranih zaposlenih",
           "bs": "Administrativna pomoć pri onboardingu stranih zaposlenika",
           "mk": "Административна помош при воведување на странски вработени",
           "ro": "Ajutor administrativ la integrarea angajaților străini",
@@ -2595,7 +2595,7 @@
         },
         "name": {
           "hr": "Organizacija termina u OAMP-u za zaposlenike",
-          "sr": "Organizacija termina u OAMP-u za zaposlenike",
+          "sr": "Organizacija termina u OAMP-u za zaposlene",
           "bs": "Organizacija termina u OAMP-u za zaposlenike",
           "mk": "Организација на термини во OAMP за вработени",
           "ro": "Organizarea programărilor la OAMP pentru angajați",
@@ -2660,7 +2660,7 @@
         },
         "name": {
           "hr": "Administrativna koordinacija stranih zaposlenika",
-          "sr": "Administrativna koordinacija stranih zaposlenika",
+          "sr": "Administrativna koordinacija stranih zaposlenih",
           "bs": "Administrativna koordinacija stranih zaposlenika",
           "mk": "Административна координација на странски вработени",
           "ro": "Coordonarea administrativă a angajaților străini",
@@ -2768,7 +2768,7 @@
         },
         "employee_month": {
           "hr": "/zaposlenik mjesečno",
-          "sr": "/zaposlenik mesečno",
+          "sr": "/zaposleni mesečno",
           "bs": "/zaposlenik mjesečno",
           "mk": "/вработен месечно",
           "ro": "/angajat pe lună",
@@ -2788,7 +2788,7 @@
         },
         "employee": {
           "hr": "/zaposlenik",
-          "sr": "/zaposlenik",
+          "sr": "/zaposleni",
           "bs": "/zaposlenik",
           "mk": "/вработен",
           "ro": "/angajat",
@@ -2873,7 +2873,7 @@
       },
       "lead": {
         "hr": "Pružamo profesionalnu administrativnu i informativnu pomoć pojedincima, obiteljima, poslodavcima i agencijama, neovisno o mjestu stanovanja ili poslovanja u Češkoj.",
-        "sr": "Pružamo profesionalnu administrativnu i informativnu pomoć pojedincima, porodicema, poslodavcima i agencijama, nezavisno o mestu stanovanja ili poslovanja u Češkoj.",
+        "sr": "Pružamo profesionalnu administrativnu i informativnu pomoć pojedincima, porodicama, poslodavcima i agencijama, nezavisno od mesta stanovanja ili poslovanja u Češkoj.",
         "bs": "Pružamo profesionalnu administrativnu i informativnu pomoć pojedincima, obiteljima, poslodavcima i agencijama, neovisno o mjestu stanovanja ili poslovanja u Češkoj.",
         "mk": "Обезбедуваме професионална административна и информативна помош за поединци, семејства, работодавачи и агенции, независно од местото на живеење или работење во Чешка.",
         "ro": "Oferim ajutor administrativ și informativ profesionist persoanelor, familiilor, angajatorilor și agențiilor, indiferent de locul în care locuiți sau activați în Cehia.",
@@ -3065,7 +3065,7 @@
       },
       "b2bText": {
         "hr": "Pružamo višejezičnu administrativnu podršku poslodavcima, agencijama za zapošljavanje i HR odjelima koji rade sa stranim zaposlenicima na području cijele Češke Republike.",
-        "sr": "Pružamo višejezičnu administrativnu podršku poslodavcima, agencijama za zapošljavanje i HR odjelima koji rade sa stranim zaposlenicima na području cele Češke Republike.",
+        "sr": "Pružamo višejezičnu administrativnu podršku poslodavcima, agencijama za zapošljavanje i HR odeljenjima koji rade sa stranim zaposlenima na području cele Češke Republike.",
         "bs": "Pružamo višejezičnu administrativnu podršku poslodavcima, agencijama za zapošljavanje i HR odjelima koji rade sa stranim zaposlenicima na području cijele Češke Republike.",
         "mk": "Обезбедуваме повеќејазична административна поддршка за работодавачи, агенции за вработување и HR одделенија што работат со странски вработени на територијата на цела Чешка Република.",
         "ro": "Oferim suport administrativ multilingv angajatorilor, agențiilor de recrutare și departamentelor HR care lucrează cu angajați străini pe teritoriul întregii Republici Cehe.",
@@ -3075,7 +3075,7 @@
       },
       "b2bNote": {
         "hr": "Za veći broj zaposlenika, redovitu administrativnu podršku i dugoročnu suradnju izrađujemo individualne poslovne ponude.",
-        "sr": "Za veći broj zaposlenika, redovitu administrativnu podršku i dugoročnu saradnju izrađujemo individualne poslovne ponude.",
+        "sr": "Za veći broj zaposlenih, redovnu administrativnu podršku i dugoročnu saradnju izrađujemo individualne poslovne ponude.",
         "bs": "Za veći broj zaposlenika, redovitu administrativnu podršku i dugoročnu suradnju izrađujemo individualne poslovne ponude.",
         "mk": "За поголем број вработени, редовна административна поддршка и долгорочна соработка изготвуваме индивидуални деловни понуди.",
         "ro": "Pentru un număr mai mare de angajați, suport administrativ regulat și colaborare pe termen lung pregătim oferte de afaceri individuale.",
@@ -3085,7 +3085,7 @@
       },
       "b2bDisclaimer": {
         "hr": "Usluge ne uključuju posredovanje pri zapošljavanju, ustupanje radnika ili regulirano pravno zastupanje.",
-        "sr": "Usluge ne uključuju posredovanje pri zapošljavanju, ustupanje radnika ili regulirano pravno zastupanje.",
+        "sr": "Usluge ne uključuju posredovanje pri zapošljavanju, ustupanje radnika ili regulisano pravno zastupanje.",
         "bs": "Usluge ne uključuju posredovanje pri zapošljavanju, ustupanje radnika ili regulirano pravno zastupanje.",
         "mk": "Услугите не вклучуваат посредување при вработување, отстапување на работници или регулирано правно застапување.",
         "ro": "Serviciile nu includ intermedierea angajării, punerea la dispoziție de personal sau reprezentarea juridică reglementată.",
@@ -3126,7 +3126,7 @@
         },
         {
           "hr": "Konačna cijena ovisi o složenosti slučaja, opsegu posla i potrebnoj dokumentaciji.",
-          "sr": "Konačna cena ovisi o složenosti slučaja, opsegu posla i potrebnoj dokumentaciji.",
+          "sr": "Konačna cena zavisi od složenosti slučaja, opsegu posla i potrebnoj dokumentaciji.",
           "bs": "Konačna cijena ovisi o složenosti slučaja, opsegu posla i potrebnoj dokumentaciji.",
           "mk": "Конечната цена зависи од сложеноста на случајот, обемот на работа и потребната документација.",
           "ro": "Prețul final depinde de complexitatea cazului, de volumul de muncă și de documentele necesare.",
@@ -3146,7 +3146,7 @@
         },
         {
           "hr": "Konačna ponuda dogovara se prije početka pružanja naplatne usluge.",
-          "sr": "Konačna ponuda dogovara se prije početka pružanja naplatne usluge.",
+          "sr": "Konačna ponuda dogovara se pre početka pružanja usluge koja se naplaćuje.",
           "bs": "Konačna ponuda dogovara se prije početka pružanja naplatne usluge.",
           "mk": "Конечната понуда се договора пред почетокот на давањето на услугата што се наплатува.",
           "ro": "Oferta finală se stabilește înainte de începerea prestării serviciului contra cost.",
@@ -3176,7 +3176,7 @@
         },
         {
           "hr": "Regulirano pravno savjetovanje i zastupanje prepušta se ovlaštenim odvjetnicima.",
-          "sr": "Regulirano pravno savjetovanje i zastupanje prepušta se ovlašćenim advokatima.",
+          "sr": "Regulisano pravno savetovanje i zastupanje prepušta se ovlašćenim advokatima.",
           "bs": "Regulirano pravno savjetovanje i zastupanje prepušta se ovlaštenim odvjetnicima.",
           "mk": "Регулираното правно советување и застапување им се препушта на овластени адвокати.",
           "ro": "Consultanța și reprezentarea juridică reglementată sunt lăsate avocaților autorizați.",
@@ -3187,7 +3187,7 @@
       ],
       "draft": {
         "hr": "Nacrt – prije javnog lansiranja potrebna je pravna provjera ponuđenih usluga.",
-        "sr": "Nacrt – prije javnog lansiranja potrebna je pravna provera ponuđenih usluga.",
+        "sr": "Nacrt – pre javnog pokretanja potrebna je pravna provera ponuđenih usluga.",
         "bs": "Nacrt – prije javnog lansiranja potrebna je pravna provjera ponuđenih usluga.",
         "mk": "Нацрт – пред јавното лансирање потребна е правна проверка на понудените услуги.",
         "ro": "Proiect – serviciile oferite necesită verificare juridică înainte de lansarea publică.",
