@@ -1,4 +1,4 @@
-// BalkanCZ – katalog usluga „Vize i boravak” (samo podaci i pomoćne funkcije).
+// Balkanis – katalog usluga „Vize i boravak” (samo podaci i pomoćne funkcije).
 // Generirano iz cjenika vlasnika; struktura je pripremljena za kasnije povezivanje s CMS-om.
 // Ne sadrži plaćanje: gumb „Prijava za uslugu” otvara postojeći obrazac za upite.
 (function (root) {
@@ -3165,14 +3165,14 @@
           "en": "Official state forms are available free of charge. We charge for administrative work, not for access to forms or state appointments."
         },
         {
-          "hr": "BalkanCZ ne izdaje vize i boravišne dozvole niti jamči pozitivan ishod postupka.",
-          "sr": "BalkanCZ ne izdaje vize i boravišne dozvole niti jamči pozitivan ishod postupka.",
-          "bs": "BalkanCZ ne izdaje vize i boravišne dozvole niti jamči pozitivan ishod postupka.",
-          "mk": "BalkanCZ не издава визи и боравишни дозволи ниту гарантира позитивен исход на постапката.",
-          "ro": "BalkanCZ nu eliberează vize sau permise de ședere și nu garantează un rezultat pozitiv al procedurii.",
-          "uk": "BalkanCZ не видає візи й дозволи на проживання та не гарантує позитивного результату процедури.",
-          "cs": "BalkanCZ nevydává víza ani povolení k pobytu a nezaručuje kladný výsledek žádného řízení.",
-          "en": "BalkanCZ does not issue visas or residence permits and does not guarantee a positive outcome of any procedure."
+          "hr": "Balkanis ne izdaje vize i boravišne dozvole niti jamči pozitivan ishod postupka.",
+          "sr": "Balkanis ne izdaje vize i boravišne dozvole niti jamči pozitivan ishod postupka.",
+          "bs": "Balkanis ne izdaje vize i boravišne dozvole niti jamči pozitivan ishod postupka.",
+          "mk": "Balkanis не издава визи и боравишни дозволи ниту гарантира позитивен исход на постапката.",
+          "ro": "Balkanis nu eliberează vize sau permise de ședere și nu garantează un rezultat pozitiv al procedurii.",
+          "uk": "Balkanis не видає візи й дозволи на проживання та не гарантує позитивного результату процедури.",
+          "cs": "Balkanis nevydává víza ani povolení k pobytu a nezaručuje kladný výsledek žádného řízení.",
+          "en": "Balkanis does not issue visas or residence permits and does not guarantee a positive outcome of any procedure."
         },
         {
           "hr": "Regulirano pravno savjetovanje i zastupanje prepušta se ovlaštenim odvjetnicima.",

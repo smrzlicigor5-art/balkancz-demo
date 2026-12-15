@@ -10,7 +10,7 @@ test('brand: logo is not hard-coded in the page', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.equal(html.includes('Balkan<span'), false);
   assert.match(html, /SITE\.brandMark/);
-  assert.deepEqual(require('../site.config.js').brandMark, ['Balkan', 'CZ']);
+  assert.deepEqual(require('../site.config.js').brandMark, ['Balkanis', '']);
 });
 
 test('brand: dry run touches every file that names the brand and the host, changes nothing on disk', () => {
@@ -18,7 +18,7 @@ test('brand: dry run touches every file that names the brand and the host, chang
   const changes = plan({ name: 'ZZBrand', mark: ['ZZ', 'Brand'], host: 'zz.example.eu' });
   const files = changes.map(change => change.file);
   for (const expected of ['index.html', 'site.config.js', 'api/_notify.js', 'i18n/en.js', 'catalog.js']) assert.ok(files.includes(expected), expected);
-  for (const change of changes) assert.equal(change.text.includes('BalkanCZ'), false, change.file);
+  for (const change of changes) assert.equal(change.text.includes(require('../site.config.js').brand), false, change.file);
   assert.match(changes.find(change => change.file === 'site.config.js').text, /brandMark: \['ZZ', 'Brand'\]/);
   assert.equal(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), before);
   assert.ok(FILES.length > 10);

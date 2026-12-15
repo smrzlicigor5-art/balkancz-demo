@@ -1,4 +1,4 @@
-# BalkanCZ – glavni razvojni plan
+# Balkanis – glavni razvojni plan
 
 Verzija 1 · 14. 12. 2026. · stanje analizirano na `main` (59653df) · status: **prijedlog, čeka odobrenje vlasnika**
 

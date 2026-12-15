@@ -40,4 +40,4 @@ http.createServer((req, res) => {
   if (!full.startsWith(root) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) { res.statusCode = 404; return res.end('not found'); }
   res.setHeader('Content-Type', full.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/javascript; charset=utf-8');
   fs.createReadStream(full).pipe(res);
-}).listen(port, () => console.log(`BalkanCZ test server on http://localhost:${port}`));
+}).listen(port, () => console.log(`Balkanis test server on http://localhost:${port}`));

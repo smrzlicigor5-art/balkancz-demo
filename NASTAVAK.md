@@ -1,4 +1,4 @@
-# BalkanCZ – stanje rada i kako nastaviti
+# Balkanis – stanje rada i kako nastaviti
 
 Zadnje ažuriranje: 8. 12. 2026.
 

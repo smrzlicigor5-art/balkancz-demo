@@ -1,11 +1,11 @@
-// BalkanCZ – javni podaci o pružatelju usluge, partnerima i cijenama (SITE).
+// Balkanis – javni podaci o pružatelju usluge, partnerima i cijenama (SITE).
 // Ovu datoteku učitavaju i stranica (window.SITE) i poslužitelj (require), pa se cijena
 // narudžbe uvijek računa na poslužitelju iz istih podataka koje korisnik vidi.
 // Prazna polja se na stranici ne prikazuju. Upisuj samo potvrđene podatke.
 (function (root) {
   const SITE = {
-    brand: 'BalkanCZ',
-    brandMark: ['Balkan', 'CZ'], // logo u zaglavlju i podnožju: [obični dio, istaknuti dio]. Za jednodijelno ime: ['NovoIme', ''].
+    brand: 'Balkanis',
+    brandMark: ['Balkanis', ''], // logo u zaglavlju i podnožju: [obični dio, istaknuti dio]. Za jednodijelno ime: ['NovoIme', ''].
 
     // Uključivanje i isključivanje dijelova stranice.
     // chat: AI chat (ikona, prozor, poveznice i /api/chat). Isključen dok se ne odluči drukčije.

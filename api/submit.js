@@ -19,7 +19,7 @@ module.exports = async function handler(req, res) {
     return fail(res, 503, 'not_configured', 'Slanje trenutno nije dostupno.');
   }
 
-  // Sending a case requires a signed-in BalkanCZ account (checked here on the server).
+  // Sending a case requires a signed-in Balkanis account (checked here on the server).
   const user = await getUser(req);
   if (!user) return fail(res, 401, 'auth_required', 'Potrebna je prijava.');
 
@@ -92,7 +92,7 @@ module.exports = async function handler(req, res) {
   }
 
   // Team notification with the minimum needed; details are read in the dashboard.
-  await notifyTelegram(`Novi BalkanCZ upit ${reference(caseId)}\nVrsta: ${record.problem || '-'}\nJezik: ${record.language.toUpperCase()}\nDokument: ${record.document_path ? 'da' : 'ne'}`);
+  await notifyTelegram(`Novi Balkanis upit ${reference(caseId)}\nVrsta: ${record.problem || '-'}\nJezik: ${record.language.toUpperCase()}\nDokument: ${record.document_path ? 'da' : 'ne'}`);
 
   const emailSent = await sendMail(user.email, 'case', reference(caseId), record.language);
   return sendJson(res, 200, { ok: true, reference: reference(caseId), emailSent });

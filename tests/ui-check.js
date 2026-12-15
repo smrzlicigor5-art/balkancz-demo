@@ -125,7 +125,7 @@ async function newPage(browser, { width = 375, height = 812, token, experts } = 
     check('help opens inquiry with form chip', (await page.textContent('[role="dialog"]')).includes('Přihláška pojištěnce'));
     check('help preselects category', await page.$eval('[role="dialog"] select', el => el.value) === 'health');
     await page.keyboard.press('Escape');
-    await page.click('header button[aria-label="BalkanCZ"]');
+    await page.click('header button[aria-label="Balkanis"]');
     await page.locator('[data-service="payslip"] button').click();
     await page.waitForSelector('[data-testid="order-modal"]');
     check('order review shows 299 Kč demo', (await page.textContent('[data-testid="order-price"]')).includes('299'));
@@ -151,7 +151,7 @@ async function newPage(browser, { width = 375, height = 812, token, experts } = 
 
     // contract order in Romanian
     await page.click('[data-lang="ro"]');
-    await page.click('header button[aria-label="BalkanCZ"]');
+    await page.click('header button[aria-label="Balkanis"]');
     await page.locator('[data-service="contract"] button').click();
     await page.waitForSelector('[data-testid="order-modal"]');
     check('RO order price + label', (await page.textContent('[data-testid="order-modal"]')).includes('499 Kč') && (await page.textContent('[data-testid="order-modal"]')).includes('Preț fictiv, doar pentru afișare'));

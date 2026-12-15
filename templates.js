@@ -1,4 +1,4 @@
-// BalkanCZ – neslužbeni predlošci dokumenata (čestná prohlášení, kupní smlouvy, plné moci).
+// Balkanis – neslužbeni predlošci dokumenata (čestná prohlášení, kupní smlouvy, plné moci).
 // Dokument je uvijek na češkom; sučelje (nazivi polja, opisi) na jeziku korisnika.
 // Ništa se ne sprema: podaci postoje samo u pregledniku dok je obrazac otvoren.
 // Pravni okvir: zákon č. 89/2012 Sb., občanský zákoník (kupní smlouva § 2079 a násl., zastoupení § 441 a násl.).
@@ -232,7 +232,7 @@
     .foot { margin-top: 12mm; font-size: 8pt; color: #666; text-align: center; }`;
 
   function documentHtml(item, values, blank) {
-    return `<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><title>${escapeHtml(item.cz)}</title><style>${PRINT_CSS}</style></head><body>${renderHtml(item, values, blank)}<p class="foot">Neoficiální vzor BalkanCZ. Před podpisem zkontrolujte, zda úřad nevyžaduje vlastní formulář nebo úředně ověřený podpis.</p></body></html>`;
+    return `<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><title>${escapeHtml(item.cz)}</title><style>${PRINT_CSS}</style></head><body>${renderHtml(item, values, blank)}<p class="foot">Neoficiální vzor Balkanis. Před podpisem zkontrolujte, zda úřad nevyžaduje vlastní formulář nebo úředně ověřený podpis.</p></body></html>`;
   }
 
   // Tisk přes skrytý rámec: prohlížeč nabídne tiskárnu nebo „Uložit jako PDF“ (správná diakritika, nic se neodesílá).
@@ -251,7 +251,7 @@
 
   const todayCz = () => { const d = new Date(); return `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}`; };
 
-// BalkanCZ – české texty rozhraní šablon (dokument sám je vždy česky).
+// Balkanis – české texty rozhraní šablon (dokument sám je vždy česky).
   const CS_TEXT = {
     'ui.title': 'Šablony k vytištění a vyplnění',
     'ui.intro': 'Neoficiální šablony v češtině: čestná prohlášení, kupní smlouvy a plné moci. Vytiskněte prázdný formulář, nebo jej vyplňte zde a uložte jako PDF. To, co napíšete, zůstává jen ve vašem prohlížeči a neukládáme to.',

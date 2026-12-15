@@ -1,4 +1,4 @@
-# BalkanCZ Asistent / Asistenta.ro — Problem-First Demo
+# Balkanis Asistent / Asistenta.ro — Problem-First Demo
 
 Mobile-first React + Tailwind demo for Ex-Yu and Romanian communities living in Czechia. It combines problem-first triage, a verified expert directory and a working AI assistant demo. The first assessment of a letter from an office is free; payslip and employment-contract explanations are separate paid orders (demo billing only for now).
 
@@ -62,7 +62,7 @@ Obavijest sadrži samo broj upita ili narudžbe, vrstu usluge, jezik i ima li do
 
 ## E-mail potvrda klijentu (opcionalno, Resend)
 
-Ako postoje `RESEND_API_KEY` i `MAIL_FROM` (npr. `BalkanCZ <upiti@tvoja-domena.cz>`), nakon spremanja upita
+Ako postoje `RESEND_API_KEY` i `MAIL_FROM` (npr. `Balkanis <upiti@tvoja-domena.cz>`), nakon spremanja upita
 klijent dobiva kratku potvrdu s brojem upita na svom jeziku. Resend traži potvrđenu domenu pošiljatelja.
 Ako slanje ne uspije, upit ostaje spremljen; u log se zapisuje samo tehnički status, bez sadržaja.
 API tada vraća `emailSent: true/false`, a obrazac spominje e-mail samo kad je `emailSent` potvrđen.

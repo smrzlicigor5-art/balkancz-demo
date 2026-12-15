@@ -110,7 +110,7 @@ test('demo order: server price, payment only in preview demo mode, owner isolati
   assert.equal(paid.status, 200);
   assert.equal(paid.body.order.status, 'placeno');
   assert.equal(paid.body.emailSent, true);
-  assert.match(state.mails.at(-1).subject, /^\[DEMO\] BalkanCZ – comanda 66666666/);
+  assert.match(state.mails.at(-1).subject, /^\[DEMO\] Balkanis – comanda 66666666/);
   assert.equal((await call(api.pay, { token: 'tokA', body: { order_id: orderId } })).body.duplicate, true);
 
   const listA = await call(api.orders, { method: 'GET', token: 'tokA' });

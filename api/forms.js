@@ -1,7 +1,7 @@
 const { getUser, sendJson } = require('./_auth');
 
 // Download links for the official forms. They are handed out only to signed-in users.
-// Every link points to the institution's own server; BalkanCZ does not host copies.
+// Every link points to the institution's own server; Balkanis does not host copies.
 // Last checked against the official source: 2026-12-04 (each URL downloaded; title verified).
 // VZP links redirect to media.vzpstatic.cz (VZP's own file server).
 const FORM_LINKS = {

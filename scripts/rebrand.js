@@ -2,7 +2,7 @@
 // Promjena imena brenda i/ili adrese stranice na jednom mjestu.
 //   node scripts/rebrand.js --name "NovoIme" [--mark "Novo,Ime"] [--host novadomena.eu]        (probni prolaz, ništa ne mijenja)
 //   node scripts/rebrand.js --name "NovoIme" [--mark "Novo,Ime"] [--host novadomena.eu] --write (mijenja datoteke)
-// Zamjenjuje točno ime „BalkanCZ" u tekstovima (stranica, prijevodi, e-mailovi, predlošci, katalog) i,
+// Zamjenjuje trenutno ime brenda (SITE.brand) u tekstovima (stranica, prijevodi, e-mailovi, predlošci, katalog) i,
 // ako je zadan --host, stari host balkancz-demo.vercel.app. Ne dira e-mail adrese, nazive repozitorija ni kod.
 const fs = require('fs');
 const path = require('path');
@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, '..');
 const FILES = ['index.html', 'site.config.js', 'templates.js', 'catalog.js', 'README.md', 'NASTAVAK.md', 'docs/MASTER_PLAN.md',
   ...fs.readdirSync(path.join(ROOT, 'i18n')).map(f => `i18n/${f}`), ...fs.readdirSync(path.join(ROOT, 'api')).map(f => `api/${f}`)]
   .filter(f => fs.existsSync(path.join(ROOT, f)));
-const OLD_NAME = 'BalkanCZ';
+const OLD_NAME = require('../site.config.js').brand; // trenutno ime brenda (zapisano u site.config.js)
 const OLD_HOST = 'balkancz-demo.vercel.app';
 
 function arg(name) { const i = process.argv.indexOf(`--${name}`); return i > -1 ? process.argv[i + 1] : null; }
