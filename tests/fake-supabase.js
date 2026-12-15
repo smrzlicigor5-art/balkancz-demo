@@ -115,6 +115,13 @@ const fakeFetch = async (input, init = {}) => {
 
   const table = url.pathname.replace('/rest/v1/', '');
   const q = params(url);
+  if(table==='consents'&&!holder.state.noConsentsTable){
+    if(actor.role!=='service')return respond(401,{});
+    const rows=holder.state.extra.consents;
+    if(method==='GET')return respond(200,page(rows.filter(row=>matches(row,q)),q));
+    if(method==='POST'){const row={id:rows.length+1,created_at:new Date().toISOString(),...JSON.parse(init.body)};rows.push(row);return respond(201,[row]);}
+    if(method==='DELETE')return respond(200,removeRows(rows,q));
+  }
   if(['gdpr_requests','consents','notification_log'].includes(table)){
     if(!holder.state.extraTables)return respond(404,{code:'PGRST205'});
     if(actor.role!=='service')return respond(401,{});

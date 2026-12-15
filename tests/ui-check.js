@@ -134,6 +134,7 @@ async function newPage(browser, { width = 375, height = 812, token, experts } = 
     check('order without file blocked', await page.isVisible('[data-testid="order-modal"] [role="alert"]'));
     await page.setInputFiles('[data-testid="order-file"]', pdf);
     await page.check('input[name="order-consent"]');
+    await page.check('input[name="order-special-consent"]');
     await page.screenshot({ path: path.join(out, 'order-document-375.png') });
     await page.click('text=Nastavi na plaćanje');
     await page.waitForSelector('[data-testid="demo-banner"]');
@@ -158,6 +159,7 @@ async function newPage(browser, { width = 375, height = 812, token, experts } = 
     await page.click('[data-testid="order-modal"] >> text=Continuă');
     await page.setInputFiles('[data-testid="order-file"]', pdf);
     await page.check('input[name="order-consent"]');
+    await page.check('input[name="order-special-consent"]');
     await page.click('text=Continuă la plată');
     await page.waitForSelector('[data-testid="demo-banner"]');
     await page.click('text=Confirmă plata de test');
@@ -175,7 +177,8 @@ async function newPage(browser, { width = 375, height = 812, token, experts } = 
     await dialog.locator('input[type="tel"]').fill('+420 700 000 000');
     await dialog.locator('textarea').fill('Izmišljeni testni opis dopisa.');
     await dialog.locator('input[type="file"]').setInputFiles(pdf);
-    await dialog.locator('input[type="checkbox"]').check();
+    await dialog.locator('input[type="checkbox"]').first().check();
+    await dialog.locator('[data-testid="special-consent"]').check();
     await dialog.locator('button[type="submit"]').dblclick();
     await page.waitForSelector('text=Upit je zaprimljen', { timeout: 10000 });
     state = await (await fetch(`${BASE}/__state`)).json();

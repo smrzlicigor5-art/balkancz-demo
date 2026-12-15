@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const { getUser, sendJson } = require('./_auth');
 const { UUID_RE, env, rest, uploadDocument, deleteDocument, parseDocument, safeFileName, clip, reference } = require('./_db');
 const { sendMail, notifyTelegram } = require('./_notify');
+const { recordConsent } = require('./_consent');
 
 // Each error carries a code the page translates into the visitor's language.
 function fail(res, status, code, error) {
@@ -61,6 +62,10 @@ module.exports = async function handler(req, res) {
   if (document.error === 'file_size') return fail(res, 413, 'file_size', 'Datoteka je prevelika.');
   let uploadedPath = null;
   if (!document.none) {
+    // A document may contain special categories of data (Art. 9 GDPR): store it only with explicit consent, recorded first.
+    if (payload?.special_consent !== true) return fail(res, 400, 'special_consent', 'Nedostaje izričita privola.');
+    const consent = await recordConsent({ userId: user.id, kind: 'special_category', source: `case:${caseId}` });
+    if (!consent.ok) return fail(res, 502, 'database', 'Privola nije spremljena.');
     const path = `users/${user.id}/cases/${caseId}/${crypto.randomUUID()}-${safeFileName(document.filename)}`;
     const upload = await uploadDocument(path, document.mime, document.bytes, writeAs);
     if (!upload.ok) return fail(res, 502, 'storage', 'Dokument nije spremljen.');

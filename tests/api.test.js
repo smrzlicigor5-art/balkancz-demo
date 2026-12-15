@@ -26,7 +26,7 @@ function loadApi(envOverrides = {}) {
 }
 
 const PDF = `data:application/pdf;base64,${Buffer.from('%PDF-1.4 synthetic test document').toString('base64')}`;
-const caseBody = (id, extra = {}) => ({ submission_id: id, language: 'exyu', client: { name: 'Test Testić', email: 'ana@example.test', phone: '+420 700 000 000' }, problem: 'Stigao mi je dopis', problem_id: 'office', description: 'Izmišljeni opis.', consent: true, ...extra });
+const caseBody = (id, extra = {}) => ({ submission_id: id, language: 'exyu', client: { name: 'Test Testić', email: 'ana@example.test', phone: '+420 700 000 000' }, problem: 'Stigao mi je dopis', problem_id: 'office', description: 'Izmišljeni opis.', consent: true, special_consent: true, ...extra });
 
 test('before the owner migration: submit fails closed, no anonymous fallback', async () => {
   reset(false);
@@ -93,17 +93,17 @@ test('demo order: server price, payment only in preview demo mode, owner isolati
   reset(true);
   let api = loadApi();
   const orderId = '66666666-6666-4666-8666-666666666666';
-  const created = await call(api.orders, { token: 'tokA', body: { order_id: orderId, service: 'payslip', consent: true, price_czk: 1, language: 'ro', document: { filename: 'vyplatni-paska.pdf', data_url: PDF } } });
+  const created = await call(api.orders, { token: 'tokA', body: { order_id: orderId, service: 'payslip', consent: true, special_consent: true, price_czk: 1, language: 'ro', document: { filename: 'vyplatni-paska.pdf', data_url: PDF } } });
   assert.equal(created.status, 200);
   assert.equal(created.body.order.price_czk, 299);
   assert.equal(created.body.order.price_is_demo, true);
   assert.equal(created.body.order.status, 'ceka_placanje');
   assert.ok(state.files.has(`users/${USERS.tokA.id}/orders/${orderId}/vyplatni-paska.pdf`));
 
-  const retried = await call(api.orders, { token: 'tokA', body: { order_id: orderId, service: 'payslip', consent: true, document: { filename: 'vyplatni-paska.pdf', data_url: PDF } } });
+  const retried = await call(api.orders, { token: 'tokA', body: { order_id: orderId, service: 'payslip', consent: true, special_consent: true, document: { filename: 'vyplatni-paska.pdf', data_url: PDF } } });
   assert.equal(retried.body.duplicate, true);
   assert.equal(state.orders.length, 1);
-  assert.equal((await call(api.orders, { token: 'tokB', body: { order_id: orderId, service: 'payslip', consent: true, document: { filename: 'x.pdf', data_url: PDF } } })).body.code, 'conflict');
+  assert.equal((await call(api.orders, { token: 'tokB', body: { order_id: orderId, service: 'payslip', consent: true, special_consent: true, document: { filename: 'x.pdf', data_url: PDF } } })).body.code, 'conflict');
 
   assert.equal((await call(api.pay, { token: 'tokB', body: { order_id: orderId } })).status, 404);
   const paid = await call(api.pay, { token: 'tokA', body: { order_id: orderId } });
@@ -123,7 +123,7 @@ test('demo order: server price, payment only in preview demo mode, owner isolati
 
   api = loadApi({ VERCEL_ENV: 'production' });
   assert.equal((await call(api.pay, { token: 'tokA', body: { order_id: orderId } })).body.code, 'payments_unavailable');
-  assert.equal((await call(api.orders, { token: 'tokA', body: { order_id: '88888888-8888-4888-8888-888888888888', service: 'contract', consent: true, document: { filename: 'x.pdf', data_url: PDF } } })).body.code, 'payments_unavailable');
+  assert.equal((await call(api.orders, { token: 'tokA', body: { order_id: '88888888-8888-4888-8888-888888888888', service: 'contract', consent: true, special_consent: true, document: { filename: 'x.pdf', data_url: PDF } } })).body.code, 'payments_unavailable');
   const config = await call(api.config, { method: 'GET' });
   assert.equal(config.body.payments, 'off');
 });
@@ -131,7 +131,7 @@ test('demo order: server price, payment only in preview demo mode, owner isolati
 test('orders before the migration report unavailable', async () => {
   reset(false);
   const api = loadApi();
-  assert.equal((await call(api.orders, { token: 'tokA', body: { order_id: '99999999-9999-4999-8999-999999999999', service: 'contract', consent: true, document: { filename: 'x.pdf', data_url: PDF } } })).body.code, 'orders_unavailable');
+  assert.equal((await call(api.orders, { token: 'tokA', body: { order_id: '99999999-9999-4999-8999-999999999999', service: 'contract', consent: true, special_consent: true, document: { filename: 'x.pdf', data_url: PDF } } })).body.code, 'orders_unavailable');
   assert.equal((await call(api.orders, { method: 'GET', token: 'tokA' })).body.available, false);
 });
 
@@ -173,7 +173,7 @@ test('admin: overview, signed document link, case status and notes', async () =>
 test('admin: delivery only after payment, then the customer is notified', async () => {
   reset(true);
   const { orders, pay, admin } = loadApi({ ADMIN_EMAILS: 'vlasnik@example.test' });
-  const created = await call(orders, { token: 'tokA', body: { order_id: '44444444-4444-4444-8444-444444444444', service: 'payslip', language: 'ro', consent: true, document: { filename: 'vyplatnice.pdf', data_url: PDF } } });
+  const created = await call(orders, { token: 'tokA', body: { order_id: '44444444-4444-4444-8444-444444444444', service: 'payslip', language: 'ro', consent: true, special_consent: true, document: { filename: 'vyplatnice.pdf', data_url: PDF } } });
   assert.equal(created.status, 200, JSON.stringify(created.body));
   const id = '44444444-4444-4444-8444-444444444444';
   const early = await call(admin, { token: 'tokAdmin', body: { action: 'order', op: 'deliver', id, explanation: 'Objašnjenje.' } });

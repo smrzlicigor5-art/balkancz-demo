@@ -2,6 +2,7 @@ const { rateLimit } = require('./_rate');
 const { normalizeLanguage } = require('./_lang');
 const { getUser, sendJson } = require('./_auth');
 const { UUID_RE, env, rest, uploadDocument, parseDocument, safeFileName, clip, reference, paymentsMode, servicePrice } = require('./_db');
+const { recordConsent } = require('./_consent');
 
 // GET  /api/orders  – the signed-in user's own orders (read with the user's token, RLS decides).
 // POST /api/orders  – creates an order for a paid explanation. The price is taken from
@@ -67,6 +68,9 @@ async function create(req, res, user) {
   if (document.error === 'file_type') return fail(res, 400, 'file_type');
   if (document.error === 'file_size') return fail(res, 413, 'file_size');
   if (document.none) return fail(res, 400, 'missing_file');
+  if (payload?.special_consent !== true) return fail(res, 400, 'special_consent');
+  const consent = await recordConsent({ userId: user.id, kind: 'special_category', source: `order:${orderId}` });
+  if (!consent.ok) return fail(res, 502, 'database');
 
   const path = `users/${user.id}/orders/${orderId}/${safeFileName(document.filename)}`;
   const upload = await uploadDocument(path, document.mime, document.bytes, 'service');

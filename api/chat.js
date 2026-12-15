@@ -46,6 +46,9 @@ function systemPrompt(language) {
 }
 
 module.exports = async function handler(req, res) {
+  // Switched off in site.config.js (features.chat): the endpoint answers 404 to every method, before CORS, authentication or any provider call.
+  if (!SITE.features?.chat) return sendJson(res, 404, { ok: false, code: 'disabled' });
+
   if (req.method === 'OPTIONS') {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');

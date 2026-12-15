@@ -11,6 +11,9 @@
     // chat: AI chat (ikona, prozor, poveznice i /api/chat). Isključen dok se ne odluči drukčije.
     features: { chat: false },
 
+    // Verzije tekstova privola (zapisuju se u tablicu consents). Promjena teksta u sučelju traži novu verziju i novi hash (provjerava tests/consent.test.js).
+    consents: { special_category: { version: '2026-12-15.1', textHash: '9636b33ff31bfd16344951532fde83bc2fb788bc9db761df3b36db4d7afaefdf' } },
+
     // Kontakt u sekciji „Trebaš konkretnu pomoć u Češkoj?" i u footeru koristi polja email, phone i whatsapp ispod.
     // Prazna polja se ne prikazuju; upisuj samo stvarne podatke.
 
