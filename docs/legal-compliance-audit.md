@@ -2,6 +2,8 @@
 
 Datum: 15. 12. 2026. · Status: **nacrt za pregled vlasnika i češkog odvjetnika** · Ovo nije pravno mišljenje.
 
+**Dopuna:** nakon 2. faze (`docs/legal-audit-phase2.md`) vrijedi ispravljen popis P1 izmjena po jezicima; posebno su dodani rumunjski Uvjeti (nedostaju točke 11–13) i zamjena riječi „procjena/posouzení“, koje ovaj prvi dokument nije dovoljno isticao.
+
 U ovoj fazi nije mijenjano ništa na stranici, u cijenama, bazi, prijavi ni poslovnom modelu. Svi prijedlozi izmjena su samo prijedlozi i čekaju tvoje odobrenje.
 
 ## 0. Sažetak
