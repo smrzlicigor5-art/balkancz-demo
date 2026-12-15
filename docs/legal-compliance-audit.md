@@ -112,7 +112,7 @@ Napomena: stupac „Klasa“ vrijedi za uslugu u opsegu iz tablice 4.1. Ako se u
 | 2 | Viza za posjet obitelji | od 1.490 Kč | YELLOW | Priprema zahtjeva i popisa dokumenata prema službenim uputama konzulata/MV. Ne procjenjujemo hoće li viza biti odobrena. | — |
 | 3 | Viza za posjet prijateljima | od 1.490 Kč | YELLOW | Priprema zahtjeva i popisa dokumenata prema službenim uputama konzulata/MV. Ne procjenjujemo hoće li viza biti odobrena. | — |
 | 4 | Poslovna viza | od 1.990 Kč | YELLOW | Priprema zahtjeva i popisa dokumenata prema službenim uputama konzulata/MV. Ne procjenjujemo hoće li viza biti odobrena. | — |
-| 5 | Viza za kratkotrajno zaposlenje | od 1.990 Kč | ORANGE | Naziv sugerira da kratkoročna viza služi za rad. Što usluga smije obuhvaćati prema češkom pravu mora potvrditi odvjetnik prije promjene naziva. | Potvrda odvjetnika (pitanje 6) |
+| 5 | Viza za kratkotrajno zaposlenje | od 1.990 Kč | ORANGE | **Ispravak (2. faza):** službeno postoji kao schengensko vízum „Zaměstnání“ (MZV); traži se dokaz svrhe (povolení k zaměstnání ÚP ČR osim iznimki). Preliminarno YELLOW samo za varijantu u kojoj klijent već ima dokaz svrhe; procjena potrebe dozvole je izvan opsega. Vidi `legal-audit-phase2.md`, točka 0.1. | Pitanje o dozvoli/iznimci; traženje poslodavca |
 | 6 | Viza za liječenje | od 1.990 Kč | YELLOW | Priprema zahtjeva i popisa dokumenata prema službenim uputama konzulata/MV. Ne procjenjujemo hoće li viza biti odobrena. | — |
 | 7 | Viza za sportska događanja | od 1.490 Kč | YELLOW | Priprema zahtjeva i popisa dokumenata prema službenim uputama konzulata/MV. Ne procjenjujemo hoće li viza biti odobrena. | — |
 | 8 | Viza za kulturna događanja | od 1.490 Kč | YELLOW | Priprema zahtjeva i popisa dokumenata prema službenim uputama konzulata/MV. Ne procjenjujemo hoće li viza biti odobrena. | — |
@@ -130,7 +130,7 @@ Napomena: stupac „Klasa“ vrijedi za uslugu u opsegu iz tablice 4.1. Ako se u
 | 20 | Viza za liječenje | od 2.490 Kč | YELLOW | Priprema zahtjeva prema službenom popisu dokumenata. Ne biramo vrstu vize umjesto klijenta. | — |
 | 21 | Working Holiday viza | od 2.490 Kč | YELLOW | Priprema zahtjeva prema službenom popisu dokumenata. Ne biramo vrstu vize umjesto klijenta. | — |
 | 22 | Viza za dodatno obrazovanje | od 2.490 Kč | YELLOW | Priprema zahtjeva prema službenom popisu dokumenata. Ne biramo vrstu vize umjesto klijenta. | — |
-| 23 | Izvanredna radna viza | od 2.990 Kč | ORANGE | Naziv bi mogao sugerirati procjenu izuzetnosti; mi samo organiziramo dokumentaciju. | Kad klijent traži procjenu uvjeta |
+| 23 | Izvanredna radna viza | od 2.990 Kč | ORANGE | **Ispravak (2. faza):** službeno „Dlouhodobé mimořádné pracovní vízum“, samo za sudionike vladinog programa (BiH, Gruzija, Moldavija, Sj. Makedonija, Ukrajina); poslodavac ne smije biti agencija rada. Ostaje ORANGE (program, zabrana posredovanja). Vidi `legal-audit-phase2.md`, točka 0.1. | Klijent bez potvrde o programu; poslodavac je agencija |
 | 24 | Produženje dugoročne vize | od 1.490 Kč | YELLOW | Priprema zahtjeva prema službenom popisu dokumenata. Ne biramo vrstu vize umjesto klijenta. | — |
 | 25 | Zaměstnanecká karta – zaposlenička kartica | od 2.990 Kč | YELLOW | Priprema paketa dokumenata i popunjavanje obrasca prema podacima klijenta. Ne procjenjujemo ispunjava li klijent zakonske uvjete. | — |
 | 26 | Modrá karta – plava karta | od 3.490 Kč | YELLOW | Priprema paketa dokumenata i popunjavanje obrasca prema podacima klijenta. Ne procjenjujemo ispunjava li klijent zakonske uvjete. | — |

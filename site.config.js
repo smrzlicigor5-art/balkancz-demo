@@ -49,10 +49,10 @@
 
     // Fiktivni iznosi ostalih usluga, samo za test prikaza. Nisu cjenik ni ponuda.
     demoPrices: [
-      { id: 'reply', exyu: 'Priprema odgovora na češkom', sr: 'Priprema odgovora na češkom', bs: 'Priprema odgovora na češkom', mk: 'Подготовка на одговор на чешки', ro: 'Pregătirea unui răspuns în cehă', uk: 'Підготовка відповіді чеською', cs: 'Příprava odpovědi v češtině', en: 'Preparing a reply in Czech', price: '250–400 Kč' },
+      { id: 'reply', exyu: 'Prijevod tvog odgovora na češki', sr: 'Prevod tvog odgovora na češki', bs: 'Prijevod tvog odgovora na češki', mk: 'Превод на твојот одговор на чешки', ro: 'Traducerea răspunsului tău în cehă', uk: 'Переклад твоєї відповіді чеською', cs: 'Překlad vaší odpovědi do češtiny', en: 'Translation of your reply into Czech', price: '250–400 Kč' },
       { id: 'translation', exyu: 'Neovjereni prijevod', sr: 'Neovereni prevod', bs: 'Neovjereni prijevod', mk: 'Незаверен превод', ro: 'Traducere neautorizată', uk: 'Незавірений переклад', cs: 'Neověřený překlad', en: 'Uncertified translation', price: '250–600 Kč' },
       { id: 'admin', exyu: 'Administrativna pomoć', sr: 'Administrativna pomoć', bs: 'Administrativna pomoć', mk: 'Административна помош', ro: 'Ajutor administrativ', uk: 'Адміністративна допомога', cs: 'Administrativní pomoc', en: 'Administrative help', price: '400–800 Kč' },
-      { id: 'osvc', exyu: 'Pomoć pri pokretanju OSVČ', sr: 'Pomoć pri pokretanju OSVČ', bs: 'Pomoć pri pokretanju OSVČ', mk: 'Помош при започнување OSVČ', ro: 'Ajutor la începerea activității OSVČ', uk: 'Допомога з початком OSVČ', cs: 'Pomoc se zahájením OSVČ', en: 'Help starting as OSVČ', price: '800–1.500 Kč' }
+      { id: 'osvc', exyu: 'Administrativna pomoć pri prijavi OSVČ', sr: 'Administrativna pomoć pri prijavi OSVČ', bs: 'Administrativna pomoć pri prijavi OSVČ', mk: 'Административна помош при пријава на OSVČ', ro: 'Ajutor administrativ la înregistrarea ca OSVČ', uk: 'Адміністративна допомога з реєстрацією OSVČ', cs: 'Administrativní pomoc při přihlášení OSVČ', en: 'Administrative help registering as OSVČ', price: '800–1.500 Kč' }
     ],
 
     // Stvarne cijene ostalih usluga (nakon potvrde). Kad ih ima, zamjenjuju demoPrices.

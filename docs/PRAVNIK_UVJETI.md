@@ -16,4 +16,4 @@ Tekst uvjeta je u `index.html` (hrvatska verzija, odjeljak `terms`). Ovdje su to
 - Općenito: je li naziv "BalkanCZ/Balkanis" i opis usluge u skladu s pravilima o pravnom savjetovanju u Češkoj (da se usluga ne smatra odvjetničkom)?
 
 ## Napomene o prijevodima
-Hrvatska verzija je izvornik. Točke 1–10 u ostalim jezicima poklapaju se po rednom broju sa starom verzijom. Nove točke 11–13 (i izmijenjene 2, 4, 6, 8, 10) u ostalim jezicima trebaju prijevod nakon što pravnik potvrdi tekst. Do tada se nove točke prikazuju na hrvatskom.
+Hrvatska verzija je izvornik. Točke 1–13 postoje u svih 8 jezika (rumunjski usklađen 15. 12. 2026.). Prijevode je radio Claude; izvorni govornici ih još nisu pregledali. Riječ „procjena“ za besplatnu uslugu zamijenjena je riječju „objašnjenje“ (vidi `docs/legal-audit-phase2.md`).

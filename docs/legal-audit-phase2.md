@@ -1,8 +1,8 @@
 # Balkanis.eu – pravni audit, 2. faza (provjera prije implementacije)
 
-Datum: 15. 12. 2026. · Status: **nacrt za tvoj pregled i pregled češkog odvjetnika; ništa nije implementirano** · Nije pravno mišljenje.
+Datum: 15. 12. 2026. (ažurirano nakon tvojih korekcija) · Status: **preliminarni nacrt za tvoj pregled i pregled češkog odvjetnika** · Nije pravno mišljenje; klasifikacija je prijedlog, ne konačan pravni stav.
 
-U ovoj fazi nije mijenjano ništa na stranici, u cijenama, dizajnu, funkcijama, bazi ni poslovnom modelu. AI asistent ostaje isključen. Nema spajanja grana, pusha ni deploymenta. Dopunjuje `docs/legal-compliance-audit.md` (1. faza).
+**Ažuriranje (nakon tvojih korekcija):** ispravljene su dvije činjenične pogreške (br. 5 i br. 23 službeno postoje, vidi točku 0.1), odobrene P1 izmjene teksta su **implementirane na grani `faza9-pravni-audit`** u svih 8 jezika (nisu u main ni u produkciji), a opseg svih 120 usluga je u `docs/legal-service-scopes.md`. Cijene, dizajn, funkcije, baza, prijava i sustav upita nisu mijenjani. AI asistent i naplata ostaju isključeni. Nema spajanja grana, pusha ni deploymenta. Dopunjuje `docs/legal-compliance-audit.md` (1. faza).
 
 ## 0. Sažetak i ispravak prvog audita
 
@@ -14,7 +14,15 @@ Nova provjera 8 jezika dala je tri nalaza koje prvi audit nije dovoljno istaknuo
 
 Ispravak: prvi audit je među P1 izmjenama navodio samo hrvatski izvornik. Točna lista po jezicima je u točki 3 i 4 ovog dokumenta.
 
-**ORANGE usluge:** 27. Uz jasnu definiciju stvarnog sadržaja **19** može u YELLOW, **8** ostaje ORANGE (5, 23, 44, 50, 51, 103, 105, 120). Prijelaz se ne temelji na promjeni naziva nego na četiri kriterija (točka 2).
+**ORANGE usluge:** 27. Uz jasnu definiciju stvarnog sadržaja **20** može u YELLOW (br. 5 samo uvjetno), **7** ostaje ORANGE (23, 44, 50, 51, 103, 105, 120). Prijelaz se ne temelji na promjeni naziva nego na četiri kriterija (točka 2). Zbroj preliminarne klasifikacije: 24 GREEN, 89 YELLOW, 7 ORANGE, 0 RED.
+
+### 0.1 Ispravak: usluge 5 i 23
+
+Prvi audit je pretpostavljao da naziv br. 5 možda ne odgovara službenom postupku, a br. 23 je opisivao kao nejasan. **To je bila pogreška:** oba su službeni oblici.
+
+- **Br. 5:** MZV vodi schengensko vízum „Zaměstnání“ (žádost o schengenské vízum za účelem jiné/zaměstnání). Kao dokaz svrhe traži se povolení k zaměstnání ÚP ČR osim kad vrijedi iznimka (§ 98, 98a zákona 435/2004; NV 215/2017), uz ugovor o radu/predugovor/obrtnički list ili izvadak. Ažurirano 27. 9. 2024.; pročitano preko pohranjene kopije stranice.
+- **Br. 23:** „Dlouhodobé mimořádné pracovní vízum“ (stranica MV, pročitana preko frs.gov.cz; tvoj ipc.gov.cz link nije se mogao otvoriti zbog robots.txt). Samo za državljane BiH, Gruzije, Moldavije, Sjeverne Makedonije i Ukrajine ako su podnositelj i poslodavac u vladinom programu Ministarstva poljoprivrede; poslodavac ne smije biti agencija rada; najviše 1 godina bez produženja; ne računa se u 5 godina boravka; za vrijeme vize ne može se podnijeti drugi zahtjev. Nova uredba o kvotama (Sb. 2026/212, u sažetku pretrage) nije potvrđena na službenoj stranici.
+- **Ponovna ocjena rizika:** postojanje vize ne znači da je svaki oblik pomoći dopušten. Br. 5: uvjetno **YELLOW** samo za varijantu u kojoj klijent već ima dokaz svrhe; procjena treba li dozvola ili vrijedi iznimka ostaje izvan opsega. Br. 23: ostaje **ORANGE** (program, zabrana posredovanja, savjet o posljedicama). Službeni nazivi u katalogu („Viza za kratkotrajno zaposlenje“, „Izvanredna radna viza“) razlikuju se od službenih; preimenovanje predlažem kao P2 (nije napravljeno jer mijenja naziv usluge).
 
 ## 1. Svih 27 ORANGE usluga
 
@@ -22,9 +30,9 @@ Brojevi odgovaraju tablici 4.4 u `legal-compliance-audit.md`. „Klasa“ je pri
 
 | # | Usluga | Cijena | Konkretan pravni rizik | Dopušteni administrativni opseg | Predloženo rješenje | Nova klasa |
 |---|---|---|---|---|---|---|
-| 5 | Viza za kratkotrajno zaposlenje | od 1.990 Kč | Naziv sugerira da kratkoročna viza služi za rad; ako klijent rad obavlja na toj osnovi, možemo ga navesti na pogrešan put. Opseg usluge nije definiran. | Nedefinirano. Dok se ne definira: samo prikupljanje dokumenata po službenom popisu konzulata/MV ČR. | Ne mijenjati naziv niti prodavati dok odvjetnik ne potvrdi što usluga smije značiti (pitanje 6). Do tada: ponuda samo uz pisani opis. | **ORANGE (ostaje)** |
+| 5 | Viza za kratkotrajno zaposlenje | od 1.990 Kč | Službeno postoji kao schengensko vízum „Zaměstnání“ (MZV). Dokaz svrhe je povolení k zaměstnání ÚP ČR osim ako vrijedi iznimka (§ 98, 98a zákona 435/2004; NV 215/2017); procjena treba li dozvola ili vrijedi iznimka je pravna; povezivanje radnika i poslodavca je zabranjeno posredovanje. | Samo varijanta u kojoj klijent već ima dokaz svrhe (dozvola ili potvrda treće strane): obrazac i paket dokumenata prema popisu MZV-a, termin, prijevodi. | Definicija opsega + izjava klijenta (K2); svako pitanje o potrebi dozvole ili iznimci → ovlašteni stručnjak; nikakvo traženje ili povezivanje s poslodavcem. Naziv u katalogu uskladiti sa službenim (prijedlog). | **YELLOW (uvjetno, samo definirana varijanta)** |
 | 14 | Poslovna viza za poduzetnike | od 3.490 Kč | Poduzetnička viza vezana uz živnost; klijent može očekivati da procjenjujemo je li poslovni plan dovoljan (procjena uvjeta). | Slaganje paketa dokumenata prema službenom popisu; popunjavanje obrasca prema podacima klijenta. Poslovni plan i živnost donosi klijent. | Definicija opsega + izjava klijenta (K2). Isključeno: procjena dostatnosti plana, savjet o obliku poslovanja. | **YELLOW (uz definiciju)** |
-| 23 | Izvanredna radna viza | od 2.990 Kč | Naziv ne odgovara jasno nijednom službenom postupku; može sugerirati procjenu „izuzetnosti“ (procjena uvjeta). | Nedefinirano. Dok se ne definira: samo organizacija dokumentacije koju klijent donese. | Prije ponude utvrditi o kojem službenom postupku je riječ i preimenovati prema službenom nazivu; do tada ORANGE. | **ORANGE (ostaje)** |
+| 23 | Izvanredna radna viza | od 2.990 Kč | Službeno „Dlouhodobé mimořádné pracovní vízum“: samo za državljane BiH, Gruzije, Moldavije, Sj. Makedonije i Ukrajine i samo ako su podnositelj i poslodavac u vladinom programu Ministarstva poljoprivrede; poslodavac ne smije biti agencija rada; najviše 1 godina bez produženja; ne računa se u 5 godina; za vrijeme vize nema drugog zahtjeva za boravak. Rizik: posredovanje pri zapošljavanju, procjena kriterija programa i savjet o posljedicama. | Samo klijent koji već ima potvrdu o uključenosti u program i povolení k zaměstnání: paket dokumenata prema popisu zastupništva, obrazac, termin. | Ostaje ORANGE; ne povezujemo radnike i poslodavce, ne prijavljujemo poslodavce u program i ne savjetujemo o posljedicama; prije ponude provjeriti službenu stranicu. Naziv u katalogu uskladiti sa službenim (prijedlog). | **ORANGE (ostaje)** |
 | 27 | Spajanje obitelji – sloučení rodiny | od 3.490 Kč | Uvjeti spajanja (srodstvo, smještaj, prihod) su pravna procjena; klijent može tražiti odgovor „imam li pravo“. | Popis dokumenata prema OAMP-u; popunjavanje obrasca; organizacija ovjerenih prijevoda i apostillea. Srodstvo dokazuje klijent svojim dokumentima. | Definicija opsega + izjava klijenta. Isključeno: procjena ispunjenosti uvjeta (smještaj, prihod, srodstvo). | **YELLOW (uz definiciju)** |
 | 30 | Boravak radi poduzetništva | od 3.490 Kč | Veza s živnošću/poduzetništvom: klijent može tražiti savjet o obliku poslovanja i porezima (porezno/pravno savjetovanje). | Paket dokumenata i obrazac za boravak prema službenom popisu. Registracija živnosti nije dio usluge. | Definicija opsega; izričito isključiti savjet o obliku poslovanja i porezima. | **YELLOW (uz definiciju)** |
 | 31 | Boravak radi traženja zaposlenja nakon studija | od 2.490 Kč | Procjena ispunjava li klijent uvjete nakon studija. | Obrazac i dokumenti prema službenom popisu; termin; organizacija prijevoda. | Definicija opsega + izjava klijenta. Isključeno: procjena uvjeta. | **YELLOW (uz definiciju)** |
@@ -63,9 +71,9 @@ Usluga je YELLOW kad je njezin stvarni sadržaj tehnički i kad odluku donosi kl
 
 **Rezultat:**
 
-- **YELLOW uz definiciju (19):** 14, 27, 30, 31, 32, 33, 34, 35, 39, 40, 43, 45, 54, 64, 65, 66, 67, 68, 82. Dvije od njih (68, 82) traže i preimenovanje, ali je ključna definicija opsega; naziv sam ne bi ništa promijenio.
-- **Ostaje ORANGE (8):** 5, 23 i 105 jer opseg nije definiran, pa kriterij K1 nije ispunjen; 44, 50 i 51 jer kriterij K4 pada (računanje razdoblja boravka je i sama usluga); 103 jer se razgovor uživo ne može unaprijed ograničiti; 120 jer je ugovor, ne usluga, i traži predložak s opsegom i ugovorom o obradi podataka.
-- Ponovna ocjena ostalih 8 nakon odgovora odvjetnika na pitanja 2, 6, 7 i 9 (točka 6 ovog dokumenta).
+- **YELLOW uz definiciju (20):** 5, 14, 27, 30, 31, 32, 33, 34, 35, 39, 40, 43, 45, 54, 64, 65, 66, 67, 68, 82. Br. 5 je YELLOW samo uvjetno (varijanta s već postojećim dokazom svrhe). Dvije od njih (68, 82) traže i preimenovanje, ali je ključna definicija opsega; naziv sam ne bi ništa promijenio.
+- **Ostaje ORANGE (7):** 105 jer opseg nije definiran, pa kriterij K1 nije ispunjen; 23 jer ovisi o vladinom programu i graniči s posredovanjem pri zapošljavanju (K3/K4); 44, 50 i 51 jer kriterij K4 pada (računanje razdoblja boravka je i sama usluga); 103 jer se razgovor uživo ne može unaprijed ograničiti; 120 jer je ugovor, ne usluga, i traži predložak s opsegom i ugovorom o obradi podataka.
+- Ponovna ocjena ostalih 7 nakon odgovora odvjetnika na pitanja 2, 6, 7 i 9.
 
 Da bi ovo funkcioniralo, treba **za svaku YELLOW uslugu napisati „opisnicu opsega“** (3–5 rečenica: što radimo, što klijent donosi, što ne radimo, kad upućujemo). Predlažem predložak u pravilniku. To je dokument, ne izmjena stranice.
 
@@ -76,20 +84,20 @@ Tekstovi su hrvatski izvornik. Mijenja se samo ono što bi se moglo čitati kao 
 | Br. | Gdje | Postojeći tekst | Novi tekst | Razlog |
 |---|---|---|---|---|
 | P1-01 | Meta opis stranice (`index.html`, red 8) | „…besplatna procjena dokumenata za ljude s Balkana…“ | „…besplatno objašnjenje dopisa za ljude s Balkana…“ | Opis se prikazuje u tražilicama; „procjena dokumenata“ sugerira pravnu ocjenu, a usluga je objašnjenje dopisa. |
-| P1-02 | Naslovna, uvodni tekst (`home.sub`) | „…te odlučiti koji je sljedeći korak.“ | „…te razumjeti što se od tebe traži i do kada.“ | „Odlučiti koji korak“ je pomoć pri odluci/strategiji; objašnjavamo što piše u dopisu. |
+| P1-02 | Naslovna, uvodni tekst (`home.sub`) | „…te odlučiti koji je sljedeći korak.“ | „…te shvatiti što se od tebe traži i koji je sljedeći korak prema službenim uputama.“ | „Odlučiti koji korak“ je pomoć pri odluci/strategiji. „Sljedeći korak“ ostaje, ali vezan uz službene upute (tvoja korekcija 4). |
 | P1-03 | Naslovna, gumb (`home.primary`) | „Pošalji dopis na procjenu“ | „Pošalji dopis na objašnjenje“ | Poklapa oznaku s definicijom u Uvjetima 3 („objašnjenje“). |
 | P1-04 | Besplatna usluga u 6 tekstova (`home.trust.0`, `home.how.2.text`, `home.pricesNote`, `home.finalText`, `services.otherNote`, `form.trust`) | „Prva procjena dopisa (je) besplatna“ | „Prvo objašnjenje dopisa (je) besplatno“ | Isti razlog; jedna besplatna usluga, jedno ime. |
 | P1-05 | Prikaz primjera (`home.phone.reviewed`) | „Primjer procjene“ | „Primjer objašnjenja“ | Isto. |
-| P1-06 | Stranica pisma (`hero.sub`) | „…do kada imaš rok i koji je sljedeći korak. Prva procjena je besplatna.“ | „…do kada imaš rok i što se od tebe traži. Prvo objašnjenje je besplatno.“ | „Sljedeći korak“ čitamo kao preporuku što učiniti. |
+| P1-06 | Stranica pisma (`hero.sub`) | „…do kada imaš rok i koji je sljedeći korak. Prva procjena je besplatna.“ | „…do kada imaš rok i koji je sljedeći korak prema dopisu. Prvo objašnjenje je besplatno.“ | Korak je vezan uz dopis, ne uz strategiju. |
 | P1-07 | Pretraga bez rezultata (`hero.noResults`) | „…dobit ćeš početnu procjenu.“ | „…dobit ćeš prvo objašnjenje.“ | Isto. |
 | P1-08 | Situacije, poziv (`problems.cta`) | „Ne nalaziš svoj problem? Zatraži besplatnu analizu.“ | „Ne nalaziš svoj problem? Pošalji upit, prvo objašnjenje je besplatno.“ | „Analiza“ je izričito pravni pojam (pravni rozbor, § 1 odst. 2 zákona o advokacii). |
 | P1-09 | Situacije, gumb (`problems.action`, `problems.N\|action`) | „Besplatna procjena slučaja“ | „Pošalji upit (prvo objašnjenje besplatno)“ | „Procjena slučaja“ = procjena konkretne pravne situacije. |
 | P1-10 | Obrazac, naslov, gumb i pristanak (`form.title`, `form.submit`, `form.consent`) | „Besplatna procjena tvog slučaja“; „Pošalji na besplatnu procjenu“; „…dokument radi procjene“ | „Pošalji svoj upit“; „Pošalji upit (prvo objašnjenje besplatno)“; „…dokument radi objašnjenja“ | Naslov obrasca je prva stvar koju klijent vidi prije slanja dokumenata. |
 | P1-11 | Privatnost, točke 3 i 4 (`privacy.sections.3`, `privacy.sections.4`) | „…besplatna procjena dopisa…“; „…potrebno za procjenu“ | „…besplatno objašnjenje dopisa…“; „…potrebno za objašnjenje“ | Privatnost i Uvjeti moraju opisivati istu uslugu. |
-| P1-12 | Situacija „Pismo od úřada“ (`index.html` red 388) | „Pošalji nam pismo da zajedno pronađemo sljedeći korak.“ | „Pošalji nam pismo pa ćemo ti objasniti što se od tebe traži.“ | „Zajedno pronaći korak“ je zajedničko odlučivanje o strategiji. |
+| P1-12 | Situacija „Pismo od úřada“ (`index.html` red 388) | „Pošalji nam pismo da zajedno pronađemo sljedeći korak.“ | „Pošalji nam pismo pa ćemo ti objasniti što se traži i koji je sljedeći korak prema dopisu.“ | „Zajedno pronaći korak“ je zajedničko odlučivanje o strategiji. |
 | P1-13 | Situacija „Zdravstveno (VZP)“ (red 390) | „…za besplatnu provjeru.“ | „…za besplatno objašnjenje.“ | „Provjera“ se čita kao ocjena ispravnosti. |
 | P1-14 | Situacija „Posao i neisplaćena plaća“ (red 391) | „Pošalji ugovor ili platnu listu na pregled.“ | „Pošalji ugovor ili platnu listu na objašnjenje.“ | „Pregled ugovora“ je klasična pravna usluga; Uvjeti 4 izričito isključuju pravnu procjenu ugovora. |
-| P1-15 | Uvjeti, točka 3: naslov i tekst | „3. Besplatna prva procjena dopisa“; „…koji je rok ako je naveden i koji bi bio sljedeći korak. Procjena nije pravni savjet ni zastupanje…“ | „3. Besplatno prvo objašnjenje dopisa“; „…koji je rok ako je naveden i koji se korak u dopisu navodi. Objašnjenje nije pravni savjet ni zastupanje…“ | **Najvažnija izmjena.** Uvjeti su ugovor; obećavaju „sljedeći korak“, a interni pravilnik dopušta samo ono što piše u dopisu. Tako se ugovor i praksa poklapaju. |
+| P1-15 | Uvjeti, točka 3: naslov i tekst | „3. Besplatna prva procjena dopisa“; „…koji je rok ako je naveden i koji bi bio sljedeći korak. Procjena nije pravni savjet ni zastupanje…“ | „3. Besplatno prvo objašnjenje dopisa“; „…koji je rok ako je naveden i koji je sljedeći korak naveden u dopisu. Objašnjenje nije pravni savjet ni zastupanje…“ | **Najvažnija izmjena.** Uvjeti su ugovor; obećavaju „sljedeći korak“, a interni pravilnik dopušta samo ono što piše u dopisu. Tako se ugovor i praksa poklapaju. |
 | P1-16 | Uvjeti, točka 5 | „Za pripremu odgovora na češkom, neovjereni prijevod, administrativnu pomoć ili pomoć pri pokretanju OSVČ prvo dobiješ opis posla i cijenu.“ | „Za prijevod tvog odgovora na češki, neovjereni prijevod, administrativnu pomoć ili tehničku pomoć pri prijavi OSVČ (popunjavanje obrasca prema tvojim podacima) prvo dobiješ opis posla i cijenu.“ | „Priprema odgovora“ može biti sastavljanje isprave; „pokretanje OSVČ“ može biti savjet o režimu. |
 | P1-17 | Uvjeti, točka 5, dodatna rečenica | — | „Za usluge iz kataloga viza i boravka vrijede i Opći uvjeti cjenika na toj stranici.“ | Povezuje dva skupa uvjeta (točka 5 ovog dokumenta, nalaz K1). |
 | P1-18 | Fiktivni cjenik (`site.config.js` → `demoPrices`) | „Priprema odgovora na češkom“; „Pomoć pri pokretanju OSVČ“ | „Prijevod tvog odgovora na češki“; „Administrativna pomoć pri prijavi OSVČ“ | Isto kao P1-16; cijene ostaju iste. |
@@ -98,6 +106,8 @@ Tekstovi su hrvatski izvornik. Mijenja se samo ono što bi se moglo čitati kao 
 | P1-21 | Katalog, usluga br. 92 (`i-free`) i opći uvjeti točka 2 | Naziv: „Prva informativna procjena“; uvjeti: „Prva informativna procjena je besplatna.“ | Naziv: „Prvo informativno objašnjenje“; uvjeti: „Prvo informativno objašnjenje je besplatno (od koga je dopis, što se traži, rok ako je naveden).“ | Naziv je promjena imena usluge, ne njezina sadržaja ni cijene (besplatno). Definira što je besplatno i poklapa se s Uvjetima 3. **Komercijalna odluka za tebe.** |
 | P1-22 | **Rumunjski** Uvjeti | 10 točaka; točke 2, 6, 8 kraće; točka 4 bez roka od 7 dana | Dodati točke 11, 12, 13 i uskladiti 2, 4, 6, 8 s hrvatskim tekstom | Jedini jezik bez ograničenja odgovornosti i prava potrošača (točka 4). |
 | P1-23 | Sve ostale jezike (cs, uk, en, ro, sr, bs, mk) | Isti ključevi kao P1-02…P1-21 | Prema pojmovniku u točki 4 | Isti sadržaj, ista jačina izraza u svim jezicima. |
+
+**Status:** P1-01 do P1-22 su implementirane na grani `faza9-pravni-audit` u svih 8 jezika (hr i ro u `index.html`, ostali u `i18n/*.js`, `catalog.js`, `site.config.js`); P1-23 je tako izvedeno. Ništa nije u main ni u produkciji.
 
 Izričito **ne mijenjam**: cijene, nazive usluga koji nisu navedeni, dizajn, strukturu, Uvjete 4, 9, 12 (već dobri), katalog 6 i 7 (ne jamči ishod, regulirano savjetovanje ostaje odvjetnicima), `b2bDisclaimer`, podnožje.
 
@@ -124,6 +134,8 @@ Metoda: pročitani i uspoređeni ključni pravni tekstovi (Uvjeti 3, 4, 5, 9, 12
 | Izjava „bez zastupanja, ne odlučujemo umjesto institucija“ | da | da | da | da | da | da | da | da |
 | Katalog: ne izdajemo vize, ne jamčimo ishod; regulirano savjetovanje odvjetnicima | da | da | da | da | da | da | da | da |
 | Katalog: B2B bez posredovanja pri zapošljavanju i ustupanja radnika | da | da | da | da | da | da | da | da |
+
+**Nakon implementacije (grana `faza9-pravni-audit`):** rumunjski Uvjeti sada imaju svih 13 točaka, točke 2, 4 (7 dana), 6 i 8 su usklađene s hrvatskim tekstom, a verzija je datirana 15. 12. 2026. Time su sva polja u matrici „da“.
 
 Strukturalna provjera: broj rečenica po ključu (Uvjeti 3, 4, 5, 9, 12, podnožje, izjava) jednak je u sr, bs, mk, uk, cs i en. hr i ro provjereni čitanjem. **Jedini sadržajni nedostatak je rumunjski.**
 

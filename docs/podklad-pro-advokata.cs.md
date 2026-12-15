@@ -1,6 +1,6 @@
 # Podklad pro konzultaci s advokátem: provoz služby Balkanis.eu
 
-Datum: 15. 12. 2026 · Stav: **návrh k posouzení advokátem** · Dokument je interní příprava provozovatele, **není právním stanoviskem** a nenahrazuje právní poradenství. Plánované veřejné spuštění: 23. 12. 2026 (dosud je web neindexovaný, platby jsou vypnuté).
+Datum: 15. 12. 2026 (aktualizováno po opravě faktických chyb) · Stav: **návrh k posouzení advokátem; zařazení služeb je předběžné a není právním závěrem** · Dokument je interní příprava provozovatele, **není právním stanoviskem** a nenahrazuje právní poradenství. Plánované veřejné spuštění: 23. 12. 2026 (dosud je web neindexovaný, platby jsou vypnuté).
 
 Rádi bychom od advokáta získali odpovědi na 12 otázek v kapitole 7 a připomínky ke zněním v kapitolách 4 a 5. Dokument je záměrně popisný: nesnažíme se předem vyvozovat závěry, ale ukázat, co služba skutečně dělá, kde vidíme hranici a kde si hranicí nejsme jisti.
 
@@ -8,7 +8,7 @@ Rádi bychom od advokáta získali odpovědi na 12 otázek v kapitole 7 a připo
 
 ## 1. Co je Balkanis a komu slouží
 
-Balkanis (web https://balkanis.eu) je vícejazyčný web (chorvatsky, srbsky, bosensky, makedonsky, rumunsky, ukrajinsky, česky, anglicky) pro lidi ze zemí Balkánu, Rumunska a východní Evropy, kteří žijí a pracují v ČR. Pomáhá jim porozumět úřednímu styku v jejich jazyce: vysvětluje dopisy od úřadů, nabízí průvodce a odkazy na oficiální formuláře a přijímá dotazy. Popis služby v uživatelských podmínkách (bod 1): „Balkanis pomáhá lidem z Balkánu a východní Evropy, kteří žijí a pracují v České republice: vysvětluje dopisy od úřadů, nabízí průvodce a úřední formuláře a přijímá dotazy. Poskytovatel služby: [bude doplněn].“
+Balkanis (web https://balkanis.eu) je vícejazyčný web (chorvatsky, srbsky, bosensky, makedonsky, rumunsky, ukrajinsky, česky, anglicky) pro lidi ze zemí Balkánu, Rumunska a východní Evropy, kteří žijí a pracují v ČR. Pomáhá jim porozumět úřednímu styku v jejich jazyce: vysvětluje dopisy od úřadů, nabízí průvodce a odkazy na oficiální formuláře a přijímá dotazy. Popis služby v uživatelských podmínkách (bod 1): „Balkanis pomáhá lidem z Balkánu a východní Evropy, kteří žijí a pracují v České republice: vysvětluje dopisy od úřadů, nabízí průvodce a úřední formuláře a přijímá dotazy. Poskytovatel služby: {provider}.“
 
 **Provozovatel:** údaje (jméno/obchodní firma, IČO, sídlo) **nejsou v tuto chvíli na webu vyplněny** a budou doplněny před spuštěním. Neověřili jsme, zda je živnostenské oprávnění již vydáno (viz otázka 1).
 
@@ -72,24 +72,24 @@ Nic z toho **netvrdí**, že naše činnost je (nebo není) právní službou. H
 | Služba „výplatní páska“ | „Nezahrnuto: kontrola, zda byla vaše mzda vypočtena správně.“ |
 | Služba „pracovní smlouva“ | „Nezahrnuto: individuální právní posouzení smlouvy.“ |
 
-Pozn.: rumunská jazyková verze podmínek je zastaralá (má 10 bodů, chybí body 11–13 včetně omezení odpovědnosti). Oprava je připravena a bude provedena před spuštěním; nemění obsah ostatních jazyků.
+Pozn.: rumunská jazyková verze podmínek byla zastaralá (10 bodů, chyběly body 11–13 včetně omezení odpovědnosti). Oprava je provedena na vývojové větvi (zatím **není v produkci**) a odpovídá ostatním jazykům.
 
 ## 5. Sporné formulace a služby
 
 ### 5.1 Terminologie, kterou chceme změnit
 
-Slova „posouzení“ a „analýza“ jsou v našich textech použita pro bezplatnou službu, kterou podmínky (bod 3) definují jako **vysvětlení**. V češtině je „právní posouzení“ běžným označením právní služby, proto považujeme český text za nejcitlivější. Zachováváme obsah, měníme slovo:
+Slova „posouzení“ a „analýza“ jsou v našich textech použita pro bezplatnou službu, kterou podmínky (bod 3) definují jako **vysvětlení**. V češtině je „právní posouzení“ běžným označením právní služby, proto považujeme český text za nejcitlivější. Změny jsou provedeny na vývojové větvi a **nejsou v produkčním webu**; čekají na schválení a na posouzení advokátem. Zachováváme obsah, měníme slovo; výraz „další krok“ **ponecháváme**, ale vážeme jej na dopis nebo oficiální pokyny (popisujeme krok, který dopis či veřejná instrukce uvádí; nedoporučujeme individuální právní strategii):
 
 | Kde | Současné znění (cs) | Navržené znění (cs) | Důvod |
 |---|---|---|---|
 | Hlavní tlačítko | „Poslat dopis k posouzení“ | „Poslat dopis k vysvětlení“ | Shoda s definicí v podmínkách |
-| Úvodní text | „…a rozhodnout se, jaký bude další krok.“ | „…a pochopit, co se po vás požaduje a dokdy.“ | Nepomáháme s rozhodováním o strategii |
-| Důvěra, úvodní odstavec | „První posouzení dopisu zdarma“ / „…jaký je další krok. První posouzení je zdarma.“ | „První vysvětlení dopisu zdarma“ / „…co se po vás požaduje. První vysvětlení je zdarma.“ | Totéž |
+| Úvodní text | „…a rozhodnout se, jaký bude další krok.“ | „…a pochopit, co se po vás požaduje a jaký je další krok podle oficiálních pokynů.“ | Nepomáháme s rozhodováním o strategii |
+| Důvěra, úvodní odstavec | „První posouzení dopisu zdarma“ / „…jaký je další krok. První posouzení je zdarma.“ | „První vysvětlení dopisu zdarma“ / „…jaký je další krok podle dopisu. První vysvětlení je zdarma.“ | Totéž |
 | Situace, výzva | „Nenašli jste svůj problém? Požádejte o bezplatné posouzení.“ | „Nenašli jste svůj problém? Pošlete dotaz, první vysvětlení je zdarma.“ | „Posouzení“ konkrétní situace = právní služba |
 | Situace, tlačítko | „Bezplatné posouzení případu“ | „Poslat dotaz (první vysvětlení zdarma)“ | Totéž |
 | Formulář | „Bezplatné posouzení vašeho případu“; „Odeslat k bezplatnému posouzení“ | „Pošlete nám svůj dotaz“; „Odeslat dotaz (první vysvětlení zdarma)“ | Totéž |
-| Podmínky, bod 3 | „Bezplatné první posouzení dopisu“ … „jaký by byl další krok. Posouzení není právní poradenství…“ | „Bezplatné první vysvětlení dopisu“ … „jaký krok dopis uvádí. Vysvětlení není právní poradenství…“ | Slibujeme jen to, co dopis obsahuje |
-| Podmínky, bod 5 | „příprava odpovědi v češtině … pomoc se zahájením OSVČ“ | „překlad vaší odpovědi do češtiny … technická pomoc při přihlášení OSVČ (vyplnění formuláře podle vašich údajů)“ | Psaní odpovědi může být sepisování listin; zahájení OSVČ může zahrnovat poradenství o daňovém režimu |
+| Podmínky, bod 3 | „Bezplatné první posouzení dopisu“ … „jaký by byl další krok. Posouzení není právní poradenství…“ | „Bezplatné první vysvětlení dopisu“ … „jaký další krok dopis uvádí. Vysvětlení není právní poradenství…“ | Slibujeme jen to, co dopis obsahuje |
+| Podmínky, bod 5 | „příprava odpovědi v češtině … pomoc se zahájením OSVČ“ | „překlad vaší odpovědi do češtiny … technická pomoc při přihlášení OSVČ (vyplnění formuláře podle vašich údajů)“ + nová věta „Pro služby z katalogu víz a pobytů platí také Obecné podmínky ceníku na dané stránce.“ | Psaní odpovědi může být sepisování listin; zahájení OSVČ může zahrnovat poradenství o daňovém režimu; propojení dvou sad podmínek |
 | Katalog, tlačítko | „Požádat o bezplatné posouzení“ | „Požádat o bezplatné informativní vysvětlení“ | Tlačítko u víz slibuje posouzení |
 | Katalog, služba č. 92 | „První informativní posouzení“ (zdarma) | „První informativní vysvětlení“ (zdarma) | Změna názvu, ne obsahu ani ceny |
 | Katalog, obecné podmínky (nová věta) | — | „Neposuzujeme, zda splňujete zákonné podmínky, ani za vás nevybíráme druh pobytu; k tomu jsou oprávnění odborníci.“ | Dosud nikde výslovně neuvedeno |
@@ -98,16 +98,20 @@ Obdobné změny platí pro ostatní jazyky (stejný obsah, srovnatelná síla sl
 
 ### 5.2 Služby z katalogu, které považujeme za nejcitlivější
 
-Všech 120 služeb jsme předběžně zařadili do čtyř skupin: **zelená** (nízké riziko, např. rezervace termínu, skenování), **žlutá** (povoleno s vymezeným rozsahem), **oranžová** (vyžaduje další odborné posouzení), **červená** (pravděpodobně vyhrazeno oprávněným osobám; žádná služba není červená podle názvu, ale **kterákoli by se jí stala**, pokud by se prováděla jako zastupování, posuzování splnění podmínek nebo psaní argumentace). Výsledek: **24 zelených, 69 žlutých, 27 oranžových, 0 červených**. Zařazení vychází z **názvu** služby, protože katalog nemá popisy; nejde o jejich stávající skutečné provádění.
+Všech 120 služeb jsme předběžně zařadili do čtyř skupin: **zelená** (nízké riziko, např. rezervace termínu, skenování), **žlutá** (povoleno s vymezeným rozsahem), **oranžová** (vyžaduje další odborné posouzení), **červená** (pravděpodobně vyhrazeno oprávněným osobám; žádná služba není červená podle názvu, ale **kterákoli by se jí stala**, pokud by se prováděla jako zastupování, posuzování splnění podmínek nebo psaní argumentace). Aktuální předběžný výsledek: **24 zelených, 89 žlutých, 7 oranžových, 0 červených**. Zařazení je **předběžný pracovní návrh**, nikoli právní závěr; vychází z názvu služby, z veřejných oficiálních stránek (kde jsme je četli) a z vnitřní směrnice, protože katalog nemá popisy. Rozsah každé ze 120 služeb je popsán v interním dokumentu `docs/legal-service-scopes.md` (co zahrnuje, co klient dodává, co není zahrnuto, kdy předat advokátovi). **Existence víza v oficiálních seznamech neznamená, že je každá forma pomoci dovolená.**
 
-Kritéria, podle kterých je oranžová služba po vymezení rozsahu žlutá: **K1** oficiální formulář/seznam je jediným měřítkem obsahu; **K2** druh služby/účel pobytu vybral klient před objednávkou (písemné potvrzení); **K3** výstupem je formulář, balíček dokumentů, termín nebo odeslání, nikdy text s argumentací; **K4** není nutné posuzovat splnění podmínek ani počítat doby pobytu.
+Kritéria, podle kterých je původně oranžová služba po vymezení rozsahu žlutá: **K1** oficiální formulář/seznam je jediným měřítkem obsahu; **K2** druh služby/účel pobytu vybral klient před objednávkou (písemné potvrzení); **K3** výstupem je formulář, balíček dokumentů, termín nebo odeslání, nikdy text s argumentací; **K4** není nutné posuzovat splnění podmínek ani počítat doby pobytu.
 
-**Zůstává oranžových 8 služeb:**
+**Oprava dvou věcných chyb v předchozí verzi.** Služba č. 5 a č. 23 jsou skutečné oficiální typy víz; předchozí verze je popisovala nepřesně.
+
+- **Č. 5 (v katalogu „Vízum pro krátkodobé zaměstnání“).** Oficiální stránky MZV uvádějí schengenské vízum **„Zaměstnání“** (žádost o schengenské vízum za účelem jiné/zaměstnání, pro případ, že budete v ČR pracovat). Jako doklad o účelu se požaduje **povolení k zaměstnání** Úřadu práce ČR, ledaže platí výjimka podle § 98 a § 98a zákona č. 435/2004 Sb., spolu se smlouvou o práci, předsmlouvou, živnostenským listem či výpisem z obchodního rejstříku; výjimky jsou v nařízení vlády č. 215/2017 Sb. Žádost zpravidla podává žadatel osobně; rozhodnutí do 15 dnů, nejdéle 45. Stránka byla naposledy aktualizována 27. 9. 2024 (četli jsme uloženou kopii z 3. 12. 2026). *Nové posouzení:* otázka, zda je povolení potřebné nebo platí výjimka, je právní otázka, kterou nesmíme posuzovat; pomoc je možná jen ve vymezené variantě, kdy klient doklad o účelu již má a my pouze kompletujeme formulář a přílohy podle seznamu MZV. Předběžně **žlutá, podmíněně**. Název v katalogu doporučujeme sladit s oficiálním (návrh, zatím neprovedeno).
+- **Č. 23 (v katalogu „Mimořádné pracovní vízum“).** Oficiální název je **„Dlouhodobé mimořádné pracovní vízum“** (stránka Ministerstva vnitra, zpřístupněná přes frs.gov.cz; zadanou adresu ipc.gov.cz jsme nemohli načíst kvůli robots.txt). Mohou o ně žádat státní příslušníci Bosny a Hercegoviny, Gruzie, Moldavska, Severní Makedonie a Ukrajiny, **pokud jsou žadatel i zaměstnavatel účastníky vládou schváleného migračního programu v gesci Ministerstva zemědělství**; sektory: rostlinná a živočišná výroba, myslivost, lesnictví, výroba potravin a nápojů; **zaměstnavatelem nesmí být agentura práce**; platnost nejvýše 1 rok bez prodloužení; doba na tomto vízu se nezapočítává do 5 let pobytu pro trvalý pobyt; po dobu jeho držení nelze podat jinou žádost o pobyt. Při vyhledávání jsme dále viděli, že nové nařízení vlády (Sb. 2026/212) má od 1. 1. 2027 stanovit měsíční kvóty a lhůtu pro podání do 31. 12. 2028 (**nepotvrzeno na oficiální stránce**). *Nové posouzení:* rizikem je zprostředkování práce (spojování pracovníků se zaměstnavateli programu), posuzování kritérií programu a poradenství o důsledcích (žádné prodloužení, nezapočítání do 5 let). Zůstává **oranžová**; možná je jen příprava balíčku pro klienta, který již potvrzení o zařazení do programu a povolení k zaměstnání má. Názvy obou služeb v katalogu (cs: „Vízum pro krátkodobé zaměstnání“, „Vízum pro mimořádnou práci“) se liší od oficiálních; jejich sladění navrhujeme (zatím neprovedeno).
+
+**Zůstává oranžových 7 služeb:**
 
 | Č. | Služba | Cena | Důvod |
 |---|---|---|---|
-| 5 | Vízum pro krátkodobé zaměstnání | od 1 990 Kč | Název naznačuje, že krátkodobé vízum slouží k práci; rozsah není vymezen (otázka 6). |
-| 23 | Vízum pro mimořádnou práci | od 2 990 Kč | Neodpovídá jasně žádnému oficiálnímu řízení; rozsah není vymezen. |
+| 23 | Vízum pro mimořádnou práci | od 2 990 Kč | Program, zaměstnavatel a zákaz zprostředkování; poradenství o důsledcích. |
 | 44 | Trvalý pobyt občana EU | od 1 990 Kč | Jádrem je počítání doby pobytu a přerušení (K4 nesplněno). |
 | 50 | Trvalý pobyt po pěti letech | od 3 490 Kč | Totéž. |
 | 51 | Trvalý pobyt blízkého rodinného příslušníka občana EU po dvou letech | od 2 990 Kč | Lhůta dvou let a příbuzenský vztah. |
@@ -115,7 +119,7 @@ Kritéria, podle kterých je oranžová služba po vymezení rozsahu žlutá: **
 | 105 | Další individuální administrativní pomoc | dle dohody | Neurčený rozsah. |
 | 120 | Dlouhodobá spolupráce se zaměstnavateli | individuální nabídka | Jde o rámcovou smlouvu; potřebuje vzor smlouvy s přílohou rozsahu a smlouvu o zpracování osobních údajů (otázka 9). |
 
-**Navrhujeme přesunout do žluté (po vymezení rozsahu a s písemným potvrzením klienta):** 14, 27, 30, 31, 32, 33, 34, 35, 39, 40, 43, 45, 54, 64, 65, 66, 67, 68, 82. U č. 68 a 82 navrhujeme i změnu názvu („Příprava dokumentace pro změnu účelu pobytu (podle seznamu OAMP)“ a „Shromáždění dokumentů pro doplnění na výzvu úřadu“).
+**Navrhujeme přesunout do žluté (po vymezení rozsahu a s písemným potvrzením klienta):** 5 (jen vymezená varianta), 14, 27, 30, 31, 32, 33, 34, 35, 39, 40, 43, 45, 54, 64, 65, 66, 67, 68, 82. U č. 68 a 82 navrhujeme i změnu názvu („Příprava dokumentace pro změnu účelu pobytu (podle seznamu OAMP)“ a „Shromáždění dokumentů pro doplnění na výzvu úřadu“; zatím neprovedeno).
 
 Úplný seznam všech 120 služeb je v příloze A.
 
@@ -145,7 +149,7 @@ Interní směrnice (`docs/legal-service-boundaries.md`) stanoví:
 
 **5. Doprovod na úřad.** *Otázka:* Smí pracovník doprovodit klienta na OAMP bez plné moci? Smí tlumočit či doplňovat, co klient říká (tlumočení ve správním řízení)? *Předpoklad [P]:* doprovod bez zastupování je dovolen, mluví klient.
 
-**6. Název „Vízum pro krátkodobé zaměstnání“ (č. 5).** *Otázka:* Co může služba tohoto názvu obsahovat, aniž by šlo o radu, zda lze na krátkodobé vízum pracovat? Jaký název je vhodný? *Předpoklad [P]:* obsahuje pouze přípravu podkladů podle seznamu konzulátu/MV; název ponecháme, dokud nebude odpověď.
+**6. Služby č. 5 a č. 23 (úředně existující typy víz).** Č. 5 odpovídá schengenskému vízu „Zaměstnání“ (MZV; doklad o účelu: povolení k zaměstnání, ledaže platí výjimka podle § 98, 98a zákona č. 435/2004 Sb. nebo NV č. 215/2017 Sb.). Č. 23 odpovídá „Dlouhodobému mimořádnému pracovnímu vízu“ (účast žadatele i zaměstnavatele v programu v gesci MZe; zaměstnavatel nesmí být agentura práce). *Otázka:* Smíme klientovi, který již dokládá účel (povolení / potvrzení o zařazení do programu), pouze kompletovat formulář a přílohy podle oficiálního seznamu? Kde je hranice vůči posouzení, zda je povolení potřebné nebo platí výjimka, a vůči zprostředkování zaměstnání, pokud klientovi pouze popíšeme veřejné informace o programu? *Předpoklad [P]:* kompletace podle seznamu je dovolena; posouzení výjimek, hledání zaměstnavatele a poradenství o důsledcích ne.
 
 **7. Informativní konzultace (č. 103, 60 minut).** *Otázka:* Za jakých podmínek lze v živém rozhovoru poskytovat obecné informace o veřejných postupech (druhy pobytů, seznamy dokladů) bez individuální právní porady? Jaké scénáře (otázky „mám nárok“, „co mám udělat“) je nutné vždy odkázat? *Předpoklad [P]:* možné jen se scénářem a záznamem o každém rozhovoru.
 
@@ -164,15 +168,15 @@ Interní směrnice (`docs/legal-service-boundaries.md`) stanoví:
 - Předsmluvní informace a **odstoupení od smlouvy** u digitálního obsahu dodaného ihned po zaplacení (uživatelské podmínky bod 6 je zatím ponechávají otevřené, protože platby jsou vypnuté).
 - Ceny „od“ v katalogu: zda je nutné výslovně uvést, že naplnění platby zatím nebylo zahájeno.
 - Identifikační údaje provozovatele na webu a pojištění odpovědnosti.
-- Doba uchování dokumentů (zatím nevyplněno).
+- Doba uchování dokumentů (zatím nevyplněno), smlouvy se spolupracovníky (mlčenlivost, zpracování údajů), reklamační řád a postup vyřizování stížností, doplnění pravidel o odstoupení od smlouvy před zahájením plateb. Úplný seznam povinností před spuštěním a před aktivací plateb: `docs/launch-checklist.md`.
 
 ## 9. Rozlišení: zákon, doporučení, předpoklady
 
 **Zákonné požadavky [Z]** (stav ověření v kapitole 3): právní služby jsou vyhrazeny (Z1); zákaz nabízení a zprostředkování bez oprávnění (Z2); živnostenské oprávnění a obsah oboru (Z3); trestněprávní rizika (Z4, Z5); smlouva o zpracování údajů u B2B (Z6).
 
-**Doporučená opatření [D]:** B1 jednotná terminologie „vysvětlení“ ve všech jazycích; B2 „opisnice rozsahu“ pro každou žlutou službu a písemné potvrzení klienta (K2); B3 zákaz psaní textu s argumentací; B4 odkaz na advokáta podle směrnice a evidence provedeného; B5 oprava rumunské verze podmínek; B6 posouzení advokátem před první platbou klienta; B7 smlouvy se spolupracovníky (povinnost mlčenlivosti, zpracování údajů); B8 písemný scénář pro 60minutovou konzultaci.
+**Doporučená opatření [D]:** B1 jednotná terminologie „vysvětlení“ ve všech jazycích; B2 „opisnice rozsahu“ pro každou žlutou službu a písemné potvrzení klienta (K2); B3 zákaz psaní textu s argumentací; B4 odkaz na advokáta podle směrnice a evidence provedeného; B5 oprava rumunské verze podmínek (provedena na vývojové větvi); B6 posouzení advokátem před první platbou klienta; B7 smlouvy se spolupracovníky (povinnost mlčenlivosti, zpracování údajů); B8 písemný scénář pro 60minutovou konzultaci.
 
-**Naše předpoklady [P]:** (1) obor č. 70 (případně 69) pokrývá naše činnosti; (2) vyplnění formuláře podle údajů klienta není sepisování listin; (3) věcné vysvětlení dopisu není právní porada; (4) doprovod bez plné moci je dovolen; (5) neověřené překlady jsou dovoleny; (6) zařazení do skupin vychází z názvů; (7) dělení výnosu 50/50 se spolupracovníky je přípustné; (8) neutrální odkaz na ČAK není zprostředkování právní služby; (9) písemné potvrzení klienta dokládá, že druh služby vybral on; (10) překlady textů nejsou ověřeny rodilými mluvčími.
+**Naše předpoklady [P]:** (1) obor č. 70 (případně 69) pokrývá naše činnosti; (1a) předběžné zařazení služeb 5 a 23 vychází ze stránek MZV a MV a není právním závěrem; (2) vyplnění formuláře podle údajů klienta není sepisování listin; (3) věcné vysvětlení dopisu není právní porada; (4) doprovod bez plné moci je dovolen; (5) neověřené překlady jsou dovoleny; (6) zařazení do skupin vychází z názvů; (7) dělení výnosu 50/50 se spolupracovníky je přípustné; (8) neutrální odkaz na ČAK není zprostředkování právní služby; (9) písemné potvrzení klienta dokládá, že druh služby vybral on; (10) překlady textů nejsou ověřeny rodilými mluvčími.
 
 ## 10. Co jsme neověřili
 
@@ -181,6 +185,7 @@ Interní směrnice (`docs/legal-service-boundaries.md`) stanoví:
 - Správní řád, zákon o pobytu cizinců, zákon o zaměstnanosti, zákon o daňovém poradenství a spotřebitelské předpisy.
 - Zda je provozovatel zapsán v živnostenském rejstříku a pro jaké obory.
 - Správnost překladů mimo češtinu a chorvatštinu (překlady nebyly ověřeny rodilými mluvčími).
+- Aktuální podmínky víza č. 23 jsme nemohli ověřit na zadané adrese ipc.gov.cz (blokováno robots.txt); četli jsme tutéž stránku na frs.gov.cz a stránky MZV z uložené kopie. Před zahájením prodeje těchto služeb je nutné ověřit znění na oficiálním webu.
 
 ## Příloha A: Katalog 120 služeb a předběžné zařazení
 
@@ -192,7 +197,7 @@ Sloupec „Zařazení“ je předběžné a vychází z názvu služby; oranžov
 | 2 | Krátkodobá víza – Schengen | Vízum za účelem návštěvy rodiny | od 1 490 Kč | žlutá |
 | 3 | Krátkodobá víza – Schengen | Vízum za účelem návštěvy přátel | od 1 490 Kč | žlutá |
 | 4 | Krátkodobá víza – Schengen | Obchodní vízum | od 1 990 Kč | žlutá |
-| 5 | Krátkodobá víza – Schengen | Vízum pro krátkodobé zaměstnání | od 1 990 Kč | oranžová (zůstává) |
+| 5 | Krátkodobá víza – Schengen | Vízum pro krátkodobé zaměstnání | od 1 990 Kč | oranžová → žlutá (podmíněně, jen vymezená varianta) |
 | 6 | Krátkodobá víza – Schengen | Vízum za účelem léčby | od 1 990 Kč | žlutá |
 | 7 | Krátkodobá víza – Schengen | Vízum pro sportovní akce | od 1 490 Kč | žlutá |
 | 8 | Krátkodobá víza – Schengen | Vízum pro kulturní akce | od 1 490 Kč | žlutá |
@@ -311,4 +316,4 @@ Sloupec „Zařazení“ je předběžné a vychází z názvu služby; oranžov
 
 ## Příloha B: Stav a odkazy
 
-Interní dokumenty: `docs/legal-compliance-audit.md` (audit), `docs/legal-audit-phase2.md` (druhá fáze, tabulky a srovnání jazyků), `docs/legal-service-boundaries.md` (směrnice). Žádná z navržených změn není provedena v produkčním webu.
+Interní dokumenty: `docs/legal-compliance-audit.md` (audit), `docs/legal-audit-phase2.md` (druhá fáze, tabulky a srovnání jazyků), `docs/legal-service-scopes.md` (rozsah všech 120 služeb), `docs/legal-service-boundaries.md` (směrnice), `docs/launch-checklist.md` (kontrolní seznam). Změny textů jsou provedeny na vývojové větvi a nejsou v produkčním webu; do produkce se nasazují až po schválení.

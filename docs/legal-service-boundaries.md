@@ -1,6 +1,6 @@
 # Balkanis – granice usluga: interni pravilnik za suradnike
 
-Verzija: nacrt od 15. 12. 2026. · Status: **čeka pregled vlasnika i češkog odvjetnika** · Vrijedi za sve koji rade na predmetima (partneri, suradnici, vanjski stručnjaci).
+Verzija: nacrt od 15. 12. 2026. (usklađeno s Uvjetima korištenja, katalogom i dokumentom `docs/legal-service-scopes.md`) · Status: **čeka pregled vlasnika i češkog odvjetnika** · Vrijedi za sve koji rade na predmetima (partneri, suradnici, vanjski stručnjaci).
 
 Ovaj dokument nije pravno mišljenje. Opravdanje i izvore vidi u `docs/legal-compliance-audit.md`.
 
@@ -24,7 +24,9 @@ Ako je odgovor na 2 ili 3 „da“, ili nisi siguran, **ne odgovaraj sadržajno*
 - Rezervacija i promjena termina (OAMP, biometrija, preuzimanje kartice).
 - Neovjereni prijevodi; **organizacija** ovjerenih prijevoda, ovjere i apostillea (ovjerene prijevode radi ovlašteni sudski prevoditelj).
 - Pratnja klijenta u uredu **bez zastupanja**.
-- **Činjenično objašnjenje** sadržaja službenog dopisa: od koga je, što piše, što se traži, rok ako je napisan.
+- **Činjenično objašnjenje** sadržaja službenog dopisa: od koga je, što piše, što se traži, rok ako je napisan i **koji sljedeći administrativni korak dopis ili javna službena uputa navodi**. To je besplatna usluga br. 92 i točka 3 Uvjeta.
+- **Plaćena objašnjenja platne liste i ugovora o radu** (Uvjeti, točka 4): prijevod, razumljiv sažetak, objašnjenje navedenih stavki i pojmova, označavanje nejasnih podataka. Bez provjere obračuna i bez pravne procjene ugovora.
+- **Tehnička pomoć pri prijavi OSVČ**: popunjavanje obrasca prema podacima klijenta. Bez savjeta o obliku poslovanja ili poreznom režimu.
 - Informiranje o **javno dostupnim** službenim postupcima (što piše službeni portal, koji dokumenti su na popisu).
 - Organizacija rokova koji su **izričito navedeni** u dokumentu ili službenoj uputi.
 - B2B: evidencija zaposlenika, podsjetnici na istek dozvola, koordinacija termina, višejezična komunikacija.
@@ -36,12 +38,13 @@ Ne radimo ništa od ovoga, ni besplatno, ni „samo kao prijatelj“, ni ako kli
 - zastupanje pred institucijom; punomoć; govorenje u ime klijenta;
 - sastavljanje žalbe, odvolání, prigovora, pisma ili podneska s argumentacijom;
 - procjena ispunjava li klijent zakonske uvjete (vize, boravak, trajni boravak, spajanje obitelji, promjena posla);
-- izbor vrste vize/dozvole/svrhe boravka umjesto klijenta; preporuka strategije;
+- izbor vrste vize/dozvole/svrhe boravka umjesto klijenta; preporuka strategije; **preporuka individualnog sljedećeg koraka** (npr. „podnesi žalbu“, „promijeni boravak“) – opisati sljedeći korak koji navodi dopis ili javna službena uputa je dopušteno;
 - pravno tumačenje posljedica odluke ili dopisa;
 - procjena pravne valjanosti dokumenata ili ugovora;
 - porezno savjetovanje (npr. koji oblik OSVČ-a ili koji režim se isplati);
 - savjetovanje o radnom pravu (otkaz, neisplaćena plaća, prava);
-- za poslodavce: posredovanje pri zapošljavanju, ustupanje radnika, pravna mišljenja.
+- za poslodavce: posredovanje pri zapošljavanju, ustupanje radnika, pravna mišljenja;
+- **povezivanje radnika i poslodavaca** u bilo kojem obliku, uključujući usluge br. 5, 23, 109 i 111 (programi poslodavaca; poslodavac ne smije biti agencija rada).
 
 Zašto: pravne usluge (zastupanje, savjeti, sastavljanje isprava, pravne analize) su po češkom zakonu rezervirane za ovlaštene osobe, a neovlašteno pružanje može imati ozbiljne posljedice za klijenta i za nas.
 
@@ -51,9 +54,17 @@ Zašto: pravne usluge (zastupanje, savjeti, sastavljanje isprava, pravne analize
 - Koristi riječi: **objasniti, prepisati, pripremiti, organizirati, provjeriti potpunost, navedeno u dopisu**.
 - Izbjegavaj riječi: **savjet, preporuka što učiniti, procjena šansi, analiza, pravno, jamčimo, sigurno ćeš dobiti, ne brini**.
 - Nikad ne obećavaj ishod i ne jamči rok institucije.
+- „Sljedeći korak“ smiješ reći samo kao ono što piše u dopisu ili na službenoj stranici („u dopisu piše da do 15. 1. pošalješ potvrdu“). Ne smiješ reći što je za klijenta „najbolje“ učiniti.
 - Kad klijent traži „što da napravim?“: objasni **što piše u dokumentu** i što je službeno navedeno, a za odluku uputi na odvjetnika ili instituciju.
 - Ne poručuj da se „ne mora“ platiti, odgovoriti ili doći ako to piše u dopisu.
 - Uvijek reci unaprijed što je u cijeni i što nije (opseg i cijena prije početka rada, kao u Uvjetima).
+
+## 3a. Opseg usluge i potvrda klijenta
+
+- Svaka usluga ima opis opsega u `docs/legal-service-scopes.md`: što uključuje, što klijent dostavlja, što nije uključeno i kada preuzima ovlašteni stručnjak. Radiš samo u tom opsegu.
+- Kod usluga koje bi mogle zahtijevati odluku o vrsti boravka ili svrsi (YELLOW uz definiciju), prije početka dobiješ **pisanu potvrdu klijenta**: „Vrstu usluge/boravka odabrao sam sam. Balkanis mi ne savjetuje što podnijeti i ne procjenjuje ispunjavam li uvjete.“ Dovoljna je rečenica u ponudi koju klijent prihvati ili u poruci.
+- Usluge označene ORANGE ne prodaju se bez pisane ponude s opisom opsega; sporna pitanja idu odvjetniku (točka 7).
+- Za usluge 5 i 23 provjeri službenu stranicu prije ponude: za br. 5 klijent mora donijeti dokaz svrhe (dozvola ili potvrda treće strane), za br. 23 potvrdu o uključenosti u vladin program.
 
 ## 4. Postupak obrade dokumentacije
 
@@ -116,6 +127,7 @@ Faze predmeta u sustavu koriste se onako kako su definirane; usluga se označava
 | Klijent pita | Dopušteno | Nedopušteno |
 |---|---|---|
 | „Što piše u ovom pismu?“ | „Pismo je od OAMP-a (ured za strance). Traže da do 15. 1. pošalješ dokument o stanovanju. Piše da će inače obustaviti postupak.“ | „To je zato što si pogriješio, trebaš poslati žalbu.“ |
+| „Koji je sljedeći korak?“ | „U dopisu piše da do 15. 1. pošalješ potvrdu o stanovanju; to je navedeni sljedeći korak. Je li to za tebe najbolje rješenje, ne mogu procijeniti.“ | „Najbolje ti je da podneseš žalbu.“ |
 | „Imam li pravo na trajni boravak?“ | „Ne mogu procijeniti jesi li ispunio uvjete, to radi ovlašteni odvjetnik. Na službenom portalu piše koje dokumente traže; mogu ti pripremiti popis i organizirati dokumente.“ | „Da, imaš 5 godina, to je dovoljno.“ |
 | „Mogu li promijeniti poslodavca?“ | „Uvjeti ovise o tvojoj dozvoli i dokumentima; to je pitanje za odvjetnika ili OAMP. Ako odlučiš promijeniti, mogu popuniti obrazac prema tvojim podacima.“ | „Možeš, samo javi.“ ili „Ne smiješ.“ |
 | „Napiši mi žalbu.“ | „Žalbu pišu odvjetnici; mi to ne smijemo. Mogu ti prevesti dopis i prikupiti dokumente koje ćeš dati odvjetniku.“ | (sastavljanje teksta žalbe) |
@@ -125,6 +137,13 @@ Faze predmeta u sustavu koriste se onako kako su definirane; usluga se označava
 | „Što da napišem uredu?“ | „Mogu prevesti ono što ti napišeš na češki. Što napisati kao argument, odlučuje odvjetnik.“ | „Napiši da si radio po zakonu i da…“ |
 | „Rok ističe sutra!“ | „Hitno se obrati instituciji ili odvjetniku danas. Mogu ti odmah prevesti dopis i napraviti popis dokumenata.“ | „Ne brini, dobit ćeš produženje.“ |
 | „Koju vrstu boravka da podnesem?“ | „Taj izbor ne smijemo raditi mi. Na službenom portalu su opisane vrste; za odluku se obrati ovlaštenom stručnjaku.“ | „Za tebe je najbolja modra karta.“ |
+
+## Suradnici i partneri
+
+- Suradnik radi samo na dodijeljenim predmetima i samo u opsegu iz opisa usluge; ne obećava ishod ni rok.
+- Suradnici potpisuju obvezu povjerljivosti i obrade podataka (ugovor sa suradnikom) prije pristupa dokumentima.
+- Partner za „pravnu procjenu“ mora biti upisan advokat (provjera u imeniku ČAK, cak.cz); partner za stručnu provjeru plaće mora imati odgovarajuću kvalifikaciju. Dok nema takvih partnera, te usluge se ne nude.
+- Nikad ne povezuj klijenta s poslodavcem niti obrnuto (zabrana posredovanja).
 
 ## Izmjene pravilnika
 

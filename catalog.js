@@ -2105,14 +2105,14 @@
           "type": "free"
         },
         "name": {
-          "hr": "Prva informativna procjena",
-          "sr": "Prva informativna procena",
-          "bs": "Prva informativna procjena",
-          "mk": "Прва информативна проценка",
-          "ro": "Prima evaluare informativă",
-          "uk": "Перша інформаційна оцінка",
-          "cs": "První informativní posouzení",
-          "en": "First informational assessment"
+          "hr": "Prvo informativno objašnjenje",
+          "sr": "Prvo informativno objašnjenje",
+          "bs": "Prvo informativno objašnjenje",
+          "mk": "Прво информативно објаснување",
+          "ro": "Prima explicație informativă",
+          "uk": "Перше інформаційне пояснення",
+          "cs": "První informativní vysvětlení",
+          "en": "First informational explanation"
         }
       },
       {
@@ -2933,14 +2933,14 @@
           "en": "Support for employers and agencies."
         },
         {
-          "hr": "Besplatna prva informativna procjena.",
-          "sr": "Besplatna prva informativna procena.",
-          "bs": "Besplatna prva informativna procjena.",
-          "mk": "Бесплатна прва информативна проценка.",
-          "ro": "Prima evaluare informativă este gratuită.",
-          "uk": "Безкоштовна перша інформаційна оцінка.",
-          "cs": "První informativní posouzení zdarma.",
-          "en": "Free first informational assessment."
+          "hr": "Besplatno prvo informativno objašnjenje.",
+          "sr": "Besplatno prvo informativno objašnjenje.",
+          "bs": "Besplatno prvo informativno objašnjenje.",
+          "mk": "Бесплатно прво информативно објаснување.",
+          "ro": "Prima explicație informativă este gratuită.",
+          "uk": "Безкоштовне перше інформаційне пояснення.",
+          "cs": "První informativní vysvětlení zdarma.",
+          "en": "Free first informational explanation."
         }
       ],
       "assistTitle": {
@@ -2964,14 +2964,14 @@
         "en": "Personal assistance is available across the whole Czech Republic, by prior arrangement."
       },
       "ctaFree": {
-        "hr": "Zatražite besplatnu procjenu",
-        "sr": "Zatražite besplatnu procenu",
-        "bs": "Zatražite besplatnu procjenu",
-        "mk": "Побарајте бесплатна проценка",
-        "ro": "Solicitați o evaluare gratuită",
-        "uk": "Замовте безкоштовну оцінку",
-        "cs": "Požádat o bezplatné posouzení",
-        "en": "Request a free assessment"
+        "hr": "Zatražite besplatno informativno objašnjenje",
+        "sr": "Zatražite besplatno informativno objašnjenje",
+        "bs": "Zatražite besplatno informativno objašnjenje",
+        "mk": "Побарајте бесплатно информативно објаснување",
+        "ro": "Solicitați o explicație informativă gratuită",
+        "uk": "Замовте безкоштовне інформаційне пояснення",
+        "cs": "Požádat o bezplatné informativní vysvětlení",
+        "en": "Request a free informational explanation"
       },
       "ctaBrowse": {
         "hr": "Pregledajte usluge i cijene",
@@ -3115,14 +3115,14 @@
           "en": "All prices shown are starting prices for administrative services."
         },
         {
-          "hr": "Prva informativna procjena je besplatna.",
-          "sr": "Prva informativna procena je besplatna.",
-          "bs": "Prva informativna procjena je besplatna.",
-          "mk": "Првата информативна проценка е бесплатна.",
-          "ro": "Prima evaluare informativă este gratuită.",
-          "uk": "Перша інформаційна оцінка безкоштовна.",
-          "cs": "První informativní posouzení je zdarma.",
-          "en": "The first informational assessment is free."
+          "hr": "Prvo informativno objašnjenje je besplatno (od koga je dopis, što se traži, rok ako je naveden).",
+          "sr": "Prvo informativno objašnjenje je besplatno (od koga je pismo, šta se traži, rok ako je naveden).",
+          "bs": "Prvo informativno objašnjenje je besplatno (od koga je pismo, šta se traži, rok ako je naveden).",
+          "mk": "Првото информативно објаснување е бесплатно (од кого е писмото, што се бара, рокот ако е наведен).",
+          "ro": "Prima explicație informativă este gratuită (de la cine este scrisoarea, ce se cere, termenul dacă este menționat).",
+          "uk": "Перше інформаційне пояснення безкоштовне (від кого лист, що вимагається, строк, якщо вказано).",
+          "cs": "První informativní vysvětlení je zdarma (kdo dopis poslal, co se požaduje, lhůta, pokud je uvedena).",
+          "en": "The first informational explanation is free (who sent the letter, what is requested, the deadline if stated)."
         },
         {
           "hr": "Konačna cijena ovisi o složenosti slučaja, opsegu posla i potrebnoj dokumentaciji.",
@@ -3183,6 +3183,16 @@
           "uk": "Регульоване юридичне консультування та представництво залишається за уповноваженими адвокатами.",
           "cs": "Regulované právní poradenství a zastupování ponecháváme oprávněným advokátům.",
           "en": "Regulated legal advice and representation is left to authorised lawyers."
+        },
+        {
+          "hr": "Ne procjenjujemo ispunjavate li zakonske uvjete niti biramo vrstu boravka umjesto vas; za to postoje ovlašteni stručnjaci.",
+          "sr": "Ne procenjujemo da li ispunjavate zakonske uslove niti biramo vrstu boravka umesto vas; za to postoje ovlašćeni stručnjaci.",
+          "bs": "Ne procjenjujemo ispunjavate li zakonske uvjete niti biramo vrstu boravka umjesto vas; za to postoje ovlašteni stručnjaci.",
+          "mk": "Не проценуваме дали ги исполнувате законските услови ниту избираме вид престој наместо вас; за тоа постојат овластени стручњаци.",
+          "ro": "Nu evaluăm dacă îndepliniți condițiile legale și nu alegem tipul de ședere în locul dumneavoastră; pentru aceasta există specialiști autorizați.",
+          "uk": "Ми не оцінюємо, чи виконуєте ви законні умови, і не обираємо вид перебування замість вас; для цього є уповноважені фахівці.",
+          "cs": "Neposuzujeme, zda splňujete zákonné podmínky, ani za vás nevybíráme druh pobytu; k tomu jsou oprávnění odborníci.",
+          "en": "We do not assess whether you meet the legal conditions and do not choose the type of residence for you; authorised specialists exist for that."
         }
       ],
       "draft": {

@@ -19,7 +19,7 @@ test('catalog: every service and category has text in all 7 languages', () => {
     const value = K.ui[key];
     for (const item of Array.isArray(value) ? value : [value]) for (const l of K.languages) assert.ok(item[l], `${key} ${l}`);
   }
-  assert.equal(K.ui.terms.length, 8);
+  assert.equal(K.ui.terms.length, 9);
 });
 
 test('catalog: services in several categories are one record; every category id exists', () => {
