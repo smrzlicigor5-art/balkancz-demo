@@ -1,6 +1,6 @@
 # Balkanis – tehnička specifikacija buduće naplate usklađene s potrošačkim pravom
 
-Datum: 15. 12. 2026. · Grana `faza10-gdpr` · **SPECIFIKACIJA / PRIJEDLOG. Ništa od ovoga nije implementirano.** Naplata je u produkciji isključena (`/api/config` → `payments: off`), AI asistent je isključen (`features.chat: false`). Ovaj dokument ne mijenja bazu, dizajn, cijene, katalog (120 usluga) ni poslovni model. Nije pravno mišljenje.
+Datum: 15. 12. 2026. · **Verzija 1.0 – ZAKLJUČENO kao radna osnova (vlasnik prihvatio 15. 12. 2026.).** Daljnje izmjene samo kao nova verzija s datumom; ništa se ne implementira, ne mijenja u bazi i ne otvara se razvojna faza za naplatu bez izričitog „da“. · Grana `faza10-gdpr` · **SPECIFIKACIJA / PRIJEDLOG. Ništa od ovoga nije implementirano.** Naplata je u produkciji isključena (`/api/config` → `payments: off`), AI asistent je isključen (`features.chat: false`). Ovaj dokument ne mijenja bazu, dizajn, cijene, katalog (120 usluga) ni poslovni model. Nije pravno mišljenje.
 
 Oznake: **[KOD]** potvrđeno u kodu · **[BAZA]** potvrđeno čitanjem žive sheme (samo metapodaci, bez čitanja podataka) · **[ODLUKA]** odlučuje vlasnik · **[STRUČNJAK]** mora potvrditi češki odvjetnik/računovođa · **[NEPROVJ.]** nisam mogao pročitati u službenom izvoru.
 
@@ -10,8 +10,9 @@ Oznake: **[KOD]** potvrđeno u kodu · **[BAZA]** potvrđeno čitanjem žive she
 
 1. Danas postoji **tehnička kostur naplate** (tablice `payments`, `payment_events`, `refunds`, `settlements`, `settlement_entries`, `payout_entries`, `settlement_rule_versions`, test-provider, webhook s potpisom, QR-uplata), ali **nema** pravnog sloja: ponude, prihvata ponude, zasebne izjave o ranom početku, evidencije verzije uvjeta, računa, izvršenog dijela usluge, elektroničkog odustanka ni reklamacija. To je glavni posao prije naplate.
 2. Obračun 50/50 (`api/_settlement.js`) postoji kao **čista funkcija s testovima, ali ga nijedan API ne poziva** [KOD]. Dakle, isplata suradnicima još nije povezana s uplatama; to je dobro – povezat ćemo je tek s ispravnom zaštitom od povrata (odjeljak 6).
-3. Pronašao sam **5 konkretnih slabosti postojećeg koda/sheme** koje treba riješiti prije prve stvarne uplate (odjeljak 7.2). Nijedna se ne očituje danas jer je naplata isključena.
-4. Zakonski okvir se mijenja **1. 1. 2027.** (gumb za odustanak, § 1830a OZ). Planirana naplata ne smije biti uključena bez tog gumba.
+3. Pronašao sam **13 nalaza o postojećem kodu/shemi (S-1 … S-13, odjeljak 7.2)** koje treba riješiti prije prve stvarne uplate. Nijedan se ne očituje danas jer je naplata isključena. (Broj je u dokumentu provjeren skriptom nad tablicom 7.2.)
+4. **Dva različita roka se ne smiju miješati:** zakonski rok za rješavanje reklamacije (30 dana, § 19 ZoOS, štiti potrošača) i **poslovno** razdoblje zadržavanja isplate suradnicima (naša odluka, štiti nas od isplate vraćenog novca) – odjeljak 6.5.
+5. Zakonski okvir se mijenja **1. 1. 2027.** (gumb za odustanak, § 1830a OZ). Planirana naplata ne smije biti uključena bez tog gumba.
 
 ---
 
@@ -19,7 +20,7 @@ Oznake: **[KOD]** potvrđeno u kodu · **[BAZA]** potvrđeno čitanjem žive she
 
 ### 1.1 Izvori i status provjere
 
-Službeni portali (e-sbirka.gov.cz, zakonyprolidi.cz) **nisu mi bili dostupni** u ovom okruženju: e-Sbírka vraća praznu stranicu bez teksta. Zato su odredbe čitane preko sekundarnih čeških izvora (podnikatel.cz – tekst OZ „znění od 1. 1. 2026“ i zákon 634/1992; pravano.cz, radapartner.cz za novelu 159/2026). **Ništa niže nije pročitano doslovno u službenoj zbirci** – sve [STRUČNJAK] prije ugradnje u tekstove.
+Službene poveznice koje je odredio vlasnik: **zákon 159/2026 Sb.** – https://e-sbirka.gov.cz/sb/2026/159 (stranica se u ovom okruženju učitava bez teksta, dva pokušaja 15. 12. 2026., pa doslovni tekst nisam mogao pročitati; otvoriti u pregledniku i usporediti) i **ČOI, reklamacije zboží a služeb** – https://coi.gov.cz/pro-podnikatele/informace-pro-prodejce-zbozi-a-sluzeb/reklamace-zbozi-a-sluzeb/ (pročitana: potvrđuje 30 dana iz § 19 odst. 3 ZoOS uz dogovor o duljem roku, pisanu potvrdu pri podnošenju s datumom, predmetom, traženim rješenjem i kontaktom te pisanu potvrdu ishoda; „razumni rok“ spominje samo za digitalni sadržaj i digitalne usluge; stranica nema datum ažuriranja; navodi da rok teče uz suradnju potrošača). Ostali portal zakonyprolidi.cz nije bio dostupan. Zato su odredbe čitane preko sekundarnih čeških izvora (podnikatel.cz – tekst OZ „znění od 1. 1. 2026“ i zákon 634/1992; pravano.cz, radapartner.cz za novelu 159/2026). **Ništa niže nije pročitano doslovno u službenoj zbirci** – sve [STRUČNJAK] prije ugradnje u tekstove.
 
 | Odredba | Što je utvrđeno (sažetak, ne doslovni tekst) | Izvor | Status |
 |---|---|---|---|
@@ -33,7 +34,7 @@ Službeni portali (e-sbirka.gov.cz, zakonyprolidi.cz) **nisu mi bili dostupni** 
 | **§ 1837 písm. a) OZ** | Nema odustanka za usluge koje su **u potpunosti izvršene**; za plaćene usluge samo ako je izvršenje počelo s prethodnim izričitim pristankom i nakon obavijesti da potpunim izvršenjem pravo prestaje. | podnikatel.cz | [STRUČNJAK] |
 | § 1837 písm. l) | Digitalni sadržaj nepohranjen na nosaču – **ne primjenjujemo** jer usluge izvršavaju ljudi (usluga, ne digitalni sadržaj); pitanje za odvjetnika. | podnikatel.cz | [STRUČNJAK] |
 | **§ 1830a OZ** (novo, zákon **159/2026 Sb.**, u primjeni od **1. 1. 2027.**, bez prijelaznih odredbi prema pravano.cz) | Gumb ili slična funkcija za odustanak kod ugovora na daljinu sklopljenih putem online sučelja uz pravo odustanka: istaknut, lako dostupan, dostupan **neprekinuto cijelo vrijeme roka za odustanak**; oznaka „Odstoupit od smlouvy“ ili jednako nedvosmislena; potrošač lako unese/potvrdi **ime, podatke o ugovoru, elektronički kontakt**; slanje drugim gumbom „Potvrdit odstoupení od smlouvy“ ili jednakovrijednim; trgovac **bez odgode** potvrdi prijem u tekstualnom obliku s **sadržajem izjave i datumom i vremenom slanja**. Prije sklapanja ugovora potrošača treba obavijestiti o gumbu i gdje je (§ 1820 odst. 1 písm. i). Ne stvara novo pravo, samo novi način. Prekršaj: do 5 000 000 CZK. Prenosi smjernicu (EU) 2023/2673. | pravano.cz, radapartner.cz, ranije: rowan.legal i dr. | **[NEPROVJ.]** doslovni tekst i sankcije; [STRUČNJAK] |
-| **§ 19 zákona 634/1992 Sb.** (ZoOS) | **Zakonski** rok: reklamacija (uklj. otklanjanje nedostatka) mora biti riješena i potrošač obaviješten **najkasnije u 30 dana** od podnošenja, osim ako se trgovac sa potrošačem ne dogovori o duljem roku; po isteku roka potrošač ima prava kao kod neotklonjivog nedostatka (odustanak ili razumno sniženje, odst. 4). Trgovac mora izdati **pisanu potvrdu** o podnošenju (datum, sadržaj, traženi način rješenja, kontakt). Odnosi se i na usluge. Za digitalni sadržaj/usluge „razumni rok“. | podnikatel.cz (verzija od 20. 8. 2025.) | [STRUČNJAK] |
+| **§ 19 zákona 634/1992 Sb.** (ZoOS) | **Zakonski** rok: reklamacija (uklj. otklanjanje nedostatka) mora biti riješena i potrošač obaviješten **najkasnije u 30 dana** od podnošenja, osim ako se trgovac sa potrošačem ne dogovori o duljem roku; po isteku roka potrošač ima prava kao kod neotklonjivog nedostatka (odustanak ili razumno sniženje, odst. 4). Trgovac mora izdati **pisanu potvrdu** o podnošenju (datum, sadržaj, traženi način rješenja, kontakt). Odnosi se i na usluge. Za digitalni sadržaj/usluge „razumni rok“. | podnikatel.cz (verzija od 20. 8. 2025.); **ČOI (službena stranica nadzornog tijela) potvrđuje 30 dana, potvrdu pri podnošenju i pisani ishod** | [STRUČNJAK] primjena na usluge (ČOI stranica ne kaže izričito da se 30 dana odnosi i na usluge, ali ne ograničava na robu) |
 
 **Ispravak ranijeg stava:** u `consumer-rights-proposals.md` stajalo je da je 30 dana „interni standard“. To je bilo pogrešno: 30 dana je **zakonski rok** (§ 19 odst. 3 ZoOS), uz dopuštene iznimke i dogovor o duljem roku. Dokument je ispravljen u ovoj grani.
 
@@ -104,7 +105,8 @@ Pregled živog Supabase projekta (samo `information_schema`/`pg_catalog`, bez č
 | G-2 | **Prihvat ponude** s izjavom „naručujem s obvezom plaćanja“ | § 1826a | ne postoji (`orders.consent` je samo boolean) |
 | G-3 | **Zahtjev za početak izvršenja prije isteka 14 dana** (zasebna izjava, tekstualni oblik) + potvrda da je potrošač obaviješten o razmjernom plaćanju i o gubitku prava nakon potpunog izvršenja | § 1834, § 1836, § 1837 písm. a) | ne postoji |
 | G-4 | **Zapis verzije uvjeta i trenutka prihvata** | dokaz; `consents` je prazna i bez verzije dokumenta/hasha/IP-a | tablica postoji, ne koristi se |
-| G-5 | **Potvrda narudžbe** u trajnom obliku (e-pošta + PDF u računu), primjerak uvjeta i poduke o odustanku | § 1824a, § 1827 | ne postoji; aplikacijska e-pošta (Resend ključ) nije postavljena |
+| G-5a | **Potvrda sklapanja ugovora** na trajnom mediju (uvjeti, poduka o odustanku, uzorak obrasca, poveznica za odustanak) – šalje se pri sklapanju, **neovisno o plaćanju** | § 1824a, § 1827 | ne postoji; aplikacijska e-pošta (Resend ključ) nije postavljena |
+| G-5b | **Potvrda uplate** – zasebna poruka nakon `paid`; ne zamjenjuje ni potvrdu ugovora ni račun | dobra praksa, dokaz | ne postoji |
 | G-6 | **Račun** (broj, serija, datumi, PDV status), nepromjenjiv, storno/dobropis | računovodstvo, ZDPH | ne postoji |
 | G-7 | **Evidencija izvršenog dijela usluge** (koraci, vrijeme, tko, postotak/iznos) | razmjerni iznos po § 1834; dokaz za reklamaciju | ne postoji (`case_status_history` bilježi samo status) |
 | G-8 | **Elektronički odustanak** (dvostupanjski) s potvrdom primitka | § 1830a od 1. 1. 2027. | ne postoji |
@@ -125,9 +127,10 @@ prihvat ponude (acceptances)                                 [dokaz: ponuda_id +
   └─ (neobavezno, odvojeno) zahtjev za početak prije isteka 14 dana (early_start_requests)
        [dokaz: tekst izjave, prihvaćena obavijest o razmjernom plaćanju i gubitku prava, vrijeme]
 narudžba (orders: ceka_placanje)
+POTVRDA SKLAPANJA UGOVORA (e-pošta + trajni medij)          [§ 1824a/1827: uvjeti, poduka, uzorak obrasca, mjesto gumba, poveznica za odustanak bez prijave; šalje se čim je ugovor sklopljen, a prije početka usluge; NE ovisi o uplati]
 plaćanje (payments: pending → paid)                          [webhook/QR; idempotentno]
-potvrda narudžbe (e-pošta, trajni medij)                     [uvjeti, poduka o odustanku, gumb, razdoblje]
-račun (invoices)                                             [nepromjenjiv; broj iz serije]
+POTVRDA UPLATE (zasebna poruka)                              [uplata primljena, iznos, referenca; nije račun i nije potvrda ugovora]
+račun (invoices)                                             [nepromjenjiv; broj iz serije; zasebni dokument]
 izvršenje (work_log: koraci, vrijeme, izvršitelj)            [od najranije: nakon potvrde + early-start zahtjeva, ako je unutar 14 dana]
 isporuka (delivered_at)
   ├─ odustanak (withdrawals) unutar roka  → razmjerni iznos → povrat → korekcija obračuna
@@ -138,6 +141,7 @@ isporuka (delivered_at)
 **Pravila redoslijeda (tvrda, provjerava ih poslužitelj, ne sučelje):**
 - Plaćanje se ne može otvoriti bez prihvaćene, još važeće ponude s iznosom jednakim iznosu uplate.
 - Rad (`work_log`) za potrošača **ne smije početi** unutar 14 dana ako ne postoji valjan zahtjev za rani početak (inače § 1836 – korisnik ne snosi trošak). Iznimka: besplatno prvo objašnjenje bez obveze plaćanja.
+- **Potvrda sklapanja ugovora šalje se prije početka usluge i ne čeka uplatu;** potvrda uplate i račun šalju se tek nakon `paid` i **ne smiju zamijeniti** potvrdu ugovora (različit sadržaj, različit pravni cilj, zasebni zapisi `documents_sent`: vrsta, vrijeme, id poruke).
 - Račun se izdaje tek za `paid` uplatu.
 - Obračun suradnicima ne postoji za narudžbu čiji rok odustanka teče ili je otvoren povrat/reklamacija (odjeljak 6).
 
@@ -191,10 +195,11 @@ Dodati: `kind` (withdrawal | complaint | duplicate | goodwill | chargeback), `wi
 - **Korak 2:** gumb „**Potvrdit odstoupení od smlouvy**“ šalje izjavu.
 - **Odmah nakon slanja:** poslužitelj zapisuje `withdrawals` red s vremenom poslužitelja i šalje e-poštu s **točnim sadržajem izjave i datumom i vremenom slanja** (§ 1830a odst. 5). Zahtjev: aplikacijska e-pošta mora raditi (danas nema `RESEND_API_KEY`) – **preduvjet naplate**.
 - **Nakon potpunog izvršenja** (§ 1837 písm. a, uz valjan pristanak i poduku): gumb se zamjenjuje porukom zašto odustanak više nije moguć; izjava i dalje ne smije biti odbijena automatski – o njoj odlučuje čovjek [STRUČNJAK].
+- **Bez pristupa računu (obavezno):** odustanak ne smije ovisiti o prijavi. Ostvaruje se na tri neovisna načina: (1) **poveznica u potvrdi sklapanja ugovora** s potpisanim jednokratnim tokenom vezanim uz ugovor (token ne otkriva podatke narudžbe; vrijedi do kraja roka za odustanak; može se obnoviti novim zahtjevom); (2) **javna stranica „Odstoupit od smlouvy“** dostupna iz podnožja svake stranice, bez prijave: korisnik unosi ime, broj ugovora/narudžbe i e-adresu, a poslužitelj potvrdu šalje **samo** na e-adresu zapisanu uz ugovor (nema otkrivanja postoji li narudžba; ujednačen odgovor, rate limit, zaštita od zlouporabe); (3) odustanak e-poštom (§ 1830) koji se ručno evidentira. U svim slučajevima izjava se bilježi, potvrda se šalje, a odluka o učinku ostaje čovjeku. Isto vrijedi ako je račun obrisan/anonimiziran (`orders.user_id` je tada NULL) ili je korisnik zaboravio lozinku/izgubio MFA. Dvokoračnost (§ 1830a) zadržava se i na javnoj stranici.
 - **Za „djelatnost“:** ne prikazuje se.
 - **Ne zamjenjuje** e-poštu: izjava poslana e-poštom (§ 1830) mora se isto evidentirati i potvrditi.
 - **Poduka prije ugovora:** u ponudi i prije prihvata navesti da gumb postoji i gdje je (izmjena § 1820 odst. 1 písm. i, od 1. 1. 2027.) – u 8 jezika.
-- **Testovi:** (1) gumb prisutan za svaku narudžbu potrošača do isteka roka; (2) dva koraka, ne jedan; (3) potvrda sadrži sadržaj i vrijeme; (4) ponovljeno slanje ne stvara dupli povrat; (5) nakon isteka roka izjava se evidentira, ali ne pokreće automatski povrat.
+- **Testovi:** (1) gumb prisutan za svaku narudžbu potrošača do isteka roka; (2) dva koraka, ne jedan; (3) potvrda sadrži sadržaj i vrijeme; (4) ponovljeno slanje ne stvara dupli povrat; (4a) odustanak radi bez prijave, s obrisanim računom i s isteklim tokenom (javna stranica); (4b) javna stranica ne otkriva postoji li narudžba; (5) nakon isteka roka izjava se evidentira, ali ne pokreće automatski povrat.
 
 ---
 
@@ -247,6 +252,74 @@ Cilj: suradnik i vlasnik/partner dobivaju udio samo od **zadržanog** novca.
 7. Isplata za narudžbu s otvorenom reklamacijom → odbijena.
 8. Ponovljeni webhook → bez učinka.
 
+### 6.5 Dva različita roka: zakonski rok reklamacije i poslovno zadržavanje isplate
+
+| | **Zakonski rok za rješavanje reklamacije** | **Poslovno razdoblje zadržavanja isplate suradnicima** |
+|---|---|---|
+| Što je | 30 dana od podnošenja (§ 19 odst. 3 ZoOS), osim ako se potrošač pismeno dogovori o duljem roku | Naše unutarnje pravilo kad se smije isplatiti udio suradniku |
+| Kome služi | Štiti potrošača (sam rok i posljedice isteka) | Štiti Balkanis i ostale suradnike od isplate novca koji se može vratiti |
+| Tko ga određuje | Zakon; mi ga ne možemo skratiti ni produljiti jednostrano | Vlasnik [ODLUKA – vrijednost nije određena] |
+| Počinje | Podnošenjem svake pojedine reklamacije | Predloženo: najkasnije od kraja roka za odustanak i isporuke; trajanje određuje vlasnik |
+| Učinak | Po isteku bez rješenja – prava kao kod neotklonjivog nedostatka | Isplata je blokirana dok traje hold i dok postoji otvoren povrat/reklamacija/spor |
+| Zapis | `complaints.due_at` | `settlements.hold_until`, `holds` |
+
+Pravila: (1) hold **nikad ne skraćuje, ne zamjenjuje i ne mijenja** zakonski rok; istek holda ne znači da reklamacije više nisu moguće. (2) Reklamacija ili povrat nakon isplate **ne zaustavljaju** zakonske obveze prema klijentu: povrat klijentu ide uvijek; dug suradniku se rješava korekcijom (6.3, t. 3–4). (3) Duljina holda nije zakon, pa je u ugovoru sa suradnikom i u izvještajima označena kao poslovna odluka. (4) Dogovor o duljem roku reklamacije s potrošačem bilježi se u `complaints.agreed_longer_until` s dokazom pristanka; nikad se ne pretpostavlja.
+
+### 6.6 Idempotentnost financijskih operacija (baza i pružatelj plaćanja)
+
+Načelo: svaka operacija koja pomiče novac ili knjiži iznos ima **ključ idempotentnosti** i vraća isti rezultat pri ponavljanju.
+
+**U bazi**
+- Tablica `idempotency_keys`: `scope` (create_payment, refund, payout, settlement, withdrawal_decision), `key`, `request_hash`, `status` (started, done, failed), `result_ref`, `created_at`; `UNIQUE (scope, key)`. Isti ključ s drugim `request_hash` = greška (zlouporaba ili bug), ne tihi prolaz.
+- Ključevi su **deterministički iz poslovnog događaja**, ne slučajni po pokušaju: `payment:{order_id}:{n}`, `refund:{withdrawal_id|complaint_id|duplicate_payment_id}`, `payout:{beneficiary}:{period}`, `settlement:{order_id}:{rule_version}`.
+- Operacija = jedna SQL funkcija u jednoj transakciji (`apply_payment`, `apply_refund`, `record_payout`, `apply_settlement_correction`) koja zaključa redak (`FOR UPDATE`), provjeri invarijante i upiše rezultat; klijentski kod ne radi „pročitaj pa upiši“.
+- UNIQUE ograničenja na poslovnoj razini (jedan povrat po odustanku/reklamaciji, jedna uplata `paid` po narudžbi, jedan accrual po obračunu i korisniku, jedna isplata po referenci).
+- `payment_events` ostaje barijera za događaje providera; **obrada događaja i njegov rezultat moraju biti u istoj transakciji** ili se događaj u slučaju greške oslobađa (vidi S-11 i S-12).
+
+**Kod pružatelja plaćanja** (ovisi o odabranom provideru [ODLUKA])
+- Pri stvaranju uplate i povrata koristiti provider-ov mehanizam idempotentnosti (npr. zaglavlje s ključem) ako ga ima; ključ = naš deterministički ključ.
+- Prije slanja zahtjeva provideru zapis u bazi sa stanjem `requested`, zatim `submitted`; odgovor providera → `executed`/`failed`. **Ako odgovor nije stigao (timeout), stanje je `submitted_unknown`, a ne `failed`:** ne ponavlja se slijepo, nego se upit prema provideru (po našem ključu/referenci) razriješi stanje; tek zatim ponovni pokušaj.
+- Bankovni QR (`qr_bank`) nema API za idempotentnost: uparivanje po `variable_symbol` + usklađenje s izvodom; svaka uplata na izvodu može se upariti **samo jednom** (UNIQUE na referencu bankovne transakcije); uplata bez para ide na ručni pregled; višak/duplikat → automatski red povrata.
+- Webhook potpis i vremenska tolerancija ostaju (već postoje). Uz to: rad s događajima **neovisno o redoslijedu** (6.7).
+- Dnevno usklađenje (`reconcile`) uspoređuje naše zapise s izvještajem providera/banke i prijavljuje razlike, ne ispravlja ih automatski.
+
+### 6.7 Konkurentne transakcije, ponovljeni webhookovi, naknadni povrati i korekcije obračuna
+
+Pregled je napravljen čitanjem postojećeg koda (`_payment_webhook.js`, `_payments.js`, `_settlement.js`) i ograničenja u bazi. Rezultat: što je pokriveno, a što nije.
+
+| Scenarij | Danas | Zahtjev |
+|---|---|---|
+| Isti webhook stigne dvaput | Pokriveno: `UNIQUE (provider, event_id)` → 409 → „duplicate“ | zadržati |
+| Isti webhook stigne istodobno dvaput | Pokriveno istim UNIQUE | zadržati |
+| Webhook padne usred obrade pa se ponovi | Djelomično: kod `paid` ima popravak (ponovni `markOrderPaid`); kod **povrata ne** – vidi S-12 | popravak za sve vrste događaja |
+| Dva različita povrata istodobno | **Nije pokriveno** (S-1) | `apply_refund` + zaključavanje |
+| `payment.refunded` stigne **prije** `payment.succeeded` | **Događaj se gubi** (S-11): odluka je „ignore: not_paid“, događaj je već zapisan kao obrađen, pa ga provider pri ponovnom slanju prima kao duplikat | stanje `deferred`: događaj se sprema i ponovno obrađuje nakon `paid`; nikad ga ne označiti obrađenim ako nije primijenjen |
+| Povrat veći od preostalog iznosa | Pokriveno: `mismatch` + CHECK u bazi | zadržati; dodati Σ povrata iz `refunds` |
+| Povrat nakon što je obračun napravljen i isplaćen | **Nije pokriveno** (nema veze povrat → obračun) | `apply_settlement_correction` (6.3) |
+| Povrat nakon zatvaranja mjeseca | Nije pokriveno | korekcija ide u **tekući** mjesec s oznakom izvornog mjeseca; stari mjesec se ne mijenja |
+| Chargeback/spor nakon isplate | Samo status `disputed` | hold + korekcija; negativno stanje suradnika (6.3, t. 4) |
+| Odustanak i reklamacija istodobno za istu narudžbu | Nije pokriveno | povrat uvijek na preostali iznos; jedan `refunds` tok po narudžbi |
+| Dvije osobe odobre isti povrat | Nije pokriveno | UNIQUE po `withdrawal_id`/`complaint_id`; `approved_by` ≠ `requested_by` |
+| Isplata istodobno s povratom | Nije pokriveno | `record_payout` i `apply_refund` zaključavaju isti obračun; isplata ne smije prijeći `owed_minor` |
+| Ponovljeni obračun (isto pravilo) | Pokriveno: `UNIQUE (order_id, rule_version)` | zadržati |
+| Novi obračun po drugoj verziji pravila | `correction()` postoji, nije povezan | samo kao korekcija, nikad novi accrual |
+| Satni pomak/vrijeme | Webhook ima toleranciju 300 s | vremena se uvijek zapisuju sa servera (`now()`) |
+
+Obvezni testovi za svaki redak označen „nije pokriveno“ (uključeni u plan testiranja, odjeljak 9).
+
+### 6.8 Osnovica podjele 50/50 – POSLOVNA ODLUKA, NIJE POTVRĐENA
+
+Postojeći kod (`PROPOSED_RULES_V1`, status `proposal`) sadrži samo **prijedlog**: scenarij „partner izvodi“ 50 % vlasnik / 50 % partner; scenarij „suradnik izvodi“ 50 % suradnik / 25 % vlasnik / 25 % partner; osnovica = bruto − naknade za plaćanje − izravni troškovi, nakon odbitka povrata. Ništa od toga nije odobreno (`approved_by/at` prazno). **Prije naplate vlasnik mora odlučiti, a računovođa potvrditi:**
+
+1. Je li osnovica **bez PDV-a** (PDV nije prihod, ako je Balkanis obveznik), bruto ili neto?
+2. Odbijaju li se naknade providera, bankovni troškovi, troškovi prijevoda/putovanja i tko ih snosi?
+3. Što se događa s osnovicom pri **djelomičnom povratu** i pri **razmjernom dijelu** po § 1834 (dijeli se samo zadržani iznos)?
+4. Odbija li se iznos povrata zbog reklamacije koja je suradnikova greška samo od njegova udjela ili od svih?
+5. Kako se računa udio pri spornoj uplati (chargeback) i pri neplaćenoj usluzi?
+6. Zaokruživanje: `allocate` (najveći ostatak) – prihvatljivo?
+7. Je li „50/50“ jedini model ili samo jedan od dva scenarija?
+Do odluke: pravilo ostaje `proposal`, **nijedan obračun se ne radi ni testno kao „stvaran“**, a dokumentacija (ovaj odjeljak, `collaborator-confidentiality.md`) ne smije tvrditi da su udjeli utvrđeni.
+
 ---
 
 ## 7. Pregled postojećeg koda i sheme: nalazi
@@ -268,6 +341,9 @@ Cjelobrojni novac; idempotentnost događaja; nepromjenjiv iznos uplate; jedna pl
 | S-8 | `_settlement.js` nije povezan; nema `hold`; `payout_entries.amount_minor > 0` | isplata prije isteka rokova; nema negativne isplate | 6.3 |
 | S-9 | Više okruženja: `DEMO_PAYMENTS=1` u pregledu grane `redizajn` | demo cijene pomiješane sa stvarnim | brisati prije prve naplate; `price_is_demo` uvijek false za live |
 | S-10 | `payments_provider_check` ∈ {test, qr_bank}; stvarni provider nije odabran | – | migracija uz odabir [ODLUKA] |
+| S-11 | Događaj `payment.refunded` koji stigne prije `payment.succeeded` bit će označen kao obrađen s rezultatom „ignore“, a kasnije ponavljanje providera se tretira kao duplikat | povrat se trajno izgubi, uplata ostaje „paid“ iako je novac vraćen | stanje `deferred` + ponovna obrada (6.7) |
+| S-12 | Kod povrata se red u `refunds` upisuje, a zatim se zasebno ažurira `payments`; ako drugi korak padne, ponovljeni događaj dobije 409 na prvom koraku i preskoči ažuriranje; rezultat ažuriranja se ne provjerava | `refunded_minor` i status uplate ostanu netočni | jedna transakcija (`apply_refund`) |
+| S-13 | `payout_entries.reference` i `settlement_entries` nemaju UNIQUE protiv ponavljanja (provjereno u ograničenjima: samo CHECK-ovi) | isti nalog/udio se može knjižiti dvaput | UNIQUE + `idempotency_keys` (6.3, 6.6) |
 
 Napomena: ovo su nalazi čitanja koda i sheme; nisam pokretao nikakve upite koji mijenjaju bazu.
 
@@ -292,7 +368,7 @@ Napomena: ovo su nalazi čitanja koda i sheme; nisam pokretao nikakve upite koji
 
 ## 9. Plan testiranja
 
-Automatski testovi (Node, kao dosadašnji; baza simulirana ili testno okruženje, **bez stvarnih osobnih podataka**): scenariji 6.4; jedinični testovi za razmjerni iznos (zaokruživanje, zbroj = cijena); testovi redoslijeda (nema plaćanja bez ponude, nema rada bez zahtjeva za rani početak, nema isplate pod holdom); testovi dvostupanjskog gumba i sadržaja potvrde; testovi da `payments: off` ostaje u produkciji. Ručni pregled prije uključivanja: pregled svih tekstova u 8 jezika (osobito češkog).
+Automatski testovi (Node, kao dosadašnji; uz scenarije 6.4 i **svaki redak „nije pokriveno“ iz tablice 6.7**, odustanak bez prijave i istek tokena, redoslijed događaja providera (povrat prije uplate), prekid usred obrade, timeout providera (`submitted_unknown`), dva istodobna povrata/isplate; baza simulirana ili testno okruženje, **bez stvarnih osobnih podataka**): scenariji 6.4; jedinični testovi za razmjerni iznos (zaokruživanje, zbroj = cijena); testovi redoslijeda (nema plaćanja bez ponude, nema rada bez zahtjeva za rani početak, nema isplate pod holdom); testovi dvostupanjskog gumba i sadržaja potvrde; testovi da `payments: off` ostaje u produkciji. Ručni pregled prije uključivanja: pregled svih tekstova u 8 jezika (osobito češkog).
 
 ---
 
@@ -303,7 +379,7 @@ Automatski testovi (Node, kao dosadašnji; baza simulirana ili testno okruženje
 3. **[STRUČNJAK]** Točne oznake gumba (češki obavezno?) i mjesto; mora li gumb ostati nakon potpunog izvršenja?
 4. **[STRUČNJAK]** Metoda razmjernog dijela (§ 1834) i dopuštenost unaprijed utvrđenih težina koraka.
 5. **[STRUČNJAK]** Pravna priroda povrata suradniku nakon isplate (ugovor o suradnji).
-6. **[ODLUKA]** Prag za dvije osobe kod povrata; trajanje holda prije isplate suradniku.
+6. **[ODLUKA]** Prag za dvije osobe kod povrata; **trajanje poslovnog holda prije isplate suradniku (nije isto što i zakonski rok reklamacije, 6.5)**; osnovica podjele 50/50 (6.8, nije potvrđeno).
 7. **[ODLUKA]** Provider plaćanja (bankovni QR ili kartice) i način povrata istim putem.
 8. **[STRUČNJAK]** Klasifikacija klijenata po svrsi (1.2), posebno OSVČ i plaćanje od strane poslodavca.
 9. **[STRUČNJAK]** Čuvanje računa i dokaza o prihvatu (rokovi, anonimizacija korisnika).
