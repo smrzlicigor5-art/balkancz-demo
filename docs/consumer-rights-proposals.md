@@ -2,7 +2,9 @@
 
 Datum: 15. 12. 2026. · **PRIJEDLOZI. Ništa nije provedeno na stranici, u uvjetima ni u kodu.** Nije pravno mišljenje; sve točke s oznakom [STRUČNJAK] mora potvrditi češki odvjetnik. Oznake: **[KOD]** · **[ODLUKA]** · **[STRUČNJAK]** · **[NEPROVJ.]**.
 
-Izvori: odredbe češkog Občanského zákoníku (zákon 89/2012 Sb.) čitane preko podnikatel.cz i epravo.cz (točno znanje članka 1829–1837 provjereno u tim izvorima; zakonyprolidi.cz nije bio dostupan), zákon 563/1991 Sb. i 235/2004 Sb. za računovodstvo. Tekst zakona nisam čitao u službenoj zbirci.
+**Dopune 15. 12. 2026. (prema primjedbama vlasnika):** (1) dodan zákon 159/2026 Sb. i novi § 1830a OZ (elektronički odustanak, od 1. 1. 2027.), (2) ispravljena analiza reklamacija – 30 dana je zakonski rok po § 19 odst. 3 zákona 634/1992 Sb., (3) odredbe § 1826a, 1829, 1832, 1834, 1836, 1837 ponovno provjerene (sekundarni izvori; službena zbirka nije bila dostupna → [STRUČNJAK]), (4) klijent se razlikuje po **stvarnoj svrsi narudžbe**, ne po IČO-u. Tehnička razrada: `payment-compliance-specification.md`.
+
+Izvori: odredbe češkog Občanského zákoníku (zákon 89/2012 Sb.) čitane preko podnikatel.cz i epravo.cz (točno znanje članka 1829–1837 provjereno u tim izvorima; zakonyprolidi.cz nije bio dostupan), zákon 563/1991 Sb. i 235/2004 Sb. za računovodstvo. Tekst zakona nisam čitao u službenoj zbirci (e-Sbírka vraća praznu stranicu u ovom okruženju); za § 1830a i § 19 ZoOS vidjeti `payment-compliance-specification.md`, odjeljak 1.1.
 
 ## 1. Kako klasificirati naše usluge
 
@@ -13,7 +15,7 @@ Izvori: odredbe češkog Občanského zákoníku (zákon 89/2012 Sb.) čitane pr
 | **A. Elektronički isporučeno objašnjenje** | Objašnjenje platne liste, ugovora o radu (postoje u kodu) | Usluga koju izvrši osoba; rezultat tekst | Plaćanje isključeno; cijene fiktivne [KOD] |
 | **B. Administrativna usluga s koracima** | Popunjavanje obrasca, rezervacija termina, slaganje paketa | Usluga kroz vrijeme (djelomično izvršenje moguće) | Izračun razmjernog dijela cijene |
 | **C. Usluga vezana uz datum** | Pratnja u OAMP-u, terenska asistencija | Usluga s točno određenim terminom | Otkaz blizu termina; troškovi putovanja |
-| **D. B2B (poslodavci)** | Evidencija, koordinacija, onboarding | Poduzetnik prema poduzetniku | Potrošačka pravila ne vrijede ako je kupac poduzetnik; **ugovor mora to razlikovati** [STRUČNJAK] |
+| **D. B2B (poslodavci)** | Evidencija, koordinacija, onboarding | Poduzetnik prema poduzetniku | Potrošačka pravila ne vrijede ako klijent naručuje za svoju djelatnost; **određuje se prema stvarnoj svrsi narudžbe, ne prema IČO-u** (OSVČ koji naručuje privatno je potrošač) – izjava o svrsi u narudžbi, vidi specifikaciju 1.2 [STRUČNJAK] |
 
 Napomena: OSVČ koji naručuje za svoju djelatnost može se po novijim pravilima u nekim slučajevima štititi slično potrošaču – odvjetnik treba potvrditi pravilo za našu skupinu klijenata [STRUČNJAK, NEPROVJ.].
 
@@ -23,6 +25,7 @@ Napomena: OSVČ koji naručuje za svoju djelatnost može se po novijim pravilima
 
 - **Pravilo [provjereno u izvorima]:** potrošač može odstupiti od ugovora sklopljenog na daljinu u roku od **14 dana**, bez navođenja razloga; za usluge rok počinje sklapanjem ugovora (§ 1829 odst. 1). Ako potrošač nije poučen, rok se produžuje (do jedne godine i 14 dana).
 - **Prijedlog:** u svakoj ponudi i potvrdi narudžbe jasno (jednostavnim jezikom, 8 jezika) navesti: pravo na odustanak 14 dana; kako odustati (bilo kakva jasna izjava, npr. e-mail; obrazac nije obavezan); kome; što se vraća i kada. Priložiti vlastiti predložak obrasca (neobavezno).
+- **Od 1. 1. 2027. (zákon 159/2026 Sb., novi § 1830a OZ):** kod ugovora sklopljenih online obvezan je i **elektronički odustanak u dva koraka** – gumb „Odstoupit od smlouvy“ (ili jednako jasno), pa potvrda gumbom „Potvrdit odstoupení od smlouvy“; gumb istaknut i dostupan cijelo vrijeme roka; potrošač unosi ime, podatke o ugovoru i e-kontakt; trgovac bez odgode potvrđuje prijem u tekstualnom obliku sa sadržajem izjave te datumom i vremenom slanja; prije ugovora poučiti o gumbu. Odustanak e-poštom (§ 1830) i dalje vrijedi. Izvor: sekundarni (pravano.cz, radapartner.cz), [NEPROVJ.] doslovni tekst, [STRUČNJAK]. **Naplata se ne smije uključiti bez ove funkcije.**
 - **Rok povrata novca:** nakon odustanka vratiti uplatu istim načinom plaćanja u zakonskom roku (14 dana od obavijesti o odustanku – vrijednost [STRUČNJAK] potvrditi iz § 1832).
 
 ### 2.2 Početak pružanja usluge prije isteka roka za odustajanje
@@ -56,7 +59,8 @@ Okviri nisu unaprijed označeni, a bez prvog okvira narudžba ne počinje izvrš
 
 ### 2.5 Reklamacije i pritužbe
 
-- Za usluge nije potrebno preslikavati rokove za robu, ali potrošač mora imati jasan postupak [STRUČNJAK: koji se zakonski rok primjenjuje na ugovor o usluzi]. **Prijedlog internog standarda:** potvrda prijema u 3 radna dana, odgovor u 30 dana, odgovorna osoba, pisani zapis.
+- **Ispravak:** 30 dana nije interni standard nego **zakonski rok** (§ 19 odst. 3 zákona 634/1992 Sb.): reklamacija, uključujući otklanjanje nedostatka, mora biti riješena i potrošač obaviješten najkasnije u 30 dana od podnošenja, osim ako se potrošač i trgovac ne dogovore o duljem roku (dogovor mora biti zapisan). Po isteku roka potrošač ima prava kao kod neotklonjivog nedostatka (odustanak ili razumno sniženje). Trgovac mora izdati **pisanu potvrdu** o podnošenju (datum, sadržaj, traženi način rješenja, kontakt). Izvor: podnikatel.cz (verzija od 20. 8. 2025.), [STRUČNJAK] primjena na naše usluge.
+- **Prijedlog postupka:** potvrda prijema odmah pri podnošenju (ne tek u 3 radna dana), pisani ishod, nadzor roka u sustavu (`complaints.due_at`), odgovorna osoba, pisani zapis.
 - Navesti: kome (e-mail), što priložiti (broj narudžbe, opis), što se događa (ispravak, ponovno izvršenje, djelomičan ili puni povrat).
 - Izvansudsko rješavanje potrošačkih sporova: navesti **Českou obchodní inspekci (ČOI)** – već stoji u Uvjetima, točka 10 [KOD]; provjeriti točne podatke i poveznicu pri pregledu [NEPROVJ.].
 - Evidencija reklamacija (datum, predmet, rješenje) 3 godine (prijedlog).
@@ -87,9 +91,9 @@ Okviri nisu unaprijed označeni, a bez prvog okvira narudžba ne počinje izvrš
 
 1. Je li usluga s ishodom u obliku elektroničkog teksta „usluga“ ili „digitalni sadržaj“ prema § 1837? (Mi predlažemo: usluga.)
 2. Točan tekst poduke o odustanku i pristanka na rani početak; dokazivanje pristanka okvirom u obrascu.
-3. Zakonski rok i postupak reklamacije za ugovor o ovakvim uslugama.
-4. Primjenjuju li se potrošačka pravila na OSVČ koji naručuje za djelatnost.
-5. Obrazac i oznaka gumba za narudžbu na daljinu.
+3. Primjena § 19 ZoOS (30 dana, pisana potvrda) na naše usluge i posebnosti reklamacije usluge čiji je ishod tekst.
+4. Kvalifikacija klijenta po stvarnoj svrsi narudžbe (OSVČ, poslodavac plaća) i postupak kod dvojbe.
+5. Oznaka gumba za narudžbu (§ 1826a) i gumba za odustanak (§ 1830a, od 1. 1. 2027.), uključujući jezik oznake.
 6. Račun/PDV: tko izdaje račun klijentu kad suradnik izvršava uslugu (model 50/50).
 
 ## 5. Povezano

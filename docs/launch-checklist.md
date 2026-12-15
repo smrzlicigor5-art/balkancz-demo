@@ -152,4 +152,5 @@ Ažurirano 15. 12. 2026. Izvori: `gdpr-audit.md`, `consumer-rights-proposals.md`
 | N-2 | Postupak reklamacija i potvrda narudžbe e-poštom (uključiti aplikacijsku e-poštu uz upis u registar izvršitelja) | [T], [C] |
 | N-3 | Pisana ponuda s konačnom cijenom prije plaćanja; stvarne cijene umjesto fiktivnih | [T], [C] |
 | N-4 | Račun i PDV status, način obračuna 50/50 | [O] |
+| N-6 | Gumb za odustanak (§ 1830a OZ, zákon 159/2026 Sb., od 1. 1. 2027.), zakonski rok reklamacija 30 dana (§ 19 ZoOS), klasifikacija po svrsi narudžbe, sprječavanje dvostrukog povrata/naplate/isplate – tehnička specifikacija `payment-compliance-specification.md` | [T], [C], [O] |
 | N-5 | Pružatelj plaćanja, IBAN i ključevi (unosi vlasnik); naplata ostaje isključena do izričitog „da“ | [T] |
