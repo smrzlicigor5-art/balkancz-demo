@@ -1172,7 +1172,7 @@
             if (recovery.current && data.session) { setAuthMode('recovery'); setAuthState({ state: 'idle', message: '' }); setAuthOpen(true); }
           } catch {}
         })();
-        try { const requested = new URLSearchParams(window.location.search).get('view'); if (['privacy', 'terms', 'forms', 'services', 'visas', 'admin', 'work'].includes(requested)) setView(requested); } catch {}
+        try { const requestedRaw = new URLSearchParams(window.location.search).get('view'); const requested = requestedRaw === 'services' ? 'visas' : requestedRaw; if (['privacy', 'terms', 'forms', 'visas', 'admin', 'work'].includes(requested)) setView(requested); } catch {}
         return () => subscription?.unsubscribe();
       }, []);
       useEffect(() => {
