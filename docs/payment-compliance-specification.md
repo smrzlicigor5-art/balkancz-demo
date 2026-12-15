@@ -50,6 +50,23 @@ Prijedlog toka:
 4. Usluge B2B skupine (katalog 106–120) po zadanom su „djelatnost“, ali izjava korisnika ostaje odlučujuća; ako je privatna osoba, vrijedi potrošački tok.
 5. Zapis `purpose` i vrijeme izjave čuvaju se uz ponudu (dokaz).
 
+### 1.3 Zahtjevi vlasnika za planirani model (preuzeto iz njegove tablice, 15. 12. 2026.)
+
+Ovo je obvezujuća polazna točka za izgradnju. Stupac „Provjera“ pokazuje što sam sam mogao potvrditi u izvorima (sekundarni; službena zbirka nedostupna) – sve ostalo je vlasnikov zahtjev koji [STRUČNJAK] mora potvrditi.
+
+| Izvor | Zahtjev za planirani model | Provjera / gdje se ugrađuje |
+|---|---|---|
+| OZ 89/2012, § 419 i § 420 | Kupca razvrstati prema svrsi konkretne narudžbe; IČO sam nije dovoljan; kod dvojbe primijeniti potrošačku zaštitu dok se klasifikacija ne razjasni. | Nisam čitao § 419/420 u izvoru. Ugrađeno u 1.2 (`purpose`, ručni pregled, strože pravilo). |
+| § 1820, § 1824a, § 1826a | Prije ugovora: identitet pružatelja, opseg, ukupna cijena, rok, potrošačke informacije; mogućnost provjere podataka; završni gumb nedvosmisleno stvara obvezu plaćanja; potvrda ugovora na **trajnom mediju**. | § 1824a i § 1826a potvrđeni u sažetku (1.1). Ugrađeno: `offers` (4.1), `acceptances` (4.2), potvrda (G-5). Korak „provjera podataka“ = zaslon sažetka prije gumba. |
+| § 1829 | 14 dana od sklapanja ugovora o običnoj usluzi; bez propisane poduke rok se može produžiti do dodatne godine; **naknadna poduka ima vlastiti učinak na rok**. | Produženje potvrđeno (1.1). Dio o učinku naknadne poduke nisam provjerio [STRUČNJAK]. Ugrađeno: `orders.withdrawal_deadline` mora se preračunati ako se poduka naknadno dostavi (zapis `instruction_sent_at`). |
+| § 1830 | Nedvosmislena izjava, uključujući e-mail, ostaje valjana; ne tražiti razlog niti isključivo vlastiti obrazac. | Potvrđeno. Ugrađeno: `withdrawals.channel` (button/email/other), obrazac neobavezan (odjeljak 5). |
+| § 1832 | Povrat bez nepotrebnog odgađanja, najkasnije 14 dana od odustanka; isti način plaćanja, osim ako potrošač prihvati drugi **bez dodatnog troška**. | 14 dana i isti način potvrđeni; iznimka (drugi način uz pristanak) nisam provjerio. Ugrađeno: `refunds.due_at`, `refunds.method` + zapis pristanka na drugi način. |
+| § 1834 | Rad prije isteka roka na **izričit zahtjev i uz propisanu poduku**: razmjerna vrijednost do trenutka odustanka; kod prekomjerne ugovorene cijene mjerodavna je **tržišna vrijednost**. | Razmjerni dio potvrđen; poveznica s tržišnom vrijednošću donekle (uobičajena cijena). Ugrađeno: `work_log` s težinama (4.7) + ručno polje `market_value_minor` za dvojbene slučajeve. |
+| § 1836(a) | Bez potrebne poduke ili izričitog zahtjeva za rani početak, **ne naplaćivati** djelomično izvršenje pri odustanku. | Potvrđeno. Ugrađeno kao tvrda kontrola: `proportional_minor = 0` ako ne postoji valjan `early_start_requests` red. |
+| § 1837(a) | Gubitak prava kod naplatne usluge tek nakon **potpunog** izvršenja uz prethodni izričit pristanak i propisanu poduku/potvrdu; ne poistovjećivati s digitalnim sadržajem. | Potvrđeno. Ugrađeno: `orders.fully_performed_at` + uvjet valjanog zahtjeva; usluge se ne klasificiraju kao digitalni sadržaj (1.1, § 1837 l). |
+| 634/1992, § 19 | Potvrda pri zaprimanju; rješenje i obavijest najkasnije 30 dana, osim dogovorenog duljeg roka; posebnosti za digitalni sadržaj **nisu automatski primjenjive** na naše ljudski izvršene usluge; evidentirati ishod; propušten rok može dati pravo na odustanak ili sniženje. | Potvrđeno (izvor navodi „razumni rok“ samo za digitalni sadržaj/usluge – mi ga ne primjenjujemo bez odluke odvjetnika). Ugrađeno: `complaints` (4.9). |
+| 159/2026 Sb., novi § 1830a i izmjena § 1820 odst. 1 písm. i), od 1. 1. 2027. | Dvokoračna elektronička izjava, jednostavno dostupna cijelo vrijeme roka; odmah potvrditi sadržaj, datum i vrijeme slanja; prije ugovora objasniti postojanje i mjesto funkcije **i dati zakonski uzorak obrasca**. | Gumb, potvrda i obavijest o mjestu potvrđeni (odjeljak 5). **Obvezu davanja zakonskog uzorka obrasca nisam mogao potvrditi** – izvor navodi da ne kaže mijenja li se uzorak [NEPROVJ.]; zato u model stavljamo i uzorak obrasca u potvrdu i ponudu (nema štete ako se pokaže nepotrebnim). |
+
 ---
 
 ## 2. Postojeće stanje: što već imamo, a što treba nadograditi
