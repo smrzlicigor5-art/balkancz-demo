@@ -100,3 +100,56 @@ Naplata se ne aktivira bez tvog izričitog „da“. Sve dolje mora biti gotovo 
 4. Ti: odluka o hostingu (A5.1), ugovori sa suradnicima (A4), rok čuvanja (A3.1).
 5. Pokretanje 23. 12. samo ako su A1, A2.1, A3.1 i A5.1 završeni.
 6. Naplata nakon B1 i B2.
+
+## D. Faza 10 – završna lista po prioritetu (GDPR, zaštita dokumentacije, potrošači)
+
+Ažurirano 15. 12. 2026. Izvori: `gdpr-audit.md`, `consumer-rights-proposals.md`. Stupac „Tko“: [T] vlasnik, [C] Claude (nakon odobrenja), [O] odvjetnik/računovođa.
+
+### P0 – prije javnog pokretanja 23. 12. (blokade)
+
+| Br. | Stavka | Tko | Stanje |
+|---|---|---|---|
+| P0-1 | Objaviti hotfix `.vercelignore` (grana `hotfix-vercelignore-docs`) i potvrditi da `balkanis.eu/docs/...` vraća 404 | [T] odobrenje, [C] provjera | Pripremljeno, **nije objavljeno** |
+| P0-2 | Repozitorij `balkancz-demo` učiniti privatnim (prije slanja ijedne od novih grana); `MAKE_SETUP.md` arhivirati | [T] | Javan |
+| P0-3 | Podaci pružatelja (ime, IČO, adresa), živnost i obor, radni `info@balkanis.eu` kao kanal za prava ispitanika | [T] | Prazno |
+| P0-4 | Rok čuvanja odlučen i upisan (`retention`, `retentionDays`) | [T], [O] | Prazno |
+| P0-5 | Tekst obrasca: izričita privola za osjetljive podatke u dokumentu + zapis privole s verzijom (zahtijeva izmjenu koda, prijedlog) | [C] po odobrenju, [O] | Nije provedeno |
+| P0-6 | DPA-ovi prihvaćeni (Supabase, Vercel, Resend), mehanizam prijenosa zapisan u `processor-register.md` | [T], [O] | Neprovjereno |
+| P0-7 | Privatnost: Resend kao aktivan, CDN/fontovi, podaci trećih osoba, djeca, identitet voditelja | [C] tekst, [O] pregled | Nije provedeno |
+| P0-8 | Pravni pregled Uvjeta/Privatnosti i paketa za odvjetnika (A2.1) | [O] | Dokument spreman |
+| P0-9 | Odluka o hostingu (Vercel Hobby je nekomercijalan) | [T] | Otvoreno |
+
+### P1 – prije pristupa suradnika ili uskoro nakon pokretanja
+
+| Br. | Stavka | Tko |
+|---|---|---|
+| P1-1 | Zapis radnji admina u `audit_log` (pregled upita, otvaranje dokumenta, brisanje, izvršenje brisanja) | [C] po odobrenju |
+| P1-2 | Ugovori/izjave o povjerljivosti, status suradnika, MFA sučelje za partnere (`collaborator-confidentiality.md`) | [T], [O], [C] |
+| P1-3 | DPIA screening (1 stranica) i potvrda da DPO nije obavezan | [O] |
+| P1-4 | Vlastiti hosting fontova i biblioteka ili SRI umjesto CDN-ova | [C] po odobrenju |
+| P1-5 | Sigurnosne kopije: provjera plana/roka, popis obrisanih korisnika za obnovu | [T], [C] |
+| P1-6 | Brisanje testnih računa i podataka (9 upita, 7 narudžbi, 6 računa, 13 datoteka) | [T] „ok“ |
+| P1-7 | Odluka što ulazi u izvoz (bilješke, poruke); preimenovati `balkancz-data.json` | [T], [O] |
+| P1-8 | Plan Vercel/Supabase prema komercijalnoj upotrebi; brisanje starih deploymenta | [T] |
+| P1-9 | `node tests/ui-check.js` | [T] |
+
+### P2 – poboljšanja
+
+| Br. | Stavka |
+|---|---|
+| P2-1 | Zakazani **izvještaj** o isteku rokova čuvanja (bez brisanja), zatim po odobrenju brisanje |
+| P2-2 | Migracija za savjetnik Supabasea: `search_path`, EXECUTE na trigger funkcijama, zaštita od procurjelih lozinki (ovisno o planu) |
+| P2-3 | Trajno rješenje za `rate_limits` (pohrana umjesto memorije procesa) |
+| P2-4 | Rok čuvanja za `audit_log` i arhiviranje s novim početnim hashom |
+| P2-5 | Ispravak podataka i ograničenje obrade u računu |
+| P2-6 | Pregled prijevoda uvjeta i privatnosti od izvornih govornika |
+
+### Prije aktivacije naplate (dodatno uz P0–P1)
+
+| Br. | Stavka | Tko |
+|---|---|---|
+| N-1 | Pravo na odustanak, rani početak i razmjerni dio, povrat: tekstovi i okviri u narudžbi (`consumer-rights-proposals.md`) | [C], [O] |
+| N-2 | Postupak reklamacija i potvrda narudžbe e-poštom (uključiti aplikacijsku e-poštu uz upis u registar izvršitelja) | [T], [C] |
+| N-3 | Pisana ponuda s konačnom cijenom prije plaćanja; stvarne cijene umjesto fiktivnih | [T], [C] |
+| N-4 | Račun i PDV status, način obračuna 50/50 | [O] |
+| N-5 | Pružatelj plaćanja, IBAN i ključevi (unosi vlasnik); naplata ostaje isključena do izričitog „da“ | [T] |
