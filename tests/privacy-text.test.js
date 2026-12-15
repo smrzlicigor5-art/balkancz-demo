@@ -43,3 +43,7 @@ test('Privatnost: nacrt-traka i datum postoje (do pravnog pregleda P0-8)', () =>
   assert.ok(/15\. 12\. 2026/.test(html.match(/privacy: \{ title: 'Privatnost'[^\n]*/)[0]));
   assert.ok(html.includes('data-testid="draft-banner"'));
 });
+test('index.html: odjeljci Privatnosti su odvojeni zarezima (JSX se mora prevesti)', () => {
+  assert.ok(!/p: '(?:[^'\\]|\\.)*' \}\n\s*\{ h: /.test(html.slice(html.indexOf("privacy: { title: 'Privatnost'"), html.indexOf("form: { title: 'Pošalji svoj upit'"))), 'nedostaje zarez u hr');
+  assert.ok(!/p: '(?:[^'\\]|\\.)*' \}\n\s*\{ h: /.test(html.slice(html.indexOf("privacy: { title: 'Confidențialitate'"), html.indexOf("form: { title: 'Trimite-ne cererea ta'"))), 'nedostaje zarez u ro');
+});
