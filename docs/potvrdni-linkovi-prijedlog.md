@@ -1,4 +1,5 @@
-# Potvrdni linkovi i skeneri e-pošte – nalaz i prijedlog (18. 12. 2026.)
+# Potvrdni linkovi i skeneri e-pošte – nalaz i rješenje (18. 12. 2026.)
+Status: preporuka A je odobrena i implementirana u kodu (grana faza10b); predlošci su u `docs/email-predlosci/` i aktiviraju se tek nakon objave koda.
 
 ## Nalaz
 Aplikacija koristi Supabase "implicit" tijek: e-mail sadrži `{{ .ConfirmationURL }}` (GET na `…supabase.co/auth/v1/verify?token=…`). Taj GET jednokratno troši token. Sigurnosni skeneri (Gmail, Microsoft Defender, Proofpoint…) automatski otvaraju linkove u poruci, pa korisnik kasnije dobije "Email link is invalid or has expired".

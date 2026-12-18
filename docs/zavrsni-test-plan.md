@@ -6,14 +6,15 @@ Potrebno: dvije prazne adrese e-pošte pod Igorovom kontrolom (T1 = test korisni
 |---|-------|-----------|----------|
 | 1 | Registracija s T1 (jezik hr) | poruka "provjeri e-poštu"; bez prijave | auth.users: email_confirmed_at = null |
 | 2 | E-mail stiže ≤ 2 min, pošiljatelj balkanis.eu, ispravan jezik | – | zaglavlja poruke (SPF/DKIM pass) |
-| 3 | Potvrda (dok se ne uvede gumb: izravni link; s gumbom: klik na gumb) | prijava, nema greške | email_confirmed_at postavljen; ako "expired" → bilježi se kao nalaz |
+| 3 | Otvori link iz e-pošte (na previewu zamijeni samo domenu): prikazuje se gumb "Potvrdi e-mail"; adresa više ne sadrži token; osvježavanje stranice ne troši token. Klik na gumb. Ponovno otvori isti link i klikni | prvi klik: potvrđeno i prijavljen; drugi: "link nije valjan ili je već iskorišten" + mogućnost nove potvrde | email_confirmed_at postavljen; u auth logu nema GET /verify prije klika |
 | 4 | Odjava, prijava lozinkom | uspjeh; kriva lozinka → "Pogrešan e-mail ili lozinka" | auth logovi |
 | 5 | Upit BEZ dokumenta | uspjeh, bez kućice posebne privole | cases red; consents 0 |
 | 6 | Upit S dokumentom, kućice neoznačene | zabrana slanja (poruka o privoli) | cases, storage nepromijeni |
 | 7 | Upit S dokumentom, obje privole označene | uspjeh; broj upita | consents: special_category, verzija 2026-12-15.1, source case:<id>, granted=true, created_at; storage: users/<uid>/… |
 | 8 | Drugi korisnik (T2) pokuša otvoriti dokument/upit od T1 (izravni URL/ID) | 403/404 | – |
 | 9 | Admin (MFA) otvara upit, preuzima dokument (potpisani link kratkog vijeka), šalje odgovor | korisnik vidi odgovor u računu | cases.reply, replied_at; audit (napomena: admin akcije još nisu u audit_log – P1) |
-| 10 | Povlačenje privole (trenutno ručno e-poštom na kontakt) | admin briše dokument i upisuje granted=false; test vidi da nije moguće ponovno otvoriti dokument | consents red granted=false; storage prazan |
+| 10 | Moji podaci → "Povuci privolu" → potvrda | poruka s brojem obrisanih dokumenata; dokument nestao iz računa i spremišta; upit ostaje | consents: stari red granted=true OSTAJE + novi granted=false (source withdrawal:account); audit_log consent_withdrawn |
+| 10b | Reset lozinke: "Zaboravljena lozinka" → e-mail → gumb "Postavi novu lozinku" → klik → nova lozinka → prijava | radi; drugi klik na isti link ne radi | – |
 | 11 | Izvoz podataka iz računa | JSON sadrži upite, privole, zahtjeve | – |
 | 12 | Zahtjev za brisanje računa (30 dana) → admin pregled → izvršenje | upiti, dokumenti, privole, korisnik obrisani; potvrda | data_requests status completed; auth.users red nestao; storage users/<uid> prazan |
 | 13 | Ponoviti 5–7 na jeziku en/ro/uk (uzorak) | tekstovi bez {…} oznaka | vizualno |
