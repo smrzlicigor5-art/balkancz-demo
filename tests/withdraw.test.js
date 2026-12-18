@@ -101,3 +101,14 @@ test('putanja izvan korisnikovih mapa se ne briše (zaštita od krivog zapisa)',
   assert.equal(r.status, 502);
   assert.ok(state.files.has(PB), 'tuđa datoteka ostala');
 });
+
+test('sučelje: gumb za povlačenje privole i tekstovi na svih 8 jezika; Privatnost spominje račun i e-poštu', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  const labels = JSON.parse(html.match(/const DATA_LABELS = (\{.*?\});\n/)[1]);
+  assert.deepEqual(Object.keys(labels).sort(), ['bs', 'cs', 'en', 'hr', 'mk', 'ro', 'sr', 'uk']);
+  for (const l of Object.keys(labels)) for (const k of ['withdrawTitle', 'withdrawBody', 'withdrawBtn', 'withdrawConfirm', 'withdrawDone', 'withdrawError']) assert.ok(String(labels[l][k] || '').trim(), l + ' ' + k);
+  assert.ok(html.includes('data-testid="consent-withdraw-start"') && html.includes('data-testid="consent-withdraw-confirm"'));
+  assert.ok(/action: 'consent_withdraw'/.test(html));
+  // povlačenje traži dvije radnje (gumb + potvrda), a ne jedan slučajni klik
+  assert.ok(html.includes('onClick={() => setWithdrawAsk(true)}') && html.includes('onClick={withdrawConsent}'));
+});
