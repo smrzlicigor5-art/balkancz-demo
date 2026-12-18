@@ -67,3 +67,16 @@ test('tekstovi potvrde postoje na svih 8 jezika', () => {
 test('registracija šalje jezik u metapodacima (za predložak e-pošte i profil)', () => {
   assert.ok(html.includes("options: { data: { language: lang }"));
 });
+
+test('predlošci e-pošte: gumb vodi na SiteURL s token_hash, ne koriste ConfirmationURL ni RedirectTo, 8 jezika', () => {
+  const dir = path.join(__dirname, '..', 'docs', 'email-predlosci');
+  const expect = { 'confirm-signup.html': 'confirm=signup', 'reset-password.html': 'confirm=recovery' };
+  for (const [file, marker] of Object.entries(expect)) {
+    const t = fs.readFileSync(path.join(dir, file), 'utf8');
+    const body = t.replace(/<!--[\s\S]*?-->/, '');
+    assert.ok(body.includes(`href="{{ .SiteURL }}/?${marker}&token_hash={{ .TokenHash }}&lang={{ .Data.language }}"`), file);
+    assert.ok(!/ConfirmationURL|RedirectTo|\.Token\b/.test(body), file + ' ne smije koristiti ConfirmationURL/RedirectTo/Token');
+    for (const name of ['Hrvatski', 'Srpski', 'Bosanski', 'Македонски', 'Română', 'Українська', 'Čeština', 'English']) assert.ok(body.includes(name), file + ' ' + name);
+    assert.equal((body.match(/<a /g) || []).length, 1, 'jedan gumb');
+  }
+});

@@ -29,8 +29,10 @@
     whatsapp: '',        // broj za WhatsApp, npr. '+420 777 000 000'
     domain: '',          // npr. 'balkancz.cz'
 
-    // Rok čuvanja dokumenata, npr. { exyu: 'Dokumente brišemo 90 dana nakon zatvaranja upita ili narudžbe.', ro: '...' }
-    retention: { exyu: '', ro: '' },
+    // Rok čuvanja dokumenata: jedan tekst po jeziku. Ključevi: hr, sr, bs, mk, ro, uk, cs, en; skraćeno 'exyu' vrijedi za hr/sr/bs/mk.
+    // Primjer: { exyu: 'Dokumente brišemo 90 dana nakon zatvaranja upita ili narudžbe.', ro: '...', uk: '...', cs: '...', en: '...' }
+    // Prazan jezik na javnoj stranici prikazuje oznaku da će rok biti naveden prije lansiranja.
+    retention: { exyu: '', ro: '', uk: '', cs: '', en: '' },
     // Rok (u danima) nakon kojeg se zatvoreni upiti i isporučene narudžbe pojavljuju u izvješću o čuvanju. null = isključeno.
     retentionDays: null,
 

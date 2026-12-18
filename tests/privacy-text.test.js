@@ -49,11 +49,11 @@ test('index.html: odjeljci Privatnosti su odvojeni zarezima (JSX se mora prevest
 });
 
 // --- Faza 10c: nepotvrđene oznake nikad ne smiju završiti na javnoj stranici ---
+const GROUP = { hr: 'exyu', sr: 'exyu', bs: 'exyu', mk: 'exyu', ro: 'ro' };
 function renderLike(text, lang, missing, retentionMissing, site = {}) {
   const controller = [site.name || missing, site.ico && `IČO ${site.ico}`, site.address || site.city].filter(Boolean).join(', ');
-  const group = lang === 'ro' ? 'ro' : ['hr', 'sr', 'bs', 'mk'].includes(lang) ? 'exyu' : '';
   return text.replace('{controller}', controller).replace('{provider}', controller).replace(/\{email\}/g, site.email || missing)
-    .replace('{retention}', site.retention?.[lang] || site.retention?.[group] || retentionMissing);
+    .replace('{retention}', site.retention?.[lang] || site.retention?.[GROUP[lang]] || retentionMissing);
 }
 test('javni prikaz: nijedan jezik ne prikazuje {controller}, {provider}, {email} ni {retention}, ni kad su podaci prazni', () => {
   const miss = { hr: ['[podatak će biti dopunjen]', 'x'], ro: ['[informația va fi completată]', 'x'] };
@@ -80,9 +80,14 @@ test('javni prikaz: nijedan jezik ne prikazuje {controller}, {provider}, {email}
   }
   for (const [l, arr] of Object.entries(terms)) for (const t of arr) assert.ok(!/[{}]/.test(renderLike(t, l, all8[l].missing, all8[l].ret)), l + ' uvjeti');
 });
-test('javni prikaz: rok čuvanja iz konfiguracije se prikazuje (exyu → hr/sr/bs/mk, ro → ro)', () => {
-  assert.ok(/SITE\.retention\?\.\[lang === 'ro' \? 'ro'/.test(html));
-  assert.equal(renderLike('{retention}', 'hr', 'm', 'r', { retention: { exyu: '90 dana' } }), '90 dana');
-  assert.equal(renderLike('{retention}', 'ro', 'm', 'r', { retention: { ro: '90 zile' } }), '90 zile');
-  assert.equal(renderLike('{retention}', 'en', 'm', 'r', { retention: { exyu: '90 dana' } }), 'r');
+test('rok čuvanja: čita se za svih 8 jezika (po jeziku ili grupi), prazan jezik daje oznaku', () => {
+  assert.ok(html.includes("SITE.retention?.[lang] || SITE.retention?.[RETENTION_GROUP[lang]]"));
+  assert.ok(html.includes("RETENTION_GROUP = { hr: 'exyu', sr: 'exyu', bs: 'exyu', mk: 'exyu', ro: 'ro' }"));
+  const site = { retention: { exyu: 'EX', ro: 'RO', uk: 'UK', cs: 'CS', en: 'EN' } };
+  const expected = { hr: 'EX', sr: 'EX', bs: 'EX', mk: 'EX', ro: 'RO', uk: 'UK', cs: 'CS', en: 'EN' };
+  for (const l of Object.keys(expected)) assert.equal(renderLike('{retention}', l, 'm', 'r', site), expected[l], l);
+  for (const l of Object.keys(expected)) assert.equal(renderLike('{retention}', l, 'm', 'r', { retention: {} }), 'r', l);
+  assert.equal(renderLike('{retention}', 'sr', 'm', 'r', { retention: { sr: 'SR', exyu: 'EX' } }), 'SR', 'ključ jezika ima prednost');
+  const cfg = require('../site.config.js');
+  for (const k of ['exyu', 'ro', 'uk', 'cs', 'en']) assert.ok(k in cfg.retention, 'config ključ ' + k);
 });
