@@ -158,3 +158,48 @@ test('AI API: ni jedna druga ruta ne poziva OpenAI/Make ni chat modul', () => {
   const vercel = fs.readFileSync(path.join(root, 'vercel.json'), 'utf8');
   assert.doesNotMatch(vercel, /chat/i);
 });
+
+// --- Faza 10c: izravni API pozivi i povlačenje privole ---
+test('izravni pozivi: narudžba s "krivim" vrijednostima privole, bez prijave i s lažnom verzijom iz klijenta', async () => {
+  reset(true);
+  const { orders, submit } = loadApi();
+  const order_id = '51515151-5151-4151-8151-515151515151';
+  const base = { order_id, service: 'payslip', language: 'hr', consent: true, document: { filename: 'x.pdf', data_url: PDF } };
+  for (const special_consent of [undefined, null, false, 'true', 'on', 1, [true], {}]) {
+    reset(true); const { orders } = loadApi(); // svjež modul: izbjegava ograničenje učestalosti
+    const r = await call(orders, { token: 'tokA', body: { ...base, special_consent } });
+    assert.equal(r.status, 400, String(special_consent));
+  }
+  reset(true);
+  const { orders: ordersFresh } = loadApi();
+  // bez prijave nema narudžbe ni dokumenta, s privolom ili bez nje
+  const anon = await call(ordersFresh, { body: { ...base, special_consent: true } });
+  assert.ok(anon.status === 401 || anon.status === 403, 'anonimna narudžba odbijena: ' + anon.status);
+  assert.equal(state.orders.length, 0);
+  assert.equal(state.files.size, 0);
+  assert.equal(state.extra.consents.length, 0);
+  // verziju i vrstu određuje poslužitelj, a ne klijent
+  const r = await call(submit, { token: 'tokA', body: caseBody(CASE_ID, { ...withDoc, special_consent: true, consent_version: 'lazna', consent_kind: 'marketing', version: 'lazna' }) });
+  assert.equal(r.status, 200);
+  assert.equal(state.extra.consents[0].version, SITE.consents.special_category.version);
+  assert.equal(state.extra.consents[0].kind, 'special_category');
+});
+
+test('povlačenje privole: red granted=false ne ruši evidenciju, a nova privola se bilježi zasebno', async () => {
+  reset(true);
+  const { submit } = loadApi();
+  const first = await call(submit, { token: 'tokA', body: caseBody(CASE_ID, { ...withDoc, special_consent: true }) });
+  assert.equal(first.status, 200);
+  // povlačenje (trenutno ručno preko e-pošte): administrator upisuje red granted=false
+  state.extra.consents.push({ id: 'w1', user_id: USERS.tokA.id, kind: 'special_category', version: SITE.consents.special_category.version, granted: false, source: 'withdrawal', created_at: new Date().toISOString() });
+  const other = '32323232-3232-4232-8232-323232323232';
+  const again = await call(submit, { token: 'tokA', body: caseBody(other, { ...withDoc, special_consent: true }) });
+  assert.equal(again.status, 200, 'novi upit nakon povlačenja traži i dobiva novu privolu');
+  const rows = state.extra.consents.filter(r => r.user_id === USERS.tokA.id);
+  assert.equal(rows.length, 3);
+  assert.equal(rows.filter(r => r.granted).length, 2);
+  assert.ok(rows.find(r => r.source === `case:${other}`));
+  // novi upit bez nove privole i dalje ne prolazi, bez obzira na stari zapis
+  const third = await call(submit, { token: 'tokA', body: caseBody('33333333-3333-4333-8333-333333333333', { ...withDoc }) });
+  assert.equal(third.status, 400);
+});
