@@ -23,7 +23,7 @@ Samo otvorene stavke; završeni auditi (faze 9 i 10, specifikacija naplate, obja
 - [ ] Authentication → SMTP: Resend s domenom balkanis.eu, SPF/DKIM/DMARC provjereni.
 - [ ] Leaked password protection uključena (Dashboard).
 - [ ] SRI hashevi za vanjske skripte: verzije su već točno zaključane (Tailwind 3.4.17, React 18.3.1, Babel 7.26.10, Lucide 0.468.0, supabase-js 2.49.4); hasheve treba generirati s mrežom (`openssl dgst -sha384 -binary | base64`) pa dodati `integrity` + `crossorigin`. Nije blokirajuće.
-- [ ] Odobrenje i primjena `docs/prijedlozi/20261218_hardening_PRIJEDLOG.sql` (opcionalno prije lansiranja; nije blokirajuće).
+- [x] SQL čišćenje primijenjeno 18. 12. (migracija u `supabase/migrations/20261218180500_…`); advisor sada prikazuje samo INFO i leaked-password.
 
 ## E. Objava B (tek uz izričito odobrenje; plan 21. 12., rezerva 22. 12.)
 1. Zadržati `.vercelignore` iz maina; spojiti faza10b u main; provjeriti da je GitHub↔Vercel veza i dalje aktivna.

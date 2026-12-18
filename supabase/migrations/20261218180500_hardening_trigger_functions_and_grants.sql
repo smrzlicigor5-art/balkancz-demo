@@ -1,8 +1,5 @@
--- PRIJEDLOG – NIJE PRIMIJENJENO. Primjena samo nakon izričitog odobrenja (Igor).
--- Smisao: ukloniti upozorenja Supabase advisora bez promjene ponašanja aplikacije.
--- Okidačke funkcije ne mogu se pozvati izravno (Postgres: 0A000), a EXECUTE se provjerava
--- samo pri CREATE TRIGGER, ne pri okidanju – oduzimanje prava ne mijenja rad okidača.
-
+-- Primijenjeno na živu bazu 2026-12-18 (uz odobrenje): oduzeta prava izvršavanja okidačkih funkcija, fiksan search_path, uklonjena nepotrebna prava anon/authenticated.
+-- Leaked password protection se uključuje ručno u Supabase Dashboardu.
 revoke execute on function public.audit_log_chain() from public, anon, authenticated;
 revoke execute on function public.rbac_guard() from public, anon, authenticated;
 revoke execute on function public.audit_log_immutable() from public, anon, authenticated;
@@ -17,7 +14,6 @@ alter function public.history_append_only() set search_path = '';
 alter function public.audit_log_immutable() set search_path = '';
 alter function public.payments_lock_amount() set search_path = '';
 alter function public.ledger_append_only() set search_path = '';
--- (prije primjene provjeriti da tijela ovih funkcija koriste samo sheme-kvalificirana imena)
 
 -- Nepotrebna prava klijentskih uloga (RLS ih ionako blokira; defense in depth):
 revoke insert, update, delete, truncate on public.consents, public.case_messages, public.cms_items,
