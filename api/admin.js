@@ -6,6 +6,7 @@ const { rateLimit } = require('./_rate');
 // Database writes use the service role key, which never leaves the server.
 const { getUser, sendJson } = require('./_auth');
 const { env, rest, UUID_RE, clip, reference } = require('./_db');
+const { withdrawConsent } = require('./_consent');
 const { sendMail } = require('./_notify');
 const erase = require('./_erase');
 const { SITE } = require('./_db');
@@ -145,6 +146,14 @@ module.exports = async function handler(req, res) {
         ok: true, configured: true, days,
         closed_cases: ids(closed), legacy_cases: ids(legacy), delivered_orders: ids(orders), orders_available: orders.ok
       });
+    }
+
+    if (body.action === 'consent_withdraw') {
+      // Povlačenje privole na zahtjev korisnika poslan e-poštom: isti postupak kao u računu, uz zapis administratora.
+      if (!UUID_RE.test(String(body.user_id || ''))) return sendJson(res, 400, { ok: false, code: 'invalid_id' });
+      const outcome = await withdrawConsent({ userId: body.user_id, actor: access.user, via: 'admin' });
+      if (!outcome.ok) return sendJson(res, 502, { ok: false, code: outcome.code });
+      return sendJson(res, 200, { ok: true, files_removed: outcome.files_removed });
     }
 
     const id = typeof body.id === 'string' ? body.id.toLowerCase() : '';

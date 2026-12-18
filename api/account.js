@@ -6,6 +6,7 @@ const { env, rest, UUID_RE, reference } = require('./_db');
 const { rateLimit } = require('./_rate');
 const { normalizeLanguage } = require('./_lang');
 const { sendMail } = require('./_notify');
+const { withdrawConsent } = require('./_consent');
 
 const CASE_FIELDS = 'id,created_at,status,language,name,email,phone,problem,problem_id,expert,description,consent,document_name,document_mime,document_size,reply,replied_at';
 const ORDER_FIELDS = 'id,created_at,updated_at,service,status,language,price_czk,price_is_demo,payment_mode,payment_provider,payment_ref,paid_at,note,document_name,document_mime,document_size,explanation,delivered_at,followup_used';
@@ -191,6 +192,12 @@ module.exports = async function handler(req, res) {
     if (body.action === 'delete_request') return await deleteRequest(res, user, body, language);
     if (body.action === 'delete_cancel') return await cancelRequest(res, user);
     if (body.action === 'status') return await requestStatus(res, user);
+    if (body.action === 'consent_withdraw') {
+      if (!rateLimit(res, user.id, 'consent_withdraw')) return fail(res, 429, 'rate_limited');
+      const outcome = await withdrawConsent({ userId: user.id, actor: { id: user.id, email: user.email }, via: 'account' });
+      if (!outcome.ok) return fail(res, 502, outcome.code === 'consent_config' ? 'database' : outcome.code);
+      return sendJson(res, 200, { ok: true, files_removed: outcome.files_removed });
+    }
     return fail(res, 400, 'invalid_action');
   } catch {
     return fail(res, 502, body.action === 'export' ? 'export_failed' : 'database');

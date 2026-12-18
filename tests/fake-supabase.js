@@ -118,7 +118,7 @@ const fakeFetch = async (input, init = {}) => {
   if(table==='consents'&&!holder.state.noConsentsTable){
     if(actor.role!=='service')return respond(401,{});
     const rows=holder.state.extra.consents;
-    if(method==='GET')return respond(200,page(rows.filter(row=>matches(row,q)),q));
+    if(method==='GET'){let found=rows.filter(row=>matches(row,q));if(q.order==='created_at.desc')found=found.slice().reverse().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));return respond(200,page(found,q));}
     if(method==='POST'){const row={id:rows.length+1,created_at:new Date().toISOString(),...JSON.parse(init.body)};rows.push(row);return respond(201,[row]);}
     if(method==='DELETE')return respond(200,removeRows(rows,q));
   }
