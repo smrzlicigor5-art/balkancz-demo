@@ -47,3 +47,42 @@ test('index.html: odjeljci Privatnosti su odvojeni zarezima (JSX se mora prevest
   assert.ok(!/p: '(?:[^'\\]|\\.)*' \}\n\s*\{ h: /.test(html.slice(html.indexOf("privacy: { title: 'Privatnost'"), html.indexOf("form: { title: 'Pošalji svoj upit'"))), 'nedostaje zarez u hr');
   assert.ok(!/p: '(?:[^'\\]|\\.)*' \}\n\s*\{ h: /.test(html.slice(html.indexOf("privacy: { title: 'Confidențialitate'"), html.indexOf("form: { title: 'Trimite-ne cererea ta'"))), 'nedostaje zarez u ro');
 });
+
+// --- Faza 10c: nepotvrđene oznake nikad ne smiju završiti na javnoj stranici ---
+function renderLike(text, lang, missing, retentionMissing, site = {}) {
+  const controller = [site.name || missing, site.ico && `IČO ${site.ico}`, site.address || site.city].filter(Boolean).join(', ');
+  const group = lang === 'ro' ? 'ro' : ['hr', 'sr', 'bs', 'mk'].includes(lang) ? 'exyu' : '';
+  return text.replace('{controller}', controller).replace('{provider}', controller).replace(/\{email\}/g, site.email || missing)
+    .replace('{retention}', site.retention?.[lang] || site.retention?.[group] || retentionMissing);
+}
+test('javni prikaz: nijedan jezik ne prikazuje {controller}, {provider}, {email} ni {retention}, ni kad su podaci prazni', () => {
+  const miss = { hr: ['[podatak će biti dopunjen]', 'x'], ro: ['[informația va fi completată]', 'x'] };
+  const all8 = {};
+  for (const l of ['hr', 'ro']) {
+    const m = html.match(l === 'hr' ? /privacy: \{ title: 'Privatnost'[^\n]*/ : /privacy: \{ title: 'Confidențialitate'[^\n]*/)[0];
+    const missing = m.match(/missing: '([^']*)'/)[1], ret = m.match(/retentionMissing: '([^']*)'/)[1];
+    assert.ok(missing.trim() && ret.trim(), l);
+    all8[l] = { missing, ret, secs: inline(l === 'hr' ? "privacy: { title: 'Privatnost'" : "privacy: { title: 'Confidențialitate'") };
+  }
+  for (const l of LANGS) {
+    const d = load(l);
+    const missing = d['copy|privacy.missing'], ret = d['copy|privacy.retentionMissing'];
+    assert.ok(missing && missing.trim() && ret && ret.trim(), l + ' nedostaje privacy.missing/retentionMissing');
+    const secs = []; for (let n = 0; d['copy|privacy.sections.' + n + '.p']; n++) secs.push({ p: d['copy|privacy.sections.' + n + '.p'] });
+    all8[l] = { missing, ret, secs };
+  }
+  const terms = {};
+  for (const l of LANGS) { const d = load(l); for (const k of Object.keys(d)) if (/^copy\|terms\.sections\.\d+\.text$/.test(k)) (terms[l] = terms[l] || []).push(d[k]); }
+  for (const [l, v] of Object.entries(all8)) {
+    for (const s of v.secs) {
+      for (const site of [{}, { email: 'a@b.test' }]) { const out = renderLike(s.p, l, v.missing, v.ret, site); assert.ok(!/[{}]/.test(out), l + ': ostala oznaka u ' + out.slice(0, 80)); }
+    }
+  }
+  for (const [l, arr] of Object.entries(terms)) for (const t of arr) assert.ok(!/[{}]/.test(renderLike(t, l, all8[l].missing, all8[l].ret)), l + ' uvjeti');
+});
+test('javni prikaz: rok čuvanja iz konfiguracije se prikazuje (exyu → hr/sr/bs/mk, ro → ro)', () => {
+  assert.ok(/SITE\.retention\?\.\[lang === 'ro' \? 'ro'/.test(html));
+  assert.equal(renderLike('{retention}', 'hr', 'm', 'r', { retention: { exyu: '90 dana' } }), '90 dana');
+  assert.equal(renderLike('{retention}', 'ro', 'm', 'r', { retention: { ro: '90 zile' } }), '90 zile');
+  assert.equal(renderLike('{retention}', 'en', 'm', 'r', { retention: { exyu: '90 dana' } }), 'r');
+});
