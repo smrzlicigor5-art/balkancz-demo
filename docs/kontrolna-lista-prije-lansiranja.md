@@ -22,6 +22,7 @@ Samo otvorene stavke; završeni auditi (faze 9 i 10, specifikacija naplate, obja
 - [ ] Authentication → URL Configuration: Site URL `https://balkanis.eu`, uski Redirect URLs.
 - [ ] Authentication → SMTP: Resend s domenom balkanis.eu, SPF/DKIM/DMARC provjereni.
 - [ ] Leaked password protection uključena (Dashboard).
+- [ ] SRI hashevi za vanjske skripte: verzije su već točno zaključane (Tailwind 3.4.17, React 18.3.1, Babel 7.26.10, Lucide 0.468.0, supabase-js 2.49.4); hasheve treba generirati s mrežom (`openssl dgst -sha384 -binary | base64`) pa dodati `integrity` + `crossorigin`. Nije blokirajuće.
 - [ ] Odobrenje i primjena `docs/prijedlozi/20261218_hardening_PRIJEDLOG.sql` (opcionalno prije lansiranja; nije blokirajuće).
 
 ## E. Objava B (tek uz izričito odobrenje; plan 21. 12., rezerva 22. 12.)
@@ -36,4 +37,4 @@ Samo otvorene stavke; završeni auditi (faze 9 i 10, specifikacija naplate, obja
 - [ ] Stari Vercel preview URL-ovi: provjera u anonimnom prozoru i Deployment Retention (P0-14).
 
 ## G. Poznato i prihvaćeno nakon lansiranja (P1/P2)
-- Admin akcije još nisu u audit_log (osim povlačenja privole); upozorenja Supabase advisora (SQL prijedlog); skeneri e-pošte rješeni gumbom; naplata (spec v1.0) i AI ostaju izvan lansiranja.
+- (Riješeno 18. 12.: admin akcije sada ostavljaju trag u audit_log, a otvaranje dokumenta bez zapisa se odbija.) Upozorenja Supabase advisora (SQL prijedlog); skeneri e-pošte rješeni gumbom; naplata (spec v1.0) i AI ostaju izvan lansiranja.

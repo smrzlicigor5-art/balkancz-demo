@@ -7,6 +7,7 @@ const { rateLimit } = require('./_rate');
 const { getUser, sendJson } = require('./_auth');
 const { env, rest, UUID_RE, clip, reference } = require('./_db');
 const { withdrawConsent } = require('./_consent');
+const { audit } = require('./_audit');
 const { sendMail } = require('./_notify');
 const erase = require('./_erase');
 const { SITE } = require('./_db');
@@ -172,6 +173,7 @@ module.exports = async function handler(req, res) {
 
     if (body.action === 'data_request_execute') {
       const outcome = await erase.execute(id, { adminEmails: adminEmails() });
+      await audit(access.user, 'admin.data_request_execute', 'data_request', id, { http: outcome.status });
       return sendJson(res, outcome.status, outcome.body);
     }
 
@@ -181,6 +183,7 @@ module.exports = async function handler(req, res) {
       if (erase.tableMissing(result)) return sendJson(res, 503, { ok: false, code: 'unavailable' });
       if (!result.ok) return sendJson(res, 502, { ok: false, code: 'database' });
       if (!result.data?.length) return sendJson(res, 409, { ok: false, code: 'not_pending' });
+      await audit(access.user, 'admin.data_request_reject', 'data_request', id, { reason: code });
       return sendJson(res, 200, { ok: true });
     }
 
@@ -198,6 +201,7 @@ module.exports = async function handler(req, res) {
       }
       const removed = await rest(`cases?id=eq.${id}`, { as: 'service', method: 'DELETE', prefer: 'return=minimal' });
       if (!removed.ok) return sendJson(res, 502, { ok: false, code: 'database' });
+      await audit(access.user, 'admin.case_delete', 'case', id, { reference: reference(id), had_file: Boolean(path) });
       return sendJson(res, 200, { ok: true });
     }
 
@@ -206,6 +210,8 @@ module.exports = async function handler(req, res) {
       const row = await rest(`${table}?select=document_path&id=eq.${id}`, { as: 'service' });
       const path = row.ok && row.data?.[0]?.document_path;
       if (!path) return sendJson(res, 404, { ok: false, code: 'not_found' });
+      // Otvaranje tuđeg dokumenta mora ostaviti trag; bez zapisa se poveznica ne izdaje.
+      if (!(await audit(access.user, 'admin.document_view', table === 'orders' ? 'order' : 'case', id, {}))) return sendJson(res, 502, { ok: false, code: 'audit_unavailable' });
       const link = await signedUrl(path);
       if (!link) return sendJson(res, 502, { ok: false, code: 'storage' });
       return sendJson(res, 200, { ok: true, url: link, expiresIn: SIGNED_URL_SECONDS });
@@ -221,6 +227,7 @@ module.exports = async function handler(req, res) {
       if (!Object.keys(patch).length) return sendJson(res, 400, { ok: false, code: 'bad_request' });
       const result = await rest(`cases?id=eq.${id}`, { as: 'service', method: 'PATCH', body: patch, prefer: 'return=representation' });
       if (!result.ok || !result.data?.length) return sendJson(res, result.ok ? 404 : 502, { ok: false, code: result.ok ? 'not_found' : 'database' });
+      await audit(access.user, 'admin.case_update', 'case', id, { status: patch.status ?? null, notes_changed: patch.notes !== undefined });
       return sendJson(res, 200, { ok: true });
     }
 
@@ -243,6 +250,7 @@ module.exports = async function handler(req, res) {
           if (owner?.id === row.user_id && owner.email_confirmed_at && owner.email) emailSent = await sendMail(owner.email, 'reply', reference(id), row.language);
         } catch { /* Saved reply remains available even if mail fails. */ }
       }
+      await audit(access.user, 'admin.reply', 'case', id, { status: patch.status ?? null, email_sent: emailSent });
       return sendJson(res, 200, { ok: true, emailSent });
     }
 
@@ -253,6 +261,7 @@ module.exports = async function handler(req, res) {
 
       if (body.op === 'notes') {
         const result = await rest(`orders?id=eq.${id}`, { as: 'service', method: 'PATCH', body: { admin_notes: clip(body.admin_notes, 5000) || null }, prefer: 'return=representation' });
+        if (result.ok) await audit(access.user, 'admin.order_notes', 'order', id, {});
         return sendJson(res, result.ok ? 200 : 502, { ok: result.ok, code: result.ok ? undefined : 'database' });
       }
 
@@ -261,6 +270,7 @@ module.exports = async function handler(req, res) {
         if (body.status === 'u_obradi' && !order.paid_at) return sendJson(res, 409, { ok: false, code: 'not_paid' });
         if (order.delivered_at) return sendJson(res, 409, { ok: false, code: 'already_delivered' });
         const result = await rest(`orders?id=eq.${id}`, { as: 'service', method: 'PATCH', body: { status: body.status }, prefer: 'return=representation' });
+        if (result.ok) await audit(access.user, 'admin.order_status', 'order', id, { status: body.status });
         return sendJson(res, result.ok ? 200 : 502, { ok: result.ok, code: result.ok ? undefined : 'database' });
       }
 
@@ -278,6 +288,7 @@ module.exports = async function handler(req, res) {
           const owner = response.ok ? await response.json() : null;
           if (owner?.id === order.user_id && owner.email_confirmed_at && owner.email) emailSent = await sendMail(owner.email, 'delivered', reference(id), order.language, order.payment_mode === 'demo');
         } catch { /* Delivery remains saved. */ }
+        await audit(access.user, 'admin.order_deliver', 'order', id, { email_sent: emailSent });
         return sendJson(res, 200, { ok: true, emailSent });
       }
     }
